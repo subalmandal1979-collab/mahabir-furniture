@@ -11,7 +11,7 @@ import { formatStockLabel, renderProductCard } from '../components/productCard.j
 import { initScrollReveal } from '../components/scrollReveal.js';
 import { getProductBySlugOrId, getProducts } from '../services/catalogService.js';
 import { submitEnquiry } from '../services/enquiryService.js';
-import { addToCart, isInWishlist, toggleWishlist } from '../state/store.js';
+import { addRecentlyViewed, addToCart, getRecentlyViewed, isInWishlist, toggleWishlist } from '../state/store.js';
 
 async function initProductPage() {
   initNavbar();
@@ -30,8 +30,8 @@ async function initProductPage() {
     if (!product) {
       root.innerHTML = `
         <div class="state-panel">
-          <h1 class="state-panel__title">Piece Not Found</h1>
-          <p class="state-panel__desc">This showroom piece may have been archived or moved to private commission.</p>
+          <h1 class="state-panel__title">Product Not Found</h1>
+          <p class="state-panel__desc">This item may have been removed or updated in our showroom catalog.</p>
           <a href="shop.html" class="btn btn--primary">Return to Shop All</a>
         </div>
       `;
@@ -41,6 +41,8 @@ async function initProductPage() {
     document.title = `${product.name} — Mahabir Furniture`;
     renderProductDetail(root, product);
     renderRelated(allProducts, product);
+    addRecentlyViewed(product);
+    renderRecentlyViewed(product.id);
     initScrollReveal();
   } catch (err) {
     console.error('Product details load error:', err);
@@ -73,13 +75,13 @@ function renderProductDetail(root, product) {
     <div class="pdp-grid">
       <div class="pdp-gallery">
         <div class="pdp-gallery__main">
-          <img id="pdp-main-img" src="${escapeHtml(product.images[0])}" alt="${escapeHtml(product.name)}">
+          <img id="pdp-main-img" src="${escapeHtml(product.images[0])}" alt="${escapeHtml(product.name)}" onerror="this.onerror=null;this.src='assets/images/prod-steel-almirah.jpg';">
         </div>
         ${product.images.length > 1 ? `
           <div class="pdp-gallery__thumbs" id="pdp-thumbs">
             ${product.images.map((src, i) => `
               <button type="button" class="pdp-thumb ${i === 0 ? 'is-active' : ''}" data-img-idx="${i}" aria-label="View angle ${i + 1}">
-                <img src="${escapeHtml(src)}" alt="" loading="lazy">
+                <img src="${escapeHtml(src)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='assets/images/prod-steel-almirah.jpg';">
               </button>
             `).join('')}
           </div>
@@ -138,15 +140,15 @@ function renderProductDetail(root, product) {
         <dl class="pdp-specs">
           <div class="pdp-spec-row">
             <dt>SKU</dt>
-            <dd>${escapeHtml(product.sku || 'Atelier Commission')}</dd>
+            <dd>${escapeHtml(product.sku || 'Showroom Item')}</dd>
           </div>
           <div class="pdp-spec-row">
             <dt>Dimensions</dt>
-            <dd>${escapeHtml(product.dimensions || 'Custom architectural sizing available')}</dd>
+            <dd>${escapeHtml(product.dimensions || 'Standard & custom sizes available')}</dd>
           </div>
           <div class="pdp-spec-row">
             <dt>Materials</dt>
-            <dd>${escapeHtml(product.materials || 'Kiln-dried solid timber')}</dd>
+            <dd>${escapeHtml(product.materials || 'Heavy-gauge steel / showroom grade finish')}</dd>
           </div>
           <div class="pdp-spec-row">
             <dt>Availability</dt>
@@ -222,13 +224,13 @@ function renderProductDetail(root, product) {
 
 function buildWhatsAppMessage(product, variant) {
   return buildWhatsAppUrl(
-    `Hello Mahabir Furniture Concierge, I would like to enquire about the ${product.name} (SKU: ${product.sku || 'N/A'}) in ${variant} (${formatPrice(product.price)}).`
+    `Hello Mahabir Furniture (Baguihati), I would like to enquire about ${product.name} (SKU: ${product.sku || 'N/A'}) in ${variant} (${formatPrice(product.price)}).`
   );
 }
 
 function openQuotationModal(product, selectedVariant) {
   openModal({
-    title: 'Request a Bespoke Quotation',
+    title: 'Request Quotation / Custom Size',
     eyebrow: product.name,
     bodyHtml: `
       <form id="quote-form" class="form-grid">
@@ -238,15 +240,23 @@ function openQuotationModal(product, selectedVariant) {
         </div>
         <div class="form-field">
           <label class="form-label" for="q-email">Email Address *</label>
-          <input class="form-input" id="q-email" name="customer_email" type="email" required placeholder="name@residence.com">
+          <input class="form-input" id="q-email" name="customer_email" type="email" required placeholder="name@example.com">
         </div>
         <div class="form-field">
-          <label class="form-label" for="q-phone">Phone / WhatsApp</label>
-          <input class="form-input" id="q-phone" name="customer_phone" type="tel" placeholder="+91 98...">
+          <label class="form-label" for="q-phone">Phone / WhatsApp *</label>
+          <input class="form-input" id="q-phone" name="customer_phone" type="tel" required placeholder="+91 98...">
         </div>
         <div class="form-field form-field--full">
-          <label class="form-label" for="q-message">Custom Dimensions or Architectural Notes</label>
-          <textarea class="form-textarea" id="q-message" name="message" placeholder="Selected finish: ${escapeHtml(selectedVariant)}. Share room dimensions, delivery city, or custom upholstery requests."></textarea>
+          <label class="form-label" for="q-order-mode">Order Type</label>
+          <select class="form-select" id="q-order-mode" name="order_mode">
+            <option value="Standard Showroom Piece">Standard Showroom Piece</option>
+            <option value="Custom Size / Gauge Request">Custom Size / Gauge Request</option>
+            <option value="Bulk / Hostel / Office Order">Bulk / Hostel / Office Order</option>
+          </select>
+        </div>
+        <div class="form-field form-field--full">
+          <label class="form-label" for="q-message">Size, Quantity &amp; Delivery Area</label>
+          <textarea class="form-textarea" id="q-message" name="message" placeholder="Selected colour: ${escapeHtml(selectedVariant)}. Share custom dimensions, quantity needed, or delivery location (e.g. Baguihati, Salt Lake, Rajarhat)."></textarea>
         </div>
         <div class="form-field form-field--full">
           <button type="submit" class="btn btn--primary btn--block">Submit Quotation Request</button>
@@ -262,6 +272,8 @@ function openQuotationModal(product, selectedVariant) {
         submitBtn.textContent = 'Submitting...';
         try {
           const fd = new FormData(form);
+          const mode = fd.get('order_mode');
+          const rawMsg = String(fd.get('message') || '').trim();
           await submitEnquiry({
             enquiry_type: 'product_quote',
             customer_name: fd.get('customer_name'),
@@ -270,9 +282,9 @@ function openQuotationModal(product, selectedVariant) {
             product_id: product.id,
             product_name: product.name,
             selected_variant: selectedVariant,
-            message: fd.get('message'),
+            message: mode ? `[${mode}] ${rawMsg}`.trim() : rawMsg,
           });
-          showToast('Quotation request received. Our showroom concierge will respond within 24 hours.');
+          showToast('Quotation request submitted. Our Baguihati showroom team will contact you shortly.');
           close();
         } catch (err) {
           showToast(err.message || 'Could not submit quotation.', 'error');
@@ -293,6 +305,21 @@ function renderRelated(allProducts, current) {
 
   grid.innerHTML = '';
   related.forEach((p, idx) => grid.appendChild(renderProductCard(p, idx)));
+}
+
+function renderRecentlyViewed(currentId) {
+  const section = document.getElementById('pdp-recent-section');
+  const grid = document.getElementById('pdp-recent-grid');
+  if (!section || !grid) return;
+
+  const recent = getRecentlyViewed().filter((item) => item.id !== currentId);
+  if (!recent.length) {
+    section.hidden = true;
+    return;
+  }
+  section.hidden = false;
+  grid.innerHTML = '';
+  recent.forEach((item, idx) => grid.appendChild(renderProductCard(item, idx)));
 }
 
 initProductPage();

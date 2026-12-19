@@ -9,6 +9,18 @@ const LOCAL_PRODUCTS_KEY = 'mahabir_local_products_v4';
 const LOCAL_CATEGORIES_KEY = 'mahabir_local_categories_v4';
 const LOCAL_BANNERS_KEY = 'mahabir_local_banners_v4';
 
+const catalogCache = {
+  categories: null,
+  banners: null,
+  products: null,
+};
+
+export function invalidateCatalogCache() {
+  catalogCache.categories = null;
+  catalogCache.banners = null;
+  catalogCache.products = null;
+}
+
 function readLocal(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
@@ -44,68 +56,89 @@ function normalizeProduct(row, categories = []) {
   };
 }
 
-export async function getCategories({ includeInactive = false } = {}) {
-  if (isSupabaseConfigured()) {
-    const supabase = await getSupabaseClient();
-    if (supabase) {
-      let query = supabase
-        .from('categories')
-        .select('*')
-        .order('sort_order', { ascending: true });
-      if (!includeInactive) {
-        query = query.eq('is_active', true);
+async function fetchAllCategories() {
+  if (!catalogCache.categories) {
+    catalogCache.categories = (async () => {
+      if (isSupabaseConfigured()) {
+        const supabase = await getSupabaseClient();
+        if (supabase) {
+          const { data, error } = await supabase
+            .from('categories')
+            .select('*')
+            .order('sort_order', { ascending: true });
+          if (!error && Array.isArray(data) && data.length) {
+            return data;
+          }
+        }
       }
-      const { data, error } = await query;
-      if (!error && Array.isArray(data) && data.length) {
-        return data;
-      }
-    }
+      return readLocal(LOCAL_CATEGORIES_KEY, SEED_CATEGORIES);
+    })().catch((err) => {
+      catalogCache.categories = null;
+      throw err;
+    });
   }
-  const local = readLocal(LOCAL_CATEGORIES_KEY, SEED_CATEGORIES);
-  return includeInactive ? local : local.filter((c) => c.is_active !== false);
+  return catalogCache.categories;
+}
+
+export async function getCategories({ includeInactive = false } = {}) {
+  const all = await fetchAllCategories();
+  return includeInactive ? all : all.filter((c) => c.is_active !== false);
+}
+
+async function fetchAllBanners() {
+  if (!catalogCache.banners) {
+    catalogCache.banners = (async () => {
+      if (isSupabaseConfigured()) {
+        const supabase = await getSupabaseClient();
+        if (supabase) {
+          const { data, error } = await supabase.from('homepage_banners').select('*');
+          if (!error && Array.isArray(data) && data.length) {
+            return data;
+          }
+        }
+      }
+      return readLocal(LOCAL_BANNERS_KEY, SEED_BANNERS);
+    })().catch((err) => {
+      catalogCache.banners = null;
+      throw err;
+    });
+  }
+  return catalogCache.banners;
 }
 
 export async function getBanners({ includeInactive = false } = {}) {
-  if (isSupabaseConfigured()) {
-    const supabase = await getSupabaseClient();
-    if (supabase) {
-      let query = supabase.from('homepage_banners').select('*');
-      if (!includeInactive) {
-        query = query.eq('is_active', true);
+  const all = await fetchAllBanners();
+  return includeInactive ? all : all.filter((b) => b.is_active !== false);
+}
+
+async function fetchAllProducts() {
+  if (!catalogCache.products) {
+    catalogCache.products = (async () => {
+      const categories = await getCategories({ includeInactive: true });
+      if (isSupabaseConfigured()) {
+        const supabase = await getSupabaseClient();
+        if (supabase) {
+          const { data, error } = await supabase
+            .from('products')
+            .select('*')
+            .order('created_at', { ascending: false });
+          if (!error && Array.isArray(data) && data.length) {
+            return data.map((p) => normalizeProduct(p, categories));
+          }
+        }
       }
-      const { data, error } = await query;
-      if (!error && Array.isArray(data) && data.length) {
-        return data;
-      }
-    }
+      return readLocal(LOCAL_PRODUCTS_KEY, SEED_PRODUCTS).map((p) => normalizeProduct(p, categories));
+    })().catch((err) => {
+      catalogCache.products = null;
+      throw err;
+    });
   }
-  const local = readLocal(LOCAL_BANNERS_KEY, SEED_BANNERS);
-  return includeInactive ? local : local.filter((b) => b.is_active !== false);
+  return catalogCache.products;
 }
 
 export async function getProducts({ includeInactive = false } = {}) {
-  const categories = await getCategories({ includeInactive: true });
-
-  if (isSupabaseConfigured()) {
-    const supabase = await getSupabaseClient();
-    if (supabase) {
-      let query = supabase
-        .from('products')
-        .select('*')
-        .order('created_at', { ascending: false });
-      if (!includeInactive) {
-        query = query.eq('is_active', true);
-      }
-      const { data, error } = await query;
-      if (!error && Array.isArray(data) && data.length) {
-        return data.map((p) => normalizeProduct(p, categories));
-      }
-    }
-  }
-
-  const local = readLocal(LOCAL_PRODUCTS_KEY, SEED_PRODUCTS);
-  const filtered = includeInactive ? local : local.filter((p) => p.is_active !== false);
-  return filtered.map((p) => normalizeProduct(p, categories));
+  const all = await fetchAllProducts();
+  return includeInactive ? all : all.filter((p) => p.is_active !== false);
 }
 
 export async function getProductBySlugOrId(slugOrId) {
@@ -114,6 +147,7 @@ export async function getProductBySlugOrId(slugOrId) {
 }
 
 export async function upsertProduct(payload) {
+  invalidateCatalogCache();
   const categories = await getCategories({ includeInactive: true });
   const matchedCat = categories.find((c) => c.slug === payload.category_slug);
   const record = {
@@ -170,6 +204,7 @@ export async function upsertProduct(payload) {
 }
 
 export async function deleteProduct(productId) {
+  invalidateCatalogCache();
   if (isSupabaseConfigured()) {
     const supabase = await getSupabaseClient();
     if (supabase) {
@@ -183,13 +218,14 @@ export async function deleteProduct(productId) {
 }
 
 export async function upsertCategory(payload) {
+  invalidateCatalogCache();
   const record = {
     id: payload.id || crypto.randomUUID(),
     name: payload.name.trim(),
     slug: payload.slug?.trim() || slugify(payload.name),
     eyebrow: payload.eyebrow || 'Collection',
     description: payload.description || '',
-    image_url: payload.image_url || 'assets/images/cat-seating.jpg',
+    image_url: payload.image_url || 'assets/images/prod-steel-almirah.jpg',
     sort_order: Number(payload.sort_order ?? 10),
     is_active: payload.is_active !== false,
   };
@@ -218,6 +254,7 @@ export async function upsertCategory(payload) {
 }
 
 export async function deleteCategory(categoryId) {
+  invalidateCatalogCache();
   if (isSupabaseConfigured()) {
     const supabase = await getSupabaseClient();
     if (supabase) {
@@ -231,6 +268,7 @@ export async function deleteCategory(categoryId) {
 }
 
 export async function upsertBanner(payload) {
+  invalidateCatalogCache();
   const record = {
     id: payload.id || crypto.randomUUID(),
     slot: payload.slot,
@@ -239,7 +277,7 @@ export async function upsertBanner(payload) {
     subtitle: payload.subtitle || '',
     cta_label: payload.cta_label || 'Explore Collection',
     cta_href: payload.cta_href || 'shop.html',
-    image_url: payload.image_url || 'assets/images/hero-living.jpg',
+    image_url: payload.image_url || 'assets/images/hero-steel-showroom.jpg',
     is_active: payload.is_active !== false,
   };
 
@@ -265,6 +303,7 @@ export async function upsertBanner(payload) {
 }
 
 export async function deleteBanner(bannerId) {
+  invalidateCatalogCache();
   if (isSupabaseConfigured()) {
     const supabase = await getSupabaseClient();
     if (supabase) {
@@ -278,6 +317,7 @@ export async function deleteBanner(bannerId) {
 }
 
 export async function syncSeedCatalogToBackend() {
+  invalidateCatalogCache();
   if (isSupabaseConfigured()) {
     const supabase = await getSupabaseClient();
     if (supabase) {

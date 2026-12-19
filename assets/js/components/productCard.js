@@ -18,7 +18,8 @@ export function formatStockLabel(status) {
 }
 
 export function renderProductCard(product, index = 0) {
-  const primaryImg = product.images?.[0] || 'assets/images/cat-seating.jpg';
+  const fallbackImg = 'assets/images/prod-steel-almirah.jpg';
+  const primaryImg = product.images?.[0] || fallbackImg;
   const wished = isInWishlist(product.id);
   const href = `product.html?slug=${encodeURIComponent(product.slug)}`;
 
@@ -35,9 +36,9 @@ export function renderProductCard(product, index = 0) {
   card.innerHTML = `
     <div class="product-card__media">
       <a href="${href}" aria-label="View ${escapeHtml(product.name)}">
-        <img class="product-card__img product-card__img--primary" src="${escapeHtml(primaryImg)}" alt="${escapeHtml(product.name)}" loading="lazy" decoding="async">
+        <img class="product-card__img product-card__img--primary" src="${escapeHtml(primaryImg)}" alt="${escapeHtml(product.name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${fallbackImg}';">
       </a>
-      ${product.is_bestseller ? `<span class="product-card__tag">Signature</span>` : ''}
+      ${product.is_bestseller ? `<span class="product-card__tag">Popular</span>` : ''}
       <button type="button" class="product-card__wishlist ${wished ? 'is-active' : ''}" data-wish-btn aria-label="${wished ? 'Remove from wishlist' : 'Save to wishlist'}" aria-pressed="${wished}">
         ${wished ? ICONS.heartFilled : ICONS.heart}
       </button>
@@ -72,7 +73,8 @@ export function renderProductCard(product, index = 0) {
   const quickAddBtn = card.querySelector('[data-quick-add]');
   quickAddBtn.addEventListener('click', () => {
     addToCart(product, product.variants?.[0]?.name || 'Standard Finish', 1);
-    showToast(`${product.name} added to your cart.`);
+    quickAddBtn.blur();
+    showToast(`${product.name} added to your selection.`);
   });
 
   return card;

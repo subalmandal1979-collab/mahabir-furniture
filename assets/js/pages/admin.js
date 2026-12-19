@@ -4,6 +4,7 @@
    Showroom/Brand Settings, and Customer Enquiries.
    ========================================================================== */
 
+import { formatPrice } from '../config.js';
 import { initFooter } from '../components/footer.js';
 import { ICONS } from '../components/icons.js';
 import { escapeHtml, openModal, showToast } from '../components/modal.js';
@@ -211,6 +212,9 @@ function bindSingleImageInput(container, fileInputSelector, urlInputSelector, pr
 
 function renderDashboard(root, session) {
   const openEnquiries = enquiries.filter((e) => e.status === 'new' || e.status === 'in_progress').length;
+  const lowOrReservedCount = products.filter(
+    (p) => p.stock_status === 'low_stock' || p.stock_status === 'out_of_stock' || Number(p.stock_quantity || 0) <= 2
+  ).length;
 
   root.innerHTML = `
     <div class="admin-topbar">
@@ -232,12 +236,12 @@ function renderDashboard(root, session) {
         <div class="kpi-card__value">${products.length}</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-card__label">Categories</div>
-        <div class="kpi-card__value">${categories.length}</div>
+        <div class="kpi-card__label">Low / Reserved Stock</div>
+        <div class="kpi-card__value" style="${lowOrReservedCount ? 'color:var(--color-warning);' : ''}">${lowOrReservedCount}</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-card__label">Banners &amp; Rooms</div>
-        <div class="kpi-card__value">${banners.length} / ${(siteSettings?.rooms || []).length}</div>
+        <div class="kpi-card__label">Categories</div>
+        <div class="kpi-card__value">${categories.length}</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-card__label">Open Enquiries</div>
@@ -290,7 +294,10 @@ function renderProductsTab(panel, root, session) {
     const matchesSearch = !productSearch.trim()
       || `${p.name} ${p.sku} ${p.category_name} ${p.room}`.toLowerCase().includes(productSearch.trim().toLowerCase());
     const matchesCat = !productCatFilter || p.category_slug === productCatFilter;
-    const matchesStatus = !productStatusFilter || p.stock_status === productStatusFilter;
+    const matchesStatus = !productStatusFilter
+      || (productStatusFilter === 'low_alert'
+        ? (p.stock_status === 'low_stock' || p.stock_status === 'out_of_stock' || Number(p.stock_quantity || 0) <= 2)
+        : p.stock_status === productStatusFilter);
     return matchesSearch && matchesCat && matchesStatus;
   });
 
@@ -302,8 +309,9 @@ function renderProductsTab(panel, root, session) {
           <option value="">All Categories</option>
           ${categories.map((c) => `<option value="${escapeHtml(c.slug)}" ${productCatFilter === c.slug ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
         </select>
-        <select id="admin-prod-status" class="form-select" style="max-width:170px;">
+        <select id="admin-prod-status" class="form-select" style="max-width:190px;">
           <option value="">All Statuses</option>
+          <option value="low_alert" ${productStatusFilter === 'low_alert' ? 'selected' : ''}>Low / Reserved Alert</option>
           <option value="in_stock" ${productStatusFilter === 'in_stock' ? 'selected' : ''}>In Showroom</option>
           <option value="low_stock" ${productStatusFilter === 'low_stock' ? 'selected' : ''}>Limited Pieces</option>
           <option value="made_to_order" ${productStatusFilter === 'made_to_order' ? 'selected' : ''}>Made to Order</option>
@@ -360,9 +368,10 @@ function renderProductsTab(panel, root, session) {
                 </label>
               </td>
               <td>
-                <div style="display:flex;gap:0.45rem;">
+                <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
                   <button type="button" class="btn btn--outline btn--sm" data-save-inline>Save</button>
                   <button type="button" class="btn btn--outline btn--sm" data-edit-prod>Edit</button>
+                  <button type="button" class="btn btn--outline btn--sm" data-dup-prod title="Clone product">Copy</button>
                   <button type="button" class="btn btn--outline btn--sm" data-del-prod style="color:var(--color-danger);border-color:var(--color-danger);">Delete</button>
                 </div>
               </td>
@@ -417,6 +426,20 @@ function renderProductsTab(panel, root, session) {
 
     row.querySelector('[data-edit-prod]').addEventListener('click', () => {
       openProductEditorModal(prod, root, session);
+    });
+
+    row.querySelector('[data-dup-prod]').addEventListener('click', () => {
+      openProductEditorModal(
+        {
+          ...prod,
+          id: undefined,
+          sku: '',
+          slug: '',
+          name: `${prod.name} (Copy)`,
+        },
+        root,
+        session
+      );
     });
 
     row.querySelector('[data-del-prod]').addEventListener('click', async () => {
@@ -729,6 +752,7 @@ function openCategoryModal(existing, root, session) {
           <label class="form-label" for="cf-img-url">Cover Image URL or Upload</label>
           <input class="form-input" id="cf-img-url" name="image_url" value="${escapeHtml(initialImg)}" style="margin-bottom:0.5rem;">
           <input class="form-input" id="cf-img" type="file" accept="image/jpeg,image/png,image/webp">
+          <img id="cf-img-preview" class="admin-inline-preview" src="${escapeHtml(initialImg)}" alt="Category preview">
         </div>
         <div class="form-field">
           <label><input type="checkbox" name="is_active" ${existing?.is_active !== false ? 'checked' : ''}> Visible on Storefront</label>
@@ -737,7 +761,7 @@ function openCategoryModal(existing, root, session) {
       </form>
     `,
     onMount: (backdrop, close) => {
-      bindSingleImageInput(backdrop, '#cf-img', '#cf-img-url');
+      bindSingleImageInput(backdrop, '#cf-img', '#cf-img-url', '#cf-img-preview');
       backdrop.querySelector('#cat-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);
@@ -858,6 +882,7 @@ function openBannerModal(banner, root, session) {
           <label class="form-label" for="bf-img-url">Banner Image URL or Upload</label>
           <input class="form-input" id="bf-img-url" name="image_url" value="${escapeHtml(initialImg)}" style="margin-bottom:0.5rem;">
           <input class="form-input" id="bf-img" type="file" accept="image/jpeg,image/png,image/webp">
+          <img id="bf-img-preview" class="admin-inline-preview" src="${escapeHtml(initialImg)}" alt="Banner preview">
         </div>
         <div class="form-field">
           <label><input type="checkbox" name="is_active" ${banner?.is_active !== false ? 'checked' : ''}> Active on Homepage</label>
@@ -866,7 +891,7 @@ function openBannerModal(banner, root, session) {
       </form>
     `,
     onMount: (backdrop, close) => {
-      bindSingleImageInput(backdrop, '#bf-img', '#bf-img-url');
+      bindSingleImageInput(backdrop, '#bf-img', '#bf-img-url', '#bf-img-preview');
       backdrop.querySelector('#banner-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);
@@ -1025,12 +1050,13 @@ function openRoomModal(editIdx, root, session) {
           <label class="form-label" for="rm-img-url">Room Image URL or Upload</label>
           <input class="form-input" id="rm-img-url" name="image_url" value="${escapeHtml(initialImg)}" style="margin-bottom:0.5rem;">
           <input class="form-input" id="rm-img" type="file" accept="image/jpeg,image/png,image/webp">
+          <img id="rm-img-preview" class="admin-inline-preview" src="${escapeHtml(initialImg)}" alt="Room preview">
         </div>
         <button type="submit" class="btn btn--primary btn--block">Save Room</button>
       </form>
     `,
     onMount: (backdrop, close) => {
-      bindSingleImageInput(backdrop, '#rm-img', '#rm-img-url');
+      bindSingleImageInput(backdrop, '#rm-img', '#rm-img-url', '#rm-img-preview');
       backdrop.querySelector('#room-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);
@@ -1136,9 +1162,10 @@ function renderStoryAndAboutTab(panel, root, session) {
           <textarea class="form-textarea" id="cs-lead" name="lead">${escapeHtml(craft.lead || '')}</textarea>
         </div>
         <div class="form-field">
-          <label class="form-label" for="cs-img-url">Atelier Image URL or Upload</label>
+          <label class="form-label" for="cs-img-url">Story Image URL or Upload</label>
           <input class="form-input" id="cs-img-url" name="image_url" value="${escapeHtml(craft.image_url || '')}" style="margin-bottom:0.5rem;">
           <input class="form-input" id="cs-img" type="file" accept="image/jpeg,image/png,image/webp">
+          <img id="cs-img-preview" class="admin-inline-preview" src="${escapeHtml(craft.image_url || '')}" alt="Story preview">
         </div>
         ${[0, 1, 2].map((i) => `
           <div style="padding-top:0.75rem;border-top:1px solid var(--border-hairline);">
@@ -1177,6 +1204,7 @@ function renderStoryAndAboutTab(panel, root, session) {
           <label class="form-label" for="ab-ban-img-url">Banner Image URL or Upload</label>
           <input class="form-input" id="ab-ban-img-url" name="bannerImageUrl" value="${escapeHtml(about.bannerImageUrl || '')}" style="margin-bottom:0.5rem;">
           <input class="form-input" id="ab-ban-img" type="file" accept="image/jpeg,image/png,image/webp">
+          <img id="ab-ban-img-preview" class="admin-inline-preview" src="${escapeHtml(about.bannerImageUrl || '')}" alt="About banner preview">
         </div>
         <div class="form-field">
           <label class="form-label" for="ab-st-eye">Story Eyebrow</label>
@@ -1198,6 +1226,7 @@ function renderStoryAndAboutTab(panel, root, session) {
           <label class="form-label" for="ab-st-img-url">Story Image URL or Upload</label>
           <input class="form-input" id="ab-st-img-url" name="storyImageUrl" value="${escapeHtml(about.storyImageUrl || '')}" style="margin-bottom:0.5rem;">
           <input class="form-input" id="ab-st-img" type="file" accept="image/jpeg,image/png,image/webp">
+          <img id="ab-st-img-preview" class="admin-inline-preview" src="${escapeHtml(about.storyImageUrl || '')}" alt="About story preview">
         </div>
         ${[0, 1, 2].map((i) => `
           <div style="padding-top:0.75rem;border-top:1px solid var(--border-hairline);">
@@ -1229,9 +1258,9 @@ function renderStoryAndAboutTab(panel, root, session) {
     </div>
   `;
 
-  bindSingleImageInput(panel, '#cs-img', '#cs-img-url');
-  bindSingleImageInput(panel, '#ab-ban-img', '#ab-ban-img-url');
-  bindSingleImageInput(panel, '#ab-st-img', '#ab-st-img-url');
+  bindSingleImageInput(panel, '#cs-img', '#cs-img-url', '#cs-img-preview');
+  bindSingleImageInput(panel, '#ab-ban-img', '#ab-ban-img-url', '#ab-ban-img-preview');
+  bindSingleImageInput(panel, '#ab-st-img', '#ab-st-img-url', '#ab-st-img-preview');
 
   document.getElementById('craft-story-form').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -1382,16 +1411,19 @@ function renderSettingsTab(panel, root, session) {
           <label class="form-label" for="sr-logo-url">Shop Logo URL or Upload</label>
           <input class="form-input" id="sr-logo-url" name="logoUrl" value="${escapeHtml(sr.logoUrl || '')}" style="margin-bottom:0.5rem;">
           <input class="form-input" id="sr-logo-img" type="file" accept="image/jpeg,image/png,image/webp">
+          <img id="sr-logo-preview" class="admin-inline-preview" style="max-width:110px;max-height:110px;" src="${escapeHtml(sr.logoUrl || '')}" alt="Shop logo preview">
         </div>
         <div class="form-field form-field--full">
           <label class="form-label" for="sr-img-url">Homepage Showroom Image URL or Upload</label>
           <input class="form-input" id="sr-img-url" name="showroomImageUrl" value="${escapeHtml(sr.showroomImageUrl || '')}" style="margin-bottom:0.5rem;">
           <input class="form-input" id="sr-img" type="file" accept="image/jpeg,image/png,image/webp">
+          <img id="sr-img-preview" class="admin-inline-preview" src="${escapeHtml(sr.showroomImageUrl || '')}" alt="Homepage showroom preview">
         </div>
         <div class="form-field form-field--full">
           <label class="form-label" for="sr-cimg-url">Contact Page Showroom Photo URL or Upload</label>
           <input class="form-input" id="sr-cimg-url" name="contactHeroImageUrl" value="${escapeHtml(sr.contactHeroImageUrl || '')}" style="margin-bottom:0.5rem;">
           <input class="form-input" id="sr-cimg" type="file" accept="image/jpeg,image/png,image/webp">
+          <img id="sr-cimg-preview" class="admin-inline-preview" src="${escapeHtml(sr.contactHeroImageUrl || '')}" alt="Contact showroom preview">
         </div>
 
         <div class="form-field form-field--full">
@@ -1416,9 +1448,9 @@ function renderSettingsTab(panel, root, session) {
     </div>
   `;
 
-  bindSingleImageInput(panel, '#sr-logo-img', '#sr-logo-url');
-  bindSingleImageInput(panel, '#sr-img', '#sr-img-url');
-  bindSingleImageInput(panel, '#sr-cimg', '#sr-cimg-url');
+  bindSingleImageInput(panel, '#sr-logo-img', '#sr-logo-url', '#sr-logo-preview');
+  bindSingleImageInput(panel, '#sr-img', '#sr-img-url', '#sr-img-preview');
+  bindSingleImageInput(panel, '#sr-cimg', '#sr-cimg-url', '#sr-cimg-preview');
 
   document.getElementById('showroom-settings-form').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -1574,7 +1606,10 @@ function renderEnquiriesTab(panel, root, session) {
                 </select>
               </td>
               <td>
-                <button type="button" class="btn btn--outline btn--sm" data-del-enq style="color:var(--color-danger);border-color:var(--color-danger);">Delete</button>
+                <div style="display:flex;gap:0.45rem;">
+                  <button type="button" class="btn btn--outline btn--sm" data-print-enq>Print</button>
+                  <button type="button" class="btn btn--outline btn--sm" data-del-enq style="color:var(--color-danger);border-color:var(--color-danger);">Delete</button>
+                </div>
               </td>
             </tr>
           `).join('')}
@@ -1602,6 +1637,14 @@ function renderEnquiriesTab(panel, root, session) {
     });
   });
 
+  panel.querySelectorAll('[data-print-enq]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.closest('tr').dataset.eid;
+      const enq = enquiries.find((item) => item.id === id);
+      if (enq) openPrintableEnquiryModal(enq);
+    });
+  });
+
   panel.querySelectorAll('[data-del-enq]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const id = btn.closest('tr').dataset.eid;
@@ -1615,6 +1658,56 @@ function renderEnquiriesTab(panel, root, session) {
         showToast(err.message || 'Delete failed.', 'error');
       }
     });
+  });
+}
+
+function openPrintableEnquiryModal(enq) {
+  const sr = siteSettings?.showroom || {};
+  const items = Array.isArray(enq.cart_snapshot) ? enq.cart_snapshot : [];
+  const total = items.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 1), 0);
+
+  openModal({
+    title: 'Showroom Quotation / Enquiry Slip',
+    eyebrow: sr.brandName || 'Mahabir Furniture',
+    bodyHtml: `
+      <div style="font-size:0.9rem;line-height:1.65;">
+        <div style="padding-bottom:0.85rem;margin-bottom:0.85rem;border-bottom:1px solid var(--border-hairline);">
+          <strong>${escapeHtml(sr.brandName || 'Mahabir Furniture')}</strong><br>
+          <span style="color:var(--color-stone);">${escapeHtml(sr.showroomAddress || "Baguihati, Jagatpur Roy's Market, Kol - 59")}</span><br>
+          <span style="color:var(--color-stone);">Phone: ${escapeHtml(sr.showroomPhone || '9836420320')} ${sr.showroomSecondaryPhone ? `/ ${escapeHtml(sr.showroomSecondaryPhone)}` : ''}</span>
+        </div>
+        <p><strong>Client:</strong> ${escapeHtml(enq.customer_name)}</p>
+        <p><strong>Phone:</strong> ${escapeHtml(enq.customer_phone || '—')} · <strong>Email:</strong> ${escapeHtml(enq.customer_email || '—')}</p>
+        <p><strong>Type:</strong> ${escapeHtml(String(enq.enquiry_type || '').replace(/_/g, ' '))} · <strong>Date:</strong> ${new Date(enq.created_at).toLocaleDateString()}</p>
+        ${enq.preferred_date ? `<p><strong>Preferred Visit Date:</strong> ${escapeHtml(enq.preferred_date)}</p>` : ''}
+        ${enq.product_name ? `<p style="margin-top:0.6rem;"><strong>Product:</strong> ${escapeHtml(enq.product_name)} ${enq.selected_variant ? `(${escapeHtml(enq.selected_variant)})` : ''}</p>` : ''}
+        ${items.length ? `
+          <table class="data-table" style="margin-top:0.85rem;">
+            <thead><tr><th>Item</th><th>Qty</th><th>Subtotal</th></tr></thead>
+            <tbody>
+              ${items.map((item) => `
+                <tr>
+                  <td>${escapeHtml(item.name)} <span style="color:var(--color-stone);font-size:0.8rem;">(${escapeHtml(item.variant || '')})</span></td>
+                  <td>${Number(item.quantity || 1)}</td>
+                  <td>${formatPrice(Number(item.price || 0) * Number(item.quantity || 1))}</td>
+                </tr>
+              `).join('')}
+              <tr>
+                <td colspan="2"><strong>Estimated Total</strong></td>
+                <td><strong>${formatPrice(total)}</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        ` : ''}
+        ${enq.message ? `<p style="margin-top:0.85rem;padding:0.75rem;background:var(--color-ivory-warm);"><strong>Notes:</strong> ${escapeHtml(enq.message)}</p>` : ''}
+        <div style="margin-top:1.25rem;">
+          <button type="button" class="btn btn--primary btn--block" id="modal-print-btn">Print / Save as PDF</button>
+        </div>
+      </div>
+    `,
+    onMount: (backdrop) => {
+      backdrop.querySelector('#modal-print-btn').addEventListener('click', () => window.print());
+    },
   });
 }
 

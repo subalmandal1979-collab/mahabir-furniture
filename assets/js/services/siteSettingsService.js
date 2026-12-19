@@ -145,33 +145,44 @@ function mergeSettings(raw = {}) {
   };
 }
 
+let settingsPromise = null;
+
 export async function getSiteSettings() {
-  const local = readLocalSettings();
+  if (!settingsPromise) {
+    settingsPromise = (async () => {
+      const local = readLocalSettings();
 
-  if (isSupabaseConfigured()) {
-    const supabase = await getSupabaseClient();
-    if (supabase) {
-      try {
-        const { data, error } = await supabase.from('site_settings').select('key, value');
-        if (!error && Array.isArray(data) && data.length) {
-          const remoteMap = {};
-          data.forEach((row) => {
-            remoteMap[row.key] = row.value;
-          });
-          const merged = mergeSettings({ ...local, ...remoteMap });
-          writeLocalSettings(merged);
-          return merged;
+      if (isSupabaseConfigured()) {
+        const supabase = await getSupabaseClient();
+        if (supabase) {
+          try {
+            const { data, error } = await supabase.from('site_settings').select('key, value');
+            if (!error && Array.isArray(data) && data.length) {
+              const remoteMap = {};
+              data.forEach((row) => {
+                remoteMap[row.key] = row.value;
+              });
+              const merged = mergeSettings({ ...local, ...remoteMap });
+              writeLocalSettings(merged);
+              return merged;
+            }
+          } catch (err) {
+            console.warn('site_settings fallback to local defaults:', err);
+          }
         }
-      } catch (err) {
-        console.warn('site_settings fallback to local defaults:', err);
       }
-    }
-  }
 
-  return mergeSettings(local);
+      return mergeSettings(local);
+    })().catch((err) => {
+      settingsPromise = null;
+      throw err;
+    });
+  }
+  return settingsPromise;
 }
 
 export async function saveSiteSetting(key, value) {
+  settingsPromise = null;
   const current = mergeSettings(readLocalSettings());
   current[key] = value;
 
@@ -196,6 +207,7 @@ export async function saveSiteSetting(key, value) {
 }
 
 export async function resetSiteSettings() {
+  settingsPromise = null;
   const defaults = structuredClone(DEFAULT_SITE_SETTINGS);
   if (isSupabaseConfigured()) {
     const supabase = await getSupabaseClient();

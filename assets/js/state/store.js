@@ -4,6 +4,8 @@
 
 const CART_KEY = 'mahabir_cart_v1';
 const WISHLIST_KEY = 'mahabir_wishlist_v1';
+const RECENT_KEY = 'mahabir_recent_v1';
+const DEFAULT_IMG = 'assets/images/prod-steel-almirah.jpg';
 
 const listeners = new Set();
 
@@ -80,7 +82,7 @@ export function addToCart(product, variantName = '', quantity = 1) {
       sku: product.sku || '',
       name: product.name,
       price: Number(product.price),
-      image: product.images?.[0] || 'assets/images/cat-seating.jpg',
+      image: product.images?.[0] || DEFAULT_IMG,
       variant: chosenVariant,
       dimensions: product.dimensions || '',
       quantity: Math.max(1, Number(quantity)),
@@ -131,7 +133,7 @@ export function toggleWishlist(product) {
           category_name: product.category_name || product.category_slug || '',
           stock_status: product.stock_status || 'in_stock',
           dimensions: product.dimensions || '',
-          image: product.images?.[0] || 'assets/images/cat-seating.jpg',
+          image: product.images?.[0] || DEFAULT_IMG,
           variants: product.variants || [],
         },
         ...list,
@@ -143,4 +145,31 @@ export function toggleWishlist(product) {
 export function removeFromWishlist(productId) {
   const updated = getWishlist().filter((item) => item.id !== productId);
   writeJson(WISHLIST_KEY, updated);
+}
+
+export function getRecentlyViewed() {
+  return readJson(RECENT_KEY, []);
+}
+
+export function addRecentlyViewed(product) {
+  if (!product?.id) return;
+  const current = getRecentlyViewed().filter((item) => item.id !== product.id);
+  const next = [
+    {
+      id: product.id,
+      slug: product.slug,
+      name: product.name,
+      price: Number(product.price || 0),
+      category_name: product.category_name || product.category_slug || '',
+      stock_status: product.stock_status || 'in_stock',
+      variants: product.variants || [],
+      images: Array.isArray(product.images) && product.images.length ? product.images : [DEFAULT_IMG],
+    },
+    ...current,
+  ].slice(0, 4);
+  try {
+    localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+  } catch {
+    // Ignore storage quota errors
+  }
 }

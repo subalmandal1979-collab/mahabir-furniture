@@ -24,7 +24,7 @@ function renderCart() {
     root.innerHTML = `
       <div class="state-panel">
         <h2 class="state-panel__title">Your Selection Is Empty</h2>
-        <p class="state-panel__desc">Explore our seating, dining, and lighting collections to assemble your interior selection.</p>
+        <p class="state-panel__desc">Browse steel almirahs, beds, wardrobes, sofas, dining sets, and home essentials to build your quotation.</p>
         <a href="shop.html" class="btn btn--primary">Explore Shop All</a>
       </div>
     `;
@@ -35,7 +35,7 @@ function renderCart() {
     .map((item) => `• ${item.quantity}× ${item.name} (${item.variant}) — ${formatPrice(item.price * item.quantity)}`)
     .join('\n');
   const whatsappLink = buildWhatsAppUrl(
-    `Hello Mahabir Furniture Concierge, I would like a formal quotation for my selection:\n${summaryLines}\nEstimated Subtotal: ${formatPrice(cartSubtotal)}`
+    `Hello Mahabir Furniture (Baguihati), I would like a quotation for my selection:\n${summaryLines}\nEstimated Subtotal: ${formatPrice(cartSubtotal)}`
   );
 
   root.innerHTML = `
@@ -44,7 +44,7 @@ function renderCart() {
         ${cart.map((item, idx) => `
           <div class="cart-item" data-idx="${idx}">
             <a href="product.html?slug=${encodeURIComponent(item.slug)}">
-              <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" class="cart-item__img">
+              <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" class="cart-item__img" onerror="this.onerror=null;this.src='assets/images/prod-steel-almirah.jpg';">
             </a>
             <div>
               <a href="product.html?slug=${encodeURIComponent(item.slug)}" class="product-card__title">${escapeHtml(item.name)}</a>
@@ -69,28 +69,29 @@ function renderCart() {
 
       <aside class="cart-summary">
         <span class="eyebrow">Quotation Summary</span>
-        <h2 style="font-size:1.5rem;margin-top:0.4rem;margin-bottom:1.25rem;">Atelier Estimate</h2>
+        <h2 style="font-size:1.5rem;margin-top:0.4rem;margin-bottom:1.25rem;">Showroom Estimate</h2>
         <div class="cart-summary__row">
-          <span>Pieces Subtotal</span>
+          <span>Items Subtotal</span>
           <span>${formatPrice(cartSubtotal)}</span>
         </div>
         <div class="cart-summary__row">
-          <span>White-Glove Placement</span>
-          <span>Complimentary in Metro</span>
+          <span>Local Delivery &amp; Fitting</span>
+          <span>Confirmed on Call</span>
         </div>
         <div class="cart-summary__row cart-summary__total">
           <span>Estimated Total</span>
           <span>${formatPrice(cartSubtotal)}</span>
         </div>
         <p style="font-size:0.78rem;color:var(--color-stone);margin-top:0.75rem;margin-bottom:1.5rem;">
-          Final timber grading, custom sizing, and delivery schedule are confirmed with your dedicated showroom advisor.
+          Final colour/finish, custom dimensions, and Baguihati delivery timing will be confirmed by Mahabir Furniture.
         </p>
         <div style="display:flex;flex-direction:column;gap:0.75rem;">
-          <button type="button" class="btn btn--primary btn--block" id="cart-quote-btn">Request Formal Quotation</button>
+          <button type="button" class="btn btn--primary btn--block" id="cart-quote-btn">Request Showroom Quotation</button>
           <a href="${escapeHtml(whatsappLink)}" target="_blank" rel="noopener noreferrer" class="btn btn--charcoal btn--block">
             ${ICONS.phone}
             <span>Send via WhatsApp</span>
           </a>
+          <button type="button" class="btn btn--outline btn--block" id="cart-print-btn">Print / Save PDF Estimate</button>
         </div>
       </aside>
     </div>
@@ -113,6 +114,10 @@ function renderCart() {
 
   document.getElementById('cart-quote-btn').addEventListener('click', () => {
     openCartQuoteModal(cart, cartSubtotal);
+  });
+
+  document.getElementById('cart-print-btn').addEventListener('click', () => {
+    window.print();
   });
 }
 
@@ -161,7 +166,7 @@ function openCartQuoteModal(cart, subtotal) {
             message: fd.get('message'),
           });
           clearCart();
-          showToast('Quotation request submitted. Our concierge will reach out shortly.');
+          showToast('Quotation request submitted. Our Baguihati showroom team will contact you shortly.');
           close();
         } catch (err) {
           showToast(err.message || 'Unable to submit request.', 'error');

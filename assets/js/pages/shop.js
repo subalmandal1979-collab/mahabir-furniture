@@ -134,6 +134,16 @@ function bindFilterEvents() {
   });
 
   document.getElementById('reset-filters-btn').addEventListener('click', resetFilters);
+
+  const mobileToggle = document.getElementById('mobile-filter-toggle');
+  const sidebar = document.getElementById('shop-sidebar');
+  if (mobileToggle && sidebar) {
+    mobileToggle.addEventListener('click', () => {
+      const isOpen = sidebar.classList.toggle('is-open');
+      mobileToggle.setAttribute('aria-expanded', String(isOpen));
+      mobileToggle.textContent = isOpen ? 'Hide Filters' : 'Filter & Search Products';
+    });
+  }
 }
 
 function resetFilters() {

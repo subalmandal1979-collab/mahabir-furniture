@@ -198,9 +198,19 @@
 }
 
 .product-card:hover .product-card__quick-bar,
-.product-card:focus-within .product-card__quick-bar {
+.product-card .product-card__quick-bar:has(:focus-visible) {
   opacity: 1;
   transform: translateY(0);
+}
+
+@media (hover: none) {
+  .product-card__quick-bar {
+    position: static;
+    opacity: 1;
+    transform: none;
+    background: none;
+    padding: 0.6rem 0 0;
+  }
 }
 
 .product-card__body {
