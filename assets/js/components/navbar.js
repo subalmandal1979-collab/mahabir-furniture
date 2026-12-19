@@ -6,7 +6,7 @@ import { buildWhatsAppUrl, formatPrice, getLiveShowroomConfig } from '../config.
 import { getProducts } from '../services/catalogService.js';
 import { getSiteSettings } from '../services/siteSettingsService.js';
 import { getStoreState, removeFromCart, subscribeStore, updateCartQuantity } from '../state/store.js';
-import { applyDomTranslations, getLang, t, toggleLang } from '../utils/i18n.js';
+import { applyDomTranslations, getLang, onLangChange, t, toggleLang } from '../utils/i18n.js';
 import { ICONS } from './icons.js';
 import { bindImageFallbacks, escapeHtml, sanitizeImageUrl, sanitizeUrl } from './modal.js';
 import { initInteractiveMotion } from './scrollReveal.js';
@@ -62,7 +62,7 @@ export function initNavbar() {
 
         <div class="header-actions">
           <button type="button" class="lang-toggle-btn" id="lang-toggle-btn" aria-label="Switch language between English and Bengali">
-            ${getLang() === 'bn' ? 'EN' : 'বাংলা'}
+            <span class="lang-opt ${getLang() !== 'bn' ? 'is-active' : ''}">EN</span><span class="lang-opt ${getLang() === 'bn' ? 'is-active' : ''}">বাং</span>
           </button>
           <button type="button" class="header-action-btn" id="search-open-btn" aria-label="Search catalog">
             ${ICONS.search}
@@ -136,7 +136,9 @@ export function initNavbar() {
     const isBn = getLang() === 'bn';
     const hdrBtn = document.getElementById('lang-toggle-btn');
     const drwBtn = document.getElementById('drawer-lang-toggle-btn');
-    if (hdrBtn) hdrBtn.textContent = isBn ? 'EN' : 'বাংলা';
+    if (hdrBtn) {
+      hdrBtn.innerHTML = `<span class="lang-opt ${!isBn ? 'is-active' : ''}">EN</span><span class="lang-opt ${isBn ? 'is-active' : ''}">বাং</span>`;
+    }
     if (drwBtn) drwBtn.textContent = isBn ? 'Switch to English (EN)' : 'বাংলায় দেখুন (বাংলা)';
   };
   document.getElementById('lang-toggle-btn')?.addEventListener('click', () => {
@@ -147,6 +149,7 @@ export function initNavbar() {
     toggleLang();
     syncLangButtons();
   });
+  onLangChange(() => syncLangButtons());
   applyDomTranslations();
   initInteractiveMotion();
 

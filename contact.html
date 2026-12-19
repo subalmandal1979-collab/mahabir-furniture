@@ -40,13 +40,13 @@
     <section class="page-banner">
       <div class="container">
         <nav class="breadcrumbs" aria-label="Breadcrumb">
-          <a href="/">Home</a>
+          <a href="/" data-i18n="nav_home">Home</a>
           <span aria-hidden="true">/</span>
-          <span>Contact &amp; Showroom</span>
+          <span data-i18n="contact_crumb">Contact &amp; Showroom</span>
         </nav>
-        <span class="eyebrow">All Types of Steel Furniture Supplier</span>
+        <span class="eyebrow" data-i18n="contact_eyebrow">All Types of Steel Furniture Supplier</span>
         <h1 class="page-banner__title" data-i18n="contact_banner_title">Visit Our Baguihati Showroom</h1>
-        <p class="page-banner__lead">0% Interest &amp; Down Payment with EMI Facility on Purchase. Visit Baguihati, Jagatpur Roy's Market, Kol - 59 or reach proprietor Bapi Dey directly.</p>
+        <p class="page-banner__lead" data-i18n="contact_banner_lead">0% Interest &amp; Down Payment with EMI Facility on Purchase. Visit Baguihati, Jagatpur Roy's Market, Kol - 59 or reach proprietor Bapi Dey directly.</p>
       </div>
     </section>
 
@@ -84,13 +84,13 @@
               <div class="form-field form-field--full">
                 <label class="form-label" for="c-type" data-i18n="contact_type">Enquiry Type</label>
                 <select class="form-select" id="c-type" name="enquiry_type">
-                  <option value="showroom_visit">Baguihati Showroom Visit</option>
-                  <option value="general">Custom Size / Bulk Order / General Enquiry</option>
+                  <option value="showroom_visit" data-i18n="contact_opt_visit">Baguihati Showroom Visit</option>
+                  <option value="general" data-i18n="contact_opt_general">Custom Size / Bulk Order / General Enquiry</option>
                 </select>
               </div>
               <div class="form-field form-field--full">
                 <label class="form-label" for="c-name" data-i18n="contact_name">Full Name *</label>
-                <input class="form-input" id="c-name" name="customer_name" required placeholder="Your full name">
+                <input class="form-input" id="c-name" name="customer_name" required data-i18n-placeholder="contact_name_ph" placeholder="Your full name">
               </div>
               <div class="form-field">
                 <label class="form-label" for="c-phone" data-i18n="contact_phone">Phone / WhatsApp *</label>
@@ -106,7 +106,7 @@
               </div>
               <div class="form-field form-field--full">
                 <label class="form-label" for="c-message" data-i18n="contact_notes">Project Notes or Pieces of Interest *</label>
-                <textarea class="form-textarea" id="c-message" name="message" required placeholder="Share rooms, dimensions, or pieces you wish to inspect in person..."></textarea>
+                <textarea class="form-textarea" id="c-message" name="message" required data-i18n-placeholder="contact_notes_ph" placeholder="Share rooms, dimensions, or pieces you wish to inspect in person..."></textarea>
               </div>
               <div class="form-field form-field--full">
                 <button type="submit" class="btn btn--primary btn--block" data-i18n="contact_submit">Confirm Request</button>

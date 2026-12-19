@@ -48,7 +48,16 @@ async function initShopPage() {
     renderFilterSidebar();
     bindFilterEvents();
     applyFilters();
-    onLangChange(() => applyFilters());
+    onLangChange(() => {
+      renderFilterSidebar();
+      applyFilters();
+      const mobileToggle = document.getElementById('mobile-filter-toggle');
+      const sidebar = document.getElementById('shop-sidebar');
+      if (mobileToggle && sidebar) {
+        const isOpen = sidebar.classList.contains('is-open');
+        mobileToggle.textContent = isOpen ? t('shop_filter_hide') : t('shop_filter_show');
+      }
+    });
   } catch (err) {
     console.error('Shop page load error:', err);
     grid.innerHTML = `
@@ -68,12 +77,12 @@ function renderFilterSidebar() {
 
   catWrap.innerHTML = `
     <button type="button" class="filter-chip-btn ${!state.category ? 'is-active' : ''}" data-cat="">
-      <span>All Categories</span>
+      <span>${escapeHtml(t('shop_all_cats'))}</span>
       <span>${allProducts.length}</span>
     </button>
     ${allCategories.map((c) => `
       <button type="button" class="filter-chip-btn ${state.category === c.slug ? 'is-active' : ''}" data-cat="${escapeHtml(c.slug)}">
-        <span>${escapeHtml(c.name)}</span>
+        <span>${escapeHtml(t(`cat_${c.slug}`, c.name))}</span>
         <span>${countByCat(c.slug)}</span>
       </button>
     `).join('')}
@@ -82,7 +91,7 @@ function renderFilterSidebar() {
   const rooms = [...new Set(allProducts.map((p) => p.room).filter(Boolean))];
   roomWrap.innerHTML = `
     <button type="button" class="filter-chip-btn ${!state.room ? 'is-active' : ''}" data-room="">
-      <span>All Rooms</span>
+      <span>${escapeHtml(t('shop_all_rooms'))}</span>
       <span>${allProducts.length}</span>
     </button>
     ${rooms.map((room) => `
@@ -144,7 +153,7 @@ function bindFilterEvents() {
     mobileToggle.addEventListener('click', () => {
       const isOpen = sidebar.classList.toggle('is-open');
       mobileToggle.setAttribute('aria-expanded', String(isOpen));
-      mobileToggle.textContent = isOpen ? 'Hide Filters' : 'Filter & Search Products';
+      mobileToggle.textContent = isOpen ? t('shop_filter_hide') : t('shop_filter_show');
     });
   }
 }

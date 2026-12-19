@@ -931,28 +931,50 @@
   background-color: var(--color-ivory-warm);
 }
 
-/* Language Toggle Pill */
+/* Language Toggle Pill (EN / বাং active indicator) */
 .lang-toggle-btn {
-  padding: 0.28rem 0.6rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.2rem;
   font-size: 0.68rem;
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  border: 1px solid currentColor;
+  letter-spacing: 0.04em;
+  border: 1px solid rgba(246, 241, 234, 0.45);
   border-radius: 999px;
-  opacity: 0.88;
-  transition: opacity var(--duration-fast) ease, background-color var(--duration-fast) ease;
+  background-color: rgba(43, 36, 32, 0.18);
+  flex-shrink: 0;
+  transition: border-color var(--duration-fast) ease, transform 150ms ease;
 }
 
 .lang-toggle-btn:hover {
-  opacity: 1;
+  border-color: var(--color-ivory);
+}
+
+.lang-toggle-btn:active {
+  transform: scale(0.94);
+}
+
+.lang-opt {
+  padding: 0.2rem 0.48rem;
+  border-radius: 999px;
+  color: rgba(246, 241, 234, 0.85);
+  line-height: 1.1;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.lang-opt.is-active {
+  background-color: var(--color-ivory);
+  color: var(--color-walnut);
 }
 
 @media (max-width: 520px) {
   .lang-toggle-btn {
-    padding: 0.22rem 0.48rem;
+    padding: 0.16rem;
     font-size: 0.62rem;
-    flex-shrink: 0;
+  }
+  .lang-opt {
+    padding: 0.18rem 0.4rem;
   }
 }
 

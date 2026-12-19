@@ -22,13 +22,13 @@
     <section class="page-banner">
       <div class="container">
         <nav class="breadcrumbs" aria-label="Breadcrumb">
-          <a href="/">Home</a>
+          <a href="/" data-i18n="nav_home">Home</a>
           <span aria-hidden="true">/</span>
-          <span>Shop All</span>
+          <span data-i18n="nav_shop_all">Shop All</span>
         </nav>
-        <span class="eyebrow">All Types of Steel &amp; Home Furniture</span>
-        <h1 class="page-banner__title">Showroom Catalog</h1>
-        <p class="page-banner__lead">Almirahs, steel &amp; iron beds, particle board box beds, wardrobes, chester, mandir, alna, dining sets, mattresses, fibre chairs, shoe racks, sofas &amp; sofa-cum-beds.</p>
+        <span class="eyebrow" data-i18n="shop_eyebrow">All Types of Steel &amp; Home Furniture</span>
+        <h1 class="page-banner__title" data-i18n="shop_title">Showroom Catalog</h1>
+        <p class="page-banner__lead" data-i18n="shop_lead">Almirahs, steel &amp; iron beds, particle board box beds, wardrobes, chester, mandir, alna, dining sets, mattresses, fibre chairs, shoe racks, sofas &amp; sofa-cum-beds.</p>
       </div>
     </section>
 
@@ -36,47 +36,47 @@
       <div class="container">
         <div class="catalog-layout">
           <div class="mobile-filter-bar">
-            <button type="button" class="btn btn--outline btn--sm btn--block" id="mobile-filter-toggle" aria-expanded="false" aria-controls="shop-sidebar">
+            <button type="button" class="btn btn--outline btn--sm btn--block" id="mobile-filter-toggle" aria-expanded="false" aria-controls="shop-sidebar" data-i18n="shop_filter_show">
               Filter &amp; Search Products
             </button>
           </div>
           <aside class="catalog-sidebar" id="shop-sidebar" aria-label="Catalog filters">
             <div class="form-field">
-              <label for="shop-search" class="form-label">Search Pieces</label>
+              <label for="shop-search" class="form-label" data-i18n="shop_search_label">Search Pieces</label>
               <input type="search" id="shop-search" class="form-input" data-i18n-placeholder="shop_search_placeholder" placeholder="Almirah, steel bed, wardrobe, mandir, alna, sofa...">
             </div>
 
             <div>
-              <h2 class="filter-group__title">Category</h2>
+              <h2 class="filter-group__title" data-i18n="shop_cat_heading">Category</h2>
               <div class="filter-list" id="filter-categories"></div>
             </div>
 
             <div>
-              <h2 class="filter-group__title">Room</h2>
+              <h2 class="filter-group__title" data-i18n="shop_room_heading">Room</h2>
               <div class="filter-list" id="filter-rooms"></div>
             </div>
 
             <div>
-              <h2 class="filter-group__title">Price Range (INR)</h2>
+              <h2 class="filter-group__title" data-i18n="shop_price_heading">Price Range (INR)</h2>
               <div class="form-grid" style="gap:0.75rem;">
                 <div class="form-field">
-                  <label for="price-min" class="form-label">Min</label>
+                  <label for="price-min" class="form-label" data-i18n="shop_price_min">Min</label>
                   <input type="number" id="price-min" class="form-input" placeholder="0" min="0" step="1000">
                 </div>
                 <div class="form-field">
-                  <label for="price-max" class="form-label">Max</label>
+                  <label for="price-max" class="form-label" data-i18n="shop_price_max">Max</label>
                   <input type="number" id="price-max" class="form-input" placeholder="50000" min="0" step="1000">
                 </div>
               </div>
             </div>
 
             <div>
-              <h2 class="filter-group__title">Availability</h2>
+              <h2 class="filter-group__title" data-i18n="shop_avail_heading">Availability</h2>
               <select id="filter-stock" class="form-select" aria-label="Filter by availability">
-                <option value="">All Availability</option>
-                <option value="in_stock">In Showroom</option>
-                <option value="low_stock">Limited Pieces</option>
-                <option value="made_to_order">Made to Order</option>
+                <option value="" data-i18n="shop_avail_all">All Availability</option>
+                <option value="in_stock" data-i18n="stock_in_stock">In Showroom</option>
+                <option value="low_stock" data-i18n="stock_low_stock">Limited Pieces</option>
+                <option value="made_to_order" data-i18n="stock_made_to_order">Made to Order</option>
               </select>
             </div>
 
@@ -89,10 +89,10 @@
               <div class="catalog-controls">
                 <label for="shop-sort" class="sr-only">Sort products</label>
                 <select id="shop-sort" class="form-select" style="width:auto;min-width:210px;">
-                  <option value="featured">Sort: Featured Curated</option>
-                  <option value="price-asc">Price: Low to High</option>
-                  <option value="price-desc">Price: High to Low</option>
-                  <option value="name-asc">Name: A to Z</option>
+                  <option value="featured" data-i18n="shop_sort_featured">Sort: Featured Curated</option>
+                  <option value="price-asc" data-i18n="shop_sort_asc">Price: Low to High</option>
+                  <option value="price-desc" data-i18n="shop_sort_desc">Price: High to Low</option>
+                  <option value="name-asc" data-i18n="shop_sort_name">Name: A to Z</option>
                 </select>
               </div>
             </div>

@@ -47,7 +47,9 @@ async function initHomePage() {
 
     onLangChange(() => {
       applyHero(banners);
+      renderCircleCategories(categories);
       renderHomeProductGrids(products, bestsellersGrid);
+      applyCraftStory(siteSettings.craft_story);
       initScrollReveal();
     });
     initScrollReveal();
@@ -126,14 +128,19 @@ function renderCircleCategories(categories = []) {
 
   const items = Array.isArray(categories) && categories.length
     ? [
-        CIRCLE_CATEGORIES[0],
+        { ...CIRCLE_CATEGORIES[0], label: t('cat_best_seller', CIRCLE_CATEGORIES[0].label) },
         ...categories.slice(0, 6).map((c) => ({
-          label: c.name,
+          label: t(`cat_${c.slug}`, c.name),
           href: `category?slug=${encodeURIComponent(c.slug)}`,
           icon: iconForSlug(c.slug || ''),
         })),
       ]
-    : CIRCLE_CATEGORIES;
+    : CIRCLE_CATEGORIES.map((item) => ({
+        ...item,
+        label: item.href.includes('sort=')
+          ? t('cat_best_seller', item.label)
+          : t(`cat_${item.href.split('slug=')[1] || ''}`, item.label),
+      }));
 
   wrap.innerHTML = items
     .map(
@@ -185,13 +192,24 @@ function applyCraftStory(story) {
   const lead = document.getElementById('craft-lead');
   const pillarsEl = document.getElementById('craft-pillars-list');
 
-  if (img && story.image_url) img.src = sanitizeImageUrl(story.image_url, 'assets/images/prod-steel-almirah.jpg');
-  if (eyebrow) eyebrow.textContent = story.eyebrow || '';
-  if (heading) heading.textContent = story.title || '';
-  if (lead) lead.textContent = story.lead || '';
+  const isBn = getLang() === 'bn';
+  const isDefaultStory = !story.title || story.title === 'Heavy-Gauge CRCA Steel. Zero Termite Risk.';
 
-  if (pillarsEl && Array.isArray(story.pillars)) {
-    pillarsEl.innerHTML = story.pillars
+  if (img && story.image_url) img.src = sanitizeImageUrl(story.image_url, 'assets/images/prod-steel-almirah.jpg');
+  if (eyebrow) eyebrow.textContent = isBn && isDefaultStory ? t('craft_eyebrow') : (story.eyebrow || '');
+  if (heading) heading.textContent = isBn && isDefaultStory ? t('craft_title') : (story.title || '');
+  if (lead) lead.textContent = isBn && isDefaultStory ? t('craft_lead') : (story.lead || '');
+
+  const localizedPillars = isBn && isDefaultStory
+    ? [
+        { num: '01', title: t('craft_p1_t'), text: t('craft_p1_d') },
+        { num: '02', title: t('craft_p2_t'), text: t('craft_p2_d') },
+        { num: '03', title: t('craft_p3_t'), text: t('craft_p3_d') },
+      ]
+    : story.pillars;
+
+  if (pillarsEl && Array.isArray(localizedPillars)) {
+    pillarsEl.innerHTML = localizedPillars
       .map(
         (p, i) => `
       <div class="craft-pillar">

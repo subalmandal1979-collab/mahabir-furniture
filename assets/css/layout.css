@@ -352,12 +352,17 @@
 
 .search-overlay__input {
   flex: 1;
+  min-width: 0;
   border: none;
   background: transparent;
   font-family: var(--font-display);
-  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  font-size: clamp(1.2rem, 3vw, 2.25rem);
   color: var(--color-charcoal);
   outline: none;
+}
+
+.search-overlay__form .btn {
+  flex-shrink: 0;
 }
 
 .search-overlay__input::placeholder {

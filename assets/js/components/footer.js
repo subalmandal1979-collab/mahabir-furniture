@@ -5,7 +5,7 @@
 import { buildWhatsAppUrl, getLiveShowroomConfig } from '../config.js';
 import { getCategories } from '../services/catalogService.js';
 import { getSiteSettings } from '../services/siteSettingsService.js';
-import { onLangChange, t } from '../utils/i18n.js';
+import { getLang, onLangChange, t } from '../utils/i18n.js';
 import { ICONS } from './icons.js';
 import { escapeHtml, sanitizeImageUrl, sanitizeUrl } from './modal.js';
 
@@ -78,7 +78,7 @@ export function initFooter() {
           <div class="footer-location-band">
             <div>
               <h2 style="font-size:1.5rem;font-weight:700;">${escapeHtml(t('store_location', 'Store Location'))}</h2>
-              <p style="font-size:0.84rem;color:var(--color-stone);margin-top:0.35rem;">Prop: ${escapeHtml(cfg.proprietorName || 'Bapi Dey')}</p>
+              <p style="font-size:0.84rem;color:var(--color-stone);margin-top:0.35rem;">${escapeHtml(t('footer_prop_label', 'Prop'))}: ${escapeHtml(cfg.proprietorName || 'Bapi Dey')}</p>
             </div>
             <div>
               <a href="${escapeHtml(mapsHref)}" target="_blank" rel="noopener noreferrer" style="font-weight:600;text-decoration:underline;text-underline-offset:3px;">
@@ -140,7 +140,7 @@ export function initFooter() {
         <div class="footer-utilities-bar">
           <div class="container footer-bottom">
             <span>&copy; ${year} ${escapeHtml(cfg.brandName)}. ${escapeHtml(t('footer_rights'))}</span>
-            <span>${escapeHtml(cfg.emiOffer || '0% Interest & Down Payment with EMI Facility on Purchase')}</span>
+            <span>${escapeHtml(getLang() === 'bn' ? t('footer_emi') : (cfg.emiOffer || t('footer_emi')))}</span>
             <span class="footer-credit">${escapeHtml(t('footer_developed_by'))} <a href="https://www.linkedin.com/in/palas-das-04b435395" target="_blank" rel="noopener noreferrer"><strong>Palas</strong></a></span>
           </div>
         </div>
