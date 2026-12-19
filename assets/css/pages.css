@@ -47,22 +47,31 @@
   position: relative;
   z-index: 2;
   max-width: 720px;
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5);
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.55);
+}
+
+.hero__content .eyebrow--light {
+  color: #E7C88B;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
 }
 
 .hero__title {
-  font-size: var(--text-hero);
+  font-size: clamp(1.9rem, 4.3vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.15;
   color: var(--color-ivory);
   margin-top: var(--space-3);
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
 }
 
 .hero__subtitle {
   margin-top: var(--space-4);
-  font-size: clamp(1rem, 1.3vw, 1.15rem);
-  color: rgba(247, 244, 238, 0.94);
-  max-width: 50ch;
-  line-height: 1.75;
+  font-size: clamp(0.95rem, 1.25vw, 1.1rem);
+  color: rgba(246, 241, 234, 0.92);
+  max-width: 48ch;
+  line-height: 1.65;
 }
 
 .hero__actions {

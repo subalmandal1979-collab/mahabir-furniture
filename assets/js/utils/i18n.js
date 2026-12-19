@@ -24,8 +24,10 @@ const DICT = {
     nav_explore: 'Explore',
     search_placeholder: 'Search almirah, steel/iron bed, wardrobe, mandir, alna, sofa, mattress...',
 
+    hero_eyebrow: 'Baguihati Showroom · 0% Interest EMI',
+    hero_title: 'Built for Generations. Priced for Every Home.',
+    hero_subtitle: 'Heavy-gauge CRCA steel almirahs, steel & box beds, sofas, mandirs & dining sets — crafted for Kolkata homes.',
     hero_explore: 'Shop All Furniture',
-    hero_bn_title: 'আপনার সাধ্য, আমাদের দায়িত্ব — স্টিল ও হোম ফার্নিচার হোক সবার নাগালে।',
     visit_showroom: 'Visit Showroom',
     get_directions: 'Get Directions',
     get_directions_maps: 'Get Directions on Google Maps',
@@ -142,8 +144,10 @@ const DICT = {
     nav_explore: 'দেখুন',
     search_placeholder: 'আলমারি, স্টিল/লোহার খাট, ওয়ার্ড্রোব, মন্দির, আলনা, সোফা খুঁজুন...',
 
+    hero_eyebrow: 'বাগুইহাটি শোরুম · ০% সুদে EMI সুবিধা',
+    hero_title: 'আপনার সাধ্য, আমাদের দায়িত্ব — স্টিল ও হোম ফার্নিচার হোক সবার নাগালে।',
+    hero_subtitle: 'মজবুত স্টিল আলমারি, খাট, বক্স বেড, সোফা, মন্দির ও ডাইনিং সেট — সহজ ডাউন পেমেন্ট ও ০% EMI সুবিধায়।',
     hero_explore: 'সব ফার্নিচার দেখুন',
-    hero_bn_title: 'আপনার সাধ্য, আমাদের দায়িত্ব — স্টিল ও হোম ফার্নিচার হোক সবার নাগালে।',
     visit_showroom: 'শোরুমে আসুন',
     get_directions: 'রাস্তা দেখুন (Maps)',
     get_directions_maps: 'Google Maps-এ রাস্তা দেখুন',

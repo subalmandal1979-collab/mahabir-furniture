@@ -66,24 +66,42 @@ async function initHomePage() {
 
 function applyHero(banners) {
   const hero = banners.find((b) => b.slot === 'hero');
-  if (!hero) return;
   const eyebrow = document.getElementById('hero-eyebrow');
   const title = document.getElementById('hero-title');
   const subtitle = document.getElementById('hero-subtitle');
   const cta = document.getElementById('hero-cta');
 
-  if (eyebrow) eyebrow.textContent = hero.eyebrow || 'All Types of Steel Furniture Supplier';
+  const isLegacySeeded =
+    !hero ||
+    hero.title === 'Almirahs, Beds, Sofas & Everyday Essentials.' ||
+    hero.title === 'Built for Generations. Priced for Every Home.';
+
+  if (eyebrow) {
+    eyebrow.textContent =
+      getLang() === 'bn' || isLegacySeeded
+        ? t('hero_eyebrow')
+        : (hero.eyebrow || t('hero_eyebrow'));
+  }
   if (title) {
-    title.textContent = getLang() === 'bn'
-      ? t('hero_bn_title')
-      : (hero.title || t('hero_bn_title'));
+    title.textContent =
+      getLang() === 'bn' || isLegacySeeded
+        ? t('hero_title')
+        : (hero.title || t('hero_title'));
   }
-  if (subtitle) subtitle.textContent = hero.subtitle;
+  if (subtitle) {
+    subtitle.textContent =
+      getLang() === 'bn' || isLegacySeeded
+        ? t('hero_subtitle')
+        : (hero.subtitle || t('hero_subtitle'));
+  }
   if (cta) {
-    cta.textContent = getLang() === 'bn' ? t('hero_explore') : (hero.cta_label || t('hero_explore'));
-    cta.href = sanitizeUrl(hero.cta_href, 'shop');
+    cta.textContent =
+      getLang() === 'bn' || isLegacySeeded
+        ? t('hero_explore')
+        : (hero.cta_label || t('hero_explore'));
+    cta.href = sanitizeUrl(hero?.cta_href, 'shop');
   }
-  if (hero.image_url) {
+  if (hero?.image_url) {
     const heroImg = document.getElementById('hero-bg-img');
     const safeHeroImg = sanitizeImageUrl(hero.image_url, 'assets/images/hero-steel-showroom.jpg');
     if (heroImg && heroImg.getAttribute('src') !== safeHeroImg) {

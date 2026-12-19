@@ -70,9 +70,9 @@ export const SEED_BANNERS = [
   {
     id: 'ban-hero',
     slot: 'hero',
-    eyebrow: 'All Types of Steel & Home Furniture Supplier',
-    title: 'আপনার সাধ্য, আমাদের দায়িত্ব — স্টিল ও হোম ফার্নিচার হোক সবার নাগালে।',
-    subtitle: "Steel almirahs, steel & iron beds, particle board box beds, wardrobes, mandirs, alnas, dining sets, mattresses & fibre furniture — 0% EMI at Baguihati.",
+    eyebrow: 'Baguihati Showroom · 0% Interest EMI',
+    title: 'Built for Generations. Priced for Every Home.',
+    subtitle: 'Heavy-gauge CRCA steel almirahs, steel & box beds, sofas, mandirs & dining sets — crafted for Kolkata homes.',
     cta_label: 'Shop All Furniture',
     cta_href: 'shop',
     image_url: 'assets/images/hero-steel-showroom.jpg',
