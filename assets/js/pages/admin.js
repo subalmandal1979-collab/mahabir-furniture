@@ -1378,6 +1378,11 @@ function renderSettingsTab(panel, root, session) {
           <textarea class="form-textarea" id="sr-lead" name="showroomLead">${escapeHtml(sr.showroomLead || '')}</textarea>
         </div>
         <div class="form-field form-field--full">
+          <label class="form-label" for="sr-logo-url">Shop Logo URL or Upload</label>
+          <input class="form-input" id="sr-logo-url" name="logoUrl" value="${escapeHtml(sr.logoUrl || '')}" style="margin-bottom:0.5rem;">
+          <input class="form-input" id="sr-logo-img" type="file" accept="image/jpeg,image/png,image/webp">
+        </div>
+        <div class="form-field form-field--full">
           <label class="form-label" for="sr-img-url">Homepage Showroom Image URL or Upload</label>
           <input class="form-input" id="sr-img-url" name="showroomImageUrl" value="${escapeHtml(sr.showroomImageUrl || '')}" style="margin-bottom:0.5rem;">
           <input class="form-input" id="sr-img" type="file" accept="image/jpeg,image/png,image/webp">
@@ -1409,6 +1414,7 @@ function renderSettingsTab(panel, root, session) {
     </div>
   `;
 
+  bindSingleImageInput(panel, '#sr-logo-img', '#sr-logo-url');
   bindSingleImageInput(panel, '#sr-img', '#sr-img-url');
   bindSingleImageInput(panel, '#sr-cimg', '#sr-cimg-url');
 
@@ -1420,6 +1426,7 @@ function renderSettingsTab(panel, root, session) {
       brandName: String(fd.get('brandName') || '').trim(),
       brandHeaderTitle: String(fd.get('brandHeaderTitle') || '').trim(),
       brandHeaderSub: String(fd.get('brandHeaderSub') || '').trim(),
+      logoUrl: String(fd.get('logoUrl') || '').trim() || sr.logoUrl,
       proprietorName: String(fd.get('proprietorName') || '').trim(),
       emiOffer: String(fd.get('emiOffer') || '').trim(),
       footerDescription: String(fd.get('footerDescription') || '').trim(),

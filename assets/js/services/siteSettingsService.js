@@ -16,6 +16,7 @@ export const DEFAULT_SITE_SETTINGS = {
     brandHeaderTitle: 'Mahabir',
     brandHeaderSub: 'Steel Furniture Supplier',
     brandTagline: CONFIG.brandTagline,
+    logoUrl: CONFIG.logoUrl,
     proprietorName: CONFIG.proprietorName,
     emiOffer: CONFIG.emiOffer,
     footerDescription:

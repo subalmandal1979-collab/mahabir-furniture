@@ -75,16 +75,31 @@
 }
 
 .header-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  text-align: left;
+  line-height: 1;
+}
+
+.header-brand__logo {
+  width: 42px;
+  height: 42px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid rgba(182, 154, 104, 0.45);
+  flex-shrink: 0;
+}
+
+.header-brand__text {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  line-height: 1;
+  align-items: flex-start;
 }
 
 .header-brand__name {
   font-family: var(--font-display);
-  font-size: clamp(1.2rem, 1.8vw, 1.5rem);
+  font-size: clamp(1.1rem, 1.7vw, 1.45rem);
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -92,11 +107,24 @@
 
 .header-brand__sub {
   font-family: var(--font-body);
-  font-size: 0.58rem;
-  letter-spacing: 0.34em;
+  font-size: 0.56rem;
+  letter-spacing: 0.24em;
   text-transform: uppercase;
-  opacity: 0.78;
+  opacity: 0.8;
   margin-top: 0.28rem;
+}
+
+@media (max-width: 520px) {
+  .header-brand {
+    gap: 0.5rem;
+  }
+  .header-brand__logo {
+    width: 34px;
+    height: 34px;
+  }
+  .header-brand__sub {
+    letter-spacing: 0.14em;
+  }
 }
 
 .header-actions {

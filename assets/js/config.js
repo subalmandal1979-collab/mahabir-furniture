@@ -19,6 +19,7 @@ const storedConfig = (() => {
 export const CONFIG = {
   brandName: 'Mahabir Furniture',
   brandTagline: 'All Types of Steel Furniture Supplier',
+  logoUrl: 'assets/images/logo-mahabir.jpg',
   proprietorName: 'Bapi Dey',
   emiOffer: '0% Interest & Down Payment with EMI Facility on Purchase',
   // Set these via window.__MAHABIR_CONFIG__ or connect via Admin Settings

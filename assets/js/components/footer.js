@@ -32,6 +32,7 @@ export function initFooter() {
         <div class="container">
           <div class="footer-grid">
             <div>
+              <img src="${escapeHtml(cfg.logoUrl || 'assets/images/logo-mahabir.jpg')}" alt="${escapeHtml(cfg.brandName)} logo" style="width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid rgba(182,154,104,0.35);margin-bottom:1rem;">
               <div class="footer-brand__title">${escapeHtml(cfg.brandName)}</div>
               <p class="footer-brand__desc">${escapeHtml(cfg.footerDescription || '')}</p>
               ${cfg.proprietorName ? `<p style="font-size:0.82rem;color:var(--color-muted-gold);margin-top:0.75rem;">Proprietor: ${escapeHtml(cfg.proprietorName)}</p>` : ''}

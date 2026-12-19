@@ -40,8 +40,11 @@ export function initNavbar({ transparent = false } = {}) {
         </button>
 
         <a href="index.html" class="header-brand" aria-label="${escapeHtml(liveCfg.brandName)} Home">
-          <span class="header-brand__name" id="nav-brand-title">${escapeHtml(liveCfg.brandHeaderTitle || 'Mahabir')}</span>
-          <span class="header-brand__sub" id="nav-brand-sub">${escapeHtml(liveCfg.brandHeaderSub || 'Steel Furniture Supplier')}</span>
+          <img class="header-brand__logo" id="nav-brand-logo" src="${escapeHtml(liveCfg.logoUrl || 'assets/images/logo-mahabir.jpg')}" alt="${escapeHtml(liveCfg.brandName)} logo">
+          <span class="header-brand__text">
+            <span class="header-brand__name" id="nav-brand-title">${escapeHtml(liveCfg.brandHeaderTitle || 'Mahabir')}</span>
+            <span class="header-brand__sub" id="nav-brand-sub">${escapeHtml(liveCfg.brandHeaderSub || 'Steel Furniture Supplier')}</span>
+          </span>
         </a>
 
         <div class="header-actions">
@@ -217,11 +220,13 @@ export function initNavbar({ transparent = false } = {}) {
   getSiteSettings()
     .then(({ showroom }) => {
       if (!showroom) return;
+      const logoEl = document.getElementById('nav-brand-logo');
       const titleEl = document.getElementById('nav-brand-title');
       const subEl = document.getElementById('nav-brand-sub');
       const drawerBrand = document.getElementById('drawer-brand-eyebrow');
       const drawerAddr = document.getElementById('drawer-address');
       const drawerPhone = document.getElementById('drawer-phone');
+      if (logoEl && showroom.logoUrl) logoEl.src = showroom.logoUrl;
       if (titleEl) titleEl.textContent = showroom.brandHeaderTitle || 'Mahabir';
       if (subEl) subEl.textContent = showroom.brandHeaderSub || 'Steel Furniture Supplier';
       if (drawerBrand) drawerBrand.textContent = showroom.brandName || 'Mahabir Furniture';
