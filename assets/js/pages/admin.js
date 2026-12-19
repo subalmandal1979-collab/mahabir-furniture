@@ -435,7 +435,7 @@ function renderProductsTab(panel, root, session) {
 function openProductEditorModal(existing, root, session) {
   let workingImages = existing?.images ? [...existing.images] : [];
   const configuredRooms = (siteSettings?.rooms || []).map((r) => r.name);
-  const roomOptions = [...new Set([...configuredRooms, 'Living Room', 'Dining Room', 'Bedroom', 'Study', existing?.room].filter(Boolean))];
+  const roomOptions = [...new Set([...configuredRooms, 'Bedroom', 'Living Room', 'Dining Room', 'Office & Study', existing?.room].filter(Boolean))];
 
   openModal({
     title: existing ? `Edit ${existing.name}` : 'Add New Furniture Piece',
@@ -448,11 +448,11 @@ function openProductEditorModal(existing, root, session) {
         </div>
         <div class="form-field">
           <label class="form-label" for="pe-slug">URL Slug (auto if blank)</label>
-          <input class="form-input" id="pe-slug" name="slug" value="${escapeHtml(existing?.slug || '')}" placeholder="aurelia-curved-boucle-sofa">
+          <input class="form-input" id="pe-slug" name="slug" value="${escapeHtml(existing?.slug || '')}" placeholder="maharaja-3-door-mirror-steel-almirah">
         </div>
         <div class="form-field">
           <label class="form-label" for="pe-sku">SKU</label>
-          <input class="form-input" id="pe-sku" name="sku" value="${escapeHtml(existing?.sku || '')}" placeholder="MF-SOF-09">
+          <input class="form-input" id="pe-sku" name="sku" value="${escapeHtml(existing?.sku || '')}" placeholder="MF-ALM-11">
         </div>
         <div class="form-field">
           <label class="form-label" for="pe-cat">Category *</label>
@@ -472,11 +472,11 @@ function openProductEditorModal(existing, root, session) {
         </div>
         <div class="form-field">
           <label class="form-label" for="pe-collection">Collection Name</label>
-          <input class="form-input" id="pe-collection" name="collection_name" value="${escapeHtml(existing?.collection_name || 'Signature Atelier')}">
+          <input class="form-input" id="pe-collection" name="collection_name" value="${escapeHtml(existing?.collection_name || 'Heavy-Gauge Steel Series')}">
         </div>
         <div class="form-field">
           <label class="form-label" for="pe-price">Price (INR) *</label>
-          <input class="form-input" id="pe-price" name="price" type="number" min="0" required value="${existing?.price ?? 95000}">
+          <input class="form-input" id="pe-price" name="price" type="number" min="0" required value="${existing?.price ?? 18500}">
         </div>
         <div class="form-field">
           <label class="form-label" for="pe-status">Availability Status</label>

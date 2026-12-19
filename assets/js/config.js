@@ -38,7 +38,7 @@ export const CONFIG = {
 
 export function getLiveShowroomConfig() {
   try {
-    const raw = JSON.parse(localStorage.getItem('mahabir_site_settings_v2') || '{}');
+    const raw = JSON.parse(localStorage.getItem('mahabir_site_settings_v3') || '{}');
     return { ...CONFIG, ...(raw.showroom || {}) };
   } catch {
     return { ...CONFIG };

@@ -8,7 +8,7 @@ import { CONFIG } from '../config.js';
 import { ROOMS_DATA, TESTIMONIALS } from '../data/seedData.js';
 import { getSupabaseClient, isSupabaseConfigured } from '../supabaseClient.js';
 
-export const LOCAL_SITE_SETTINGS_KEY = 'mahabir_site_settings_v2';
+export const LOCAL_SITE_SETTINGS_KEY = 'mahabir_site_settings_v3';
 
 export const DEFAULT_SITE_SETTINGS = {
   showroom: {
@@ -34,69 +34,69 @@ export const DEFAULT_SITE_SETTINGS = {
     showroomEmergencyPhone: CONFIG.showroomEmergencyPhone,
     showroomEmail: CONFIG.showroomEmail,
     whatsappNumber: CONFIG.whatsappNumber,
-    showroomImageUrl: 'assets/images/cat-dining.jpg',
+    showroomImageUrl: 'assets/images/cat-storage.jpg',
     contactHeroImageUrl: 'assets/images/hero-living.jpg',
   },
   craft_story: {
-    eyebrow: 'The Atelier',
-    title: 'Built by Hand. Seasoned for Decades.',
+    eyebrow: 'Why Mahabir Steel',
+    title: 'Heavy-Gauge CRCA Steel. Zero Termite Risk.',
     lead:
-      'Every Mahabir silhouette begins with single-origin solid timber, air-seasoned and kiln-dried to structural stillness before meeting traditional mortise-and-tenon joinery and hand-rubbed natural oils.',
+      'Every Mahabir almirah, box bed, office desk, and utility cabinet is built from thick CRCA steel sheet with multi-stage anti-rust powder coating—engineered for decades of daily Indian home and office use.',
     image_url: 'assets/images/craftsmanship-atelier.jpg',
     pillars: [
       {
         num: '01',
-        title: 'Kiln-Dried American Walnut',
-        text: 'Selected plank-by-plank for uninterrupted grain figure and lasting dimensional stability.',
+        title: '18 & 20-Gauge Heavy Steel Sheet',
+        text: 'Rigid welded framing and heavy-duty sheet thickness that prevents bending, warping, and termite damage.',
       },
       {
         num: '02',
-        title: 'Honed Italian Travertine & Brass',
-        text: 'Unlacquered solid brass hardware and natural stone sealed to age gracefully with touch.',
+        title: 'Oven-Baked Anti-Rust Powder Coating',
+        text: 'Scratch-resistant ivory, teak-finish, maroon, and charcoal coatings built for humid Kolkata weather.',
       },
       {
         num: '03',
-        title: 'Bespoke Architectural Sizing',
-        text: 'Custom dimensions and COM upholstery available for interior designers and private patrons.',
+        title: '0% Interest & Down Payment EMI',
+        text: 'Easy zero-interest EMI facility on purchase across almirahs, steel beds, sofa-cum-beds, and dining sets.',
       },
     ],
   },
   about_page: {
-    bannerEyebrow: 'Heritage & Philosophy',
-    bannerTitle: 'Crafted for Stillness. Built to Outlive Trends.',
+    bannerEyebrow: 'All Types of Steel Furniture Supplier',
+    bannerTitle: 'Strength in Every Sheet. Value for Every Family.',
     bannerLead:
-      'Founded on the conviction that furniture should age with dignity, Mahabir pairs traditional joinery with quiet architectural proportion.',
+      "Serving Kolkata homes and offices from Baguihati, Jagatpur Roy's Market with heavy-duty steel almirahs, beds, sofas, dining sets, and 0% EMI.",
     bannerImageUrl: 'assets/images/craftsmanship-atelier.jpg',
-    storyEyebrow: 'Three Generations of Joinery',
-    storyTitle: 'From Single Timber Planks to Heirloom Silhouettes.',
+    storyEyebrow: 'Baguihati Showroom · Bapi Dey',
+    storyTitle: 'Built to Last Generations Without Termites or Rust.',
     storyParagraph1:
-      'Every piece leaves our workshop unhurried. Rather than concealing frames behind synthetic veneers, we build exclusively with solid kiln-dried American walnut, honed Italian travertine, and natural wool and linen textiles.',
+      'At Mahabir Furniture, we specialise in all types of home and commercial steel furniture—from 2-door and 3-door mirror almirahs with secret lockers to hydraulic steel box beds, sofa-cum-beds, and lockable office tables.',
     storyParagraph2:
-      'Our master cabinetmakers finish each surface with seven hand-rubbed coats of pure tung oil and beeswax, preserving the tactile grain of the wood so every table and armrest deepens in character over years of daily use.',
-    storyImageUrl: 'assets/images/prod-sofa-detail.jpg',
-    provenanceEyebrow: 'Material Provenance',
-    provenanceTitle: 'Honest Matter, Unhurried Finish',
+      'Every piece is inspected for gauge strength, smooth lock action, and clean powder-coated finishing. Plus, our 0% Interest & Down Payment EMI facility makes upgrading your home furniture simple and affordable.',
+    storyImageUrl: 'assets/images/cat-storage.jpg',
+    provenanceEyebrow: 'Our Quality Promise',
+    provenanceTitle: 'Heavy Steel, Secure Locks & Easy EMI',
     provenanceCards: [
       {
-        eyebrow: '01 · Timber',
-        title: 'FSC-Certified Walnut',
-        text: 'Kiln-dried to 8% moisture equilibrium for enduring stability across humid coastal and dry continental climates.',
+        eyebrow: '01 · Steel Gauge',
+        title: 'Genuine CRCA & Mild Steel',
+        text: 'Heavy-gauge steel sheets and tubular frames tested for load bearing, rigid doors, and zero termite risk.',
       },
       {
-        eyebrow: '02 · Stone',
-        title: 'Honed Roman Travertine',
-        text: 'Cut from quarry-selected slabs, open-pore honed and protected with breathable matte mineral sealers.',
+        eyebrow: '02 · Finish & Security',
+        title: 'Anti-Rust Coat & Safe Lockers',
+        text: 'Multi-coat powder finishes in teak wood, ivory, and metallic tones paired with 6-lever pin locks.',
       },
       {
-        eyebrow: '03 · Textiles',
-        title: 'Belgian Linen & Bouclé',
-        text: 'Heavyweight unbleached weaves and vegetable-tanned saddle leathers sourced from family-owned European mills.',
+        eyebrow: '03 · Easy Purchase',
+        title: '0% Interest & Down Payment EMI',
+        text: 'Flexible zero-interest EMI options and fast local delivery across Baguihati, Rajarhat, Salt Lake & Kolkata.',
       },
     ],
-    ctaEyebrow: 'Architectural Trade & Private Commissions',
-    ctaTitle: 'Collaborate With Our Showroom Curators',
+    ctaEyebrow: 'Visit or Enquire Today',
+    ctaTitle: 'Looking for Custom Sizes or Bulk Orders?',
     ctaText:
-      'We work closely with residential architects, interior studios, and private collectors on bespoke dimensions, custom timber stains, and COM upholstery.',
+      'We supply homes, hostels, offices, clinics, and schools across Kolkata with custom steel almirahs, desks, racks, and beds.',
   },
   rooms: structuredClone(ROOMS_DATA),
   testimonials: structuredClone(TESTIMONIALS),

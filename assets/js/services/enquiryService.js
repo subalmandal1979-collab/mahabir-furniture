@@ -4,29 +4,29 @@
 
 import { getSupabaseClient, isSupabaseConfigured } from '../supabaseClient.js';
 
-const LOCAL_ENQUIRIES_KEY = 'mahabir_local_enquiries_v1';
+const LOCAL_ENQUIRIES_KEY = 'mahabir_local_enquiries_v2';
 
 const SEED_ENQUIRIES = [
   {
     id: 'enq-sample-1',
     enquiry_type: 'product_quote',
-    customer_name: 'Rohan & Devika Kapoor',
-    customer_email: 'rohan.kapoor@example.com',
+    customer_name: 'Subrata Ghosh',
+    customer_email: 'subrata.ghosh@example.com',
     customer_phone: '+91 98301 44510',
-    product_name: 'Aurelia Curved Bouclé Sofa',
-    selected_variant: 'Warm Ivory Bouclé',
-    message: 'Requesting custom 260cm width quotation for our Alipore residence living room.',
+    product_name: 'Maharaja 3-Door Mirror Steel Almirah',
+    selected_variant: 'Ivory & Teak Gloss',
+    message: 'Interested in 0% EMI option and delivery to Baguihati.',
     status: 'new',
     created_at: '2026-12-17T10:20:00Z',
   },
   {
     id: 'enq-sample-2',
     enquiry_type: 'showroom_visit',
-    customer_name: 'Studio Verve Architects',
-    customer_email: 'sourcing@studioverve.example',
+    customer_name: 'Dr. Anirban Chatterjee',
+    customer_email: 'anirban.clinic@example.com',
     customer_phone: '+91 98311 78201',
     preferred_date: '2026-12-22',
-    message: 'Private viewing with clients to inspect walnut finishes and travertine samples.',
+    message: 'Looking for 4 steel office tables and 2 file cabinets for Salt Lake clinic.',
     status: 'quoted',
     created_at: '2026-12-15T14:45:00Z',
   },

@@ -5,9 +5,9 @@
 import { getSupabaseClient, isSupabaseConfigured } from '../supabaseClient.js';
 import { SEED_BANNERS, SEED_CATEGORIES, SEED_PRODUCTS } from '../data/seedData.js';
 
-const LOCAL_PRODUCTS_KEY = 'mahabir_local_products_v1';
-const LOCAL_CATEGORIES_KEY = 'mahabir_local_categories_v1';
-const LOCAL_BANNERS_KEY = 'mahabir_local_banners_v1';
+const LOCAL_PRODUCTS_KEY = 'mahabir_local_products_v2';
+const LOCAL_CATEGORIES_KEY = 'mahabir_local_categories_v2';
+const LOCAL_BANNERS_KEY = 'mahabir_local_banners_v2';
 
 function readLocal(key, fallback) {
   try {
@@ -40,7 +40,7 @@ function normalizeProduct(row, categories = []) {
     variants: Array.isArray(row.variants) ? row.variants : [],
     images: Array.isArray(row.images) && row.images.length
       ? row.images
-      : ['assets/images/cat-seating.jpg'],
+      : ['assets/images/cat-storage.jpg'],
   };
 }
 
@@ -124,7 +124,7 @@ export async function upsertProduct(payload) {
     category_id: matchedCat?.id && /^[0-9a-f-]{36}$/i.test(matchedCat.id) ? matchedCat.id : null,
     category_slug: payload.category_slug,
     room: payload.room || 'Living Room',
-    collection_name: payload.collection_name || 'Signature Atelier',
+    collection_name: payload.collection_name || 'Heavy-Gauge Steel Series',
     price: Number(payload.price || 0),
     short_description: payload.short_description || '',
     description: payload.description || '',
