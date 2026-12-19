@@ -55,7 +55,10 @@ function applyHeroAndCollections(banners) {
     cta.textContent = hero.cta_label || 'Explore Collection';
     cta.href = hero.cta_href || 'shop.html';
     if (hero.image_url) {
-      document.getElementById('hero-bg-img').src = hero.image_url;
+      const heroImg = document.getElementById('hero-bg-img');
+      if (heroImg && heroImg.getAttribute('src') !== hero.image_url) {
+        heroImg.src = hero.image_url;
+      }
     }
   }
 
