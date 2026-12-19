@@ -510,8 +510,8 @@
 
 .pdp-gallery__thumbs {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--space-3);
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-2);
 }
 
 .pdp-thumb {
@@ -948,6 +948,133 @@
   color: var(--color-stone);
   text-align: center;
   margin-block: 0.65rem 1rem;
+}
+
+/* Progressive + Add Builders (Colours & 1-5 Photos) */
+.builder-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.colour-rows-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.colour-row {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  gap: 0.55rem;
+  align-items: center;
+}
+
+.colour-row__picker {
+  width: 44px;
+  height: 40px;
+  padding: 2px;
+  border: 1px solid var(--border-hairline-strong);
+  background-color: var(--color-alabaster);
+  cursor: pointer;
+}
+
+.colour-row__rm {
+  min-width: 38px;
+  padding-inline: 0.65rem;
+  color: var(--color-danger);
+  border-color: var(--border-hairline-strong);
+}
+
+/* 5-Angle Product Photo Slots Grid */
+.photo-slots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.35rem;
+}
+
+.photo-slot-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.6rem;
+  border: 1px solid var(--border-hairline);
+  background-color: var(--color-alabaster);
+}
+
+.photo-slot-card.is-primary {
+  border-color: var(--color-walnut);
+  background-color: var(--color-ivory-warm);
+}
+
+.photo-slot-card__head {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+
+.photo-slot-card__head span {
+  font-size: 0.68rem;
+  color: var(--color-stone);
+}
+
+.photo-slot-card__media {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  background-color: var(--color-ivory-warm);
+  border: 1px dashed var(--border-hairline-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.photo-slot-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-slot-card__empty {
+  font-size: 0.72rem;
+  color: var(--color-stone);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.photo-slot-card__btn {
+  position: absolute;
+  top: 4px;
+  padding: 0.15rem 0.4rem;
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: var(--color-ivory);
+  background-color: rgba(25, 22, 19, 0.85);
+}
+
+.photo-slot-card__btn--rm {
+  right: 4px;
+}
+
+.photo-slot-card__btn--main {
+  left: 4px;
+  background-color: var(--color-walnut);
+}
+
+.photo-slot-card__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.photo-slot-card__url {
+  padding: 0.35rem 0.5rem;
+  font-size: 0.72rem;
 }
 
 /* Branded Letterhead Quotation Sheet */

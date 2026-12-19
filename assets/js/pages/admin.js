@@ -464,8 +464,22 @@ function renderProductsTab(panel, root, session) {
   });
 }
 
+const PRODUCT_PHOTO_SLOTS = [
+  { index: 0, title: '1. Front View (Main)', subtitle: 'সামনের ছবি' },
+  { index: 1, title: '2. Back View', subtitle: 'পেছনের ছবি' },
+  { index: 2, title: '3. Side View', subtitle: 'পাশের ছবি' },
+  { index: 3, title: '4. Top / Open View', subtitle: 'উপর / খোলা' },
+  { index: 4, title: '5. Bottom / Detail', subtitle: 'নিচ / ডিটেইল' },
+];
+
 function openProductEditorModal(existing, root, session) {
-  let workingImages = existing?.images ? [...existing.images] : [];
+  const photoList = existing?.images?.length ? existing.images.slice(0, 5) : [''];
+  const workingVariants = existing?.variants?.length
+    ? existing.variants.map((v) => ({
+        name: v.name || 'Standard Finish',
+        hex: /^#[0-9a-f]{6}$/i.test(String(v.hex || '').trim()) ? String(v.hex).trim() : '#5B3A29',
+      }))
+    : [{ name: 'Ivory Steel', hex: '#EDE8DD' }];
   const configuredRooms = (siteSettings?.rooms || []).map((r) => r.name);
   const roomOptions = [...new Set([...configuredRooms, 'Bedroom', 'Living Room', 'Dining Room', 'Office & Study', existing?.room].filter(Boolean))];
 
@@ -536,8 +550,14 @@ function openProductEditorModal(existing, root, session) {
           <input class="form-input" id="pe-mats" name="materials" value="${escapeHtml(existing?.materials || '')}" placeholder="Kiln-dried American Walnut, Belgian Linen">
         </div>
         <div class="form-field form-field--full">
-          <label class="form-label" for="pe-variants">Colour Variants (comma-separated, e.g. Ivory Bouclé:#EDE8DD, Walnut:#5B3A29)</label>
-          <input class="form-input" id="pe-variants" name="variants_raw" value="${escapeHtml((existing?.variants || []).map((v) => `${v.name}:${v.hex}`).join(', '))}">
+          <div class="builder-header">
+            <label class="form-label" style="margin:0;">Colour Options (কালার অপশন)</label>
+            <button type="button" class="btn btn--outline btn--sm" id="pe-add-colour-btn">+ Add Colour</button>
+          </div>
+          <div class="colour-rows-list" id="pe-colour-rows"></div>
+          <p style="font-size:0.75rem;color:var(--color-stone);margin-top:0.35rem;">
+            Add 1 colour if single finish, or press <strong>+ Add Colour</strong> for multiple colours.
+          </p>
         </div>
         <div class="form-field form-field--full">
           <label class="form-label" for="pe-short-desc">Short Card Summary</label>
@@ -555,16 +575,18 @@ function openProductEditorModal(existing, root, session) {
             <option value="warm_wood">Warm Showroom Glow (Best for Box Beds, Mandir &amp; Sofas)</option>
             <option value="original">Original Colors (Resize &amp; Compress ≤ 1 MB only)</option>
           </select>
-          <label class="form-label" for="pe-images">Upload Product Images (first image is primary)</label>
-          <input class="form-input" id="pe-images" type="file" accept="image/jpeg,image/png,image/webp" multiple>
-          <p style="font-size:0.78rem;color:var(--color-stone);margin-top:0.35rem;">
-            Raw photos up to 10 MB are automatically enhanced, resized (max 1400px), and compressed ≤ 1 MB (WebP).
-          </p>
-          <div style="display:flex;gap:0.5rem;margin-top:0.5rem;">
-            <input class="form-input" id="pe-img-url" type="url" placeholder="Or paste image URL (https://... or assets/images/...)">
-            <button type="button" class="btn btn--outline btn--sm" id="pe-add-url-btn">Add URL</button>
+          <div class="builder-header">
+            <label class="form-label" style="margin:0;">Product Photos (<span id="pe-photo-count">${photoList.length}</span> / 5 Angles)</label>
+            <button type="button" class="btn btn--outline btn--sm" id="pe-add-photo-btn">+ Add Photo</button>
           </div>
-          <div class="image-preview-strip" id="pe-img-strip"></div>
+          <div class="photo-slots-grid" id="pe-photo-slots"></div>
+          <div style="margin-top:0.85rem;padding-top:0.75rem;border-top:1px dashed var(--border-hairline);">
+            <label class="form-label" for="pe-images">Or Quick Batch Upload (select 1–5 photos at once)</label>
+            <input class="form-input" id="pe-images" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+            <p style="font-size:0.76rem;color:var(--color-stone);margin-top:0.35rem;">
+              Each photo opens Crop, Rotate &amp; Polish · Raw photos up to 10 MB are compressed ≤ 1 MB (WebP).
+            </p>
+          </div>
         </div>
         <div class="form-field form-field--full" style="display:flex;gap:1.5rem;flex-wrap:wrap;">
           <label><input type="checkbox" name="is_bestseller" ${existing?.is_bestseller ? 'checked' : ''}> Bestseller</label>
@@ -577,45 +599,170 @@ function openProductEditorModal(existing, root, session) {
       </form>
     `,
     onMount: (backdrop, close) => {
-      const strip = backdrop.querySelector('#pe-img-strip');
-      const renderThumbs = () => {
-        strip.innerHTML = workingImages.map((src, i) => `
-          <div class="image-preview-thumb" title="${i === 0 ? 'Primary Image' : 'Click ★ to make primary'}">
-            <img src="${escapeHtml(src)}" alt="">
-            ${i > 0 ? `<button type="button" data-main-img="${i}" aria-label="Make primary image" style="right:24px;background:var(--color-walnut);">★</button>` : ''}
-            <button type="button" data-rm-img="${i}" aria-label="Remove image">×</button>
+      const colourWrap = backdrop.querySelector('#pe-colour-rows');
+      const addColourBtn = backdrop.querySelector('#pe-add-colour-btn');
+
+      const renderColours = (focusIndex = null) => {
+        colourWrap.innerHTML = workingVariants.map((variant, i) => `
+          <div class="colour-row">
+            <input type="color" class="colour-row__picker" data-colour-hex="${i}" value="${escapeHtml(variant.hex || '#5B3A29')}" aria-label="Choose colour swatch ${i + 1}">
+            <input type="text" class="form-input" data-colour-name="${i}" value="${escapeHtml(variant.name || '')}" placeholder="Colour name (e.g. Teak Wood, Maroon, Ivory)">
+            ${workingVariants.length > 1
+              ? `<button type="button" class="btn btn--outline btn--sm colour-row__rm" data-colour-rm="${i}" aria-label="Remove colour">×</button>`
+              : ''}
           </div>
         `).join('');
-        strip.querySelectorAll('[data-rm-img]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            workingImages.splice(Number(btn.dataset.rmImg), 1);
-            renderThumbs();
+
+        colourWrap.querySelectorAll('[data-colour-hex]').forEach((picker) => {
+          picker.addEventListener('input', () => {
+            workingVariants[Number(picker.dataset.colourHex)].hex = picker.value;
           });
         });
-        strip.querySelectorAll('[data-main-img]').forEach((btn) => {
+
+        colourWrap.querySelectorAll('[data-colour-name]').forEach((input) => {
+          input.addEventListener('input', () => {
+            workingVariants[Number(input.dataset.colourName)].name = input.value;
+          });
+        });
+
+        colourWrap.querySelectorAll('[data-colour-rm]').forEach((btn) => {
           btn.addEventListener('click', () => {
-            const idx = Number(btn.dataset.mainImg);
-            const [picked] = workingImages.splice(idx, 1);
-            workingImages.unshift(picked);
-            renderThumbs();
+            workingVariants.splice(Number(btn.dataset.colourRm), 1);
+            renderColours();
+          });
+        });
+
+        if (focusIndex !== null) {
+          colourWrap.querySelector(`[data-colour-name="${focusIndex}"]`)?.focus();
+        }
+      };
+
+      addColourBtn.addEventListener('click', () => {
+        workingVariants.push({ name: '', hex: '#5B3A29' });
+        renderColours(workingVariants.length - 1);
+      });
+      renderColours();
+
+      const slotsWrap = backdrop.querySelector('#pe-photo-slots');
+      const addPhotoBtn = backdrop.querySelector('#pe-add-photo-btn');
+      const photoCountEl = backdrop.querySelector('#pe-photo-count');
+
+      const renderSlots = () => {
+        if (photoCountEl) photoCountEl.textContent = String(photoList.length);
+        if (addPhotoBtn) {
+          addPhotoBtn.disabled = photoList.length >= 5;
+          addPhotoBtn.textContent = photoList.length >= 5 ? 'Max 5 Added' : '+ Add Photo';
+        }
+
+        slotsWrap.innerHTML = photoList.map((src, idx) => {
+          const slot = PRODUCT_PHOTO_SLOTS[idx] || { index: idx, title: `${idx + 1}. Extra View`, subtitle: 'অতিরিক্ত ছবি' };
+          return `
+            <div class="photo-slot-card ${idx === 0 ? 'is-primary' : ''}">
+              <div class="photo-slot-card__head">
+                <strong>${slot.title}</strong>
+                <span>${slot.subtitle}</span>
+              </div>
+              <div class="photo-slot-card__media">
+                ${src
+                  ? `<img src="${escapeHtml(src)}" alt="${escapeHtml(slot.title)}">`
+                  : `<span class="photo-slot-card__empty">No Photo</span>`}
+                ${src && idx > 0
+                  ? `<button type="button" class="photo-slot-card__btn photo-slot-card__btn--main" data-slot-main="${idx}" title="Make Front / Primary">★ Front</button>`
+                  : ''}
+                ${(src || photoList.length > 1)
+                  ? `<button type="button" class="photo-slot-card__btn photo-slot-card__btn--rm" data-slot-rm="${idx}" aria-label="Remove ${escapeHtml(slot.title)}">×</button>`
+                  : ''}
+              </div>
+              <div class="photo-slot-card__actions">
+                <label class="btn btn--outline btn--sm btn--block" style="cursor:pointer;text-align:center;">
+                  ${src ? 'Replace / Edit' : '+ Upload Photo'}
+                  <input type="file" accept="image/jpeg,image/png,image/webp" data-slot-file="${idx}" hidden>
+                </label>
+                <input class="form-input photo-slot-card__url" type="url" data-slot-url="${idx}" value="${escapeHtml(src)}" placeholder="Or paste URL...">
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        slotsWrap.querySelectorAll('[data-slot-rm]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.slotRm);
+            if (photoList.length > 1) {
+              photoList.splice(idx, 1);
+            } else {
+              photoList[0] = '';
+            }
+            renderSlots();
+          });
+        });
+
+        slotsWrap.querySelectorAll('[data-slot-main]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.slotMain);
+            const prevFront = photoList[0];
+            photoList[0] = photoList[idx];
+            photoList[idx] = prevFront;
+            renderSlots();
+          });
+        });
+
+        slotsWrap.querySelectorAll('[data-slot-url]').forEach((input) => {
+          input.addEventListener('input', () => {
+            photoList[Number(input.dataset.slotUrl)] = input.value.trim();
+          });
+          input.addEventListener('change', () => {
+            photoList[Number(input.dataset.slotUrl)] = input.value.trim();
+            renderSlots();
+          });
+        });
+
+        slotsWrap.querySelectorAll('[data-slot-file]').forEach((fileInput) => {
+          fileInput.addEventListener('change', async (e) => {
+            const picked = e.target.files?.[0];
+            if (!picked) return;
+            const slotIdx = Number(fileInput.dataset.slotFile);
+            const preset = backdrop.querySelector('#pe-photo-preset')?.value || 'studio';
+            e.target.value = '';
+            try {
+              await openPhotoEditorModal(picked, {
+                defaultPreset: preset,
+                defaultAspect: '4:5',
+                onUploaded: ({ url }) => {
+                  photoList[slotIdx] = url;
+                  renderSlots();
+                },
+              });
+            } catch (err) {
+              showToast(err.message || 'Image upload failed.', 'error');
+            }
           });
         });
       };
-      renderThumbs();
 
-      backdrop.querySelector('#pe-add-url-btn').addEventListener('click', () => {
-        const urlInput = backdrop.querySelector('#pe-img-url');
-        const val = urlInput.value.trim();
-        if (!val) return;
-        workingImages.push(val);
-        urlInput.value = '';
-        renderThumbs();
+      addPhotoBtn.addEventListener('click', () => {
+        if (photoList.length >= 5) return;
+        photoList.push('');
+        renderSlots();
       });
+      renderSlots();
 
       backdrop.querySelector('#pe-images').addEventListener('change', async (e) => {
-        const files = Array.from(e.target.files || []);
-        if (!files.length) return;
+        const allFiles = Array.from(e.target.files || []);
+        if (!allFiles.length) return;
         e.target.value = '';
+
+        while (photoList.length < 5 && photoList.filter((u) => !u).length < allFiles.length) {
+          photoList.push('');
+        }
+        const emptyIndices = photoList
+          .map((val, idx) => (val ? -1 : idx))
+          .filter((idx) => idx !== -1);
+        const targetIndices = emptyIndices.length ? emptyIndices : [0, 1, 2, 3, 4].slice(0, photoList.length);
+        const files = allFiles.slice(0, targetIndices.length);
+        if (allFiles.length > files.length) {
+          showToast(`Maximum 5 photos per item. Using first ${files.length} photo(s).`);
+        }
+
         const preset = backdrop.querySelector('#pe-photo-preset')?.value || 'studio';
         try {
           if (files.length === 1) {
@@ -623,8 +770,8 @@ function openProductEditorModal(existing, root, session) {
               defaultPreset: preset,
               defaultAspect: '4:5',
               onUploaded: ({ url }) => {
-                workingImages.push(url);
-                renderThumbs();
+                photoList[targetIndices[0]] = url;
+                renderSlots();
               },
             });
             return;
@@ -636,8 +783,10 @@ function openProductEditorModal(existing, root, session) {
               uploadStats = stats;
             },
           });
-          workingImages.push(...uploaded);
-          renderThumbs();
+          uploaded.forEach((url, i) => {
+            photoList[targetIndices[i]] = url;
+          });
+          renderSlots();
           if (uploadStats) {
             showToast(
               `${uploaded.length} photo(s) polished & attached (${formatBytes(uploadStats.originalBytes)} → ${formatBytes(uploadStats.optimizedBytes)}).`
@@ -653,16 +802,17 @@ function openProductEditorModal(existing, root, session) {
       backdrop.querySelector('#prod-editor-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);
-        const variantsRaw = String(fd.get('variants_raw') || '').trim();
-        const variants = variantsRaw
-          ? variantsRaw.split(',').map((pair) => {
-              const [name, hex] = pair.split(':').map((s) => s.trim());
-              return { name: name || 'Standard', hex: hex || '#5B3A29' };
-            })
-          : [{ name: 'Natural Walnut', hex: '#5B3A29' }];
+        const cleanVariants = workingVariants
+          .map((v) => ({
+            name: String(v.name || '').trim(),
+            hex: /^#[0-9a-f]{6}$/i.test(String(v.hex || '').trim()) ? String(v.hex).trim() : '#5B3A29',
+          }))
+          .filter((v) => v.name);
+        const variants = cleanVariants.length ? cleanVariants : [{ name: 'Standard Finish', hex: '#5B3A29' }];
 
         const desc = String(fd.get('description') || '').trim();
         const shortDesc = String(fd.get('short_description') || '').trim() || desc.slice(0, 140);
+        const finalImages = photoList.map((s) => String(s || '').trim()).filter(Boolean).slice(0, 5);
 
         try {
           await upsertProduct({
@@ -682,7 +832,7 @@ function openProductEditorModal(existing, root, session) {
             description: desc,
             short_description: shortDesc,
             variants,
-            images: workingImages.length ? workingImages : ['assets/images/cat-seating.jpg'],
+            images: finalImages.length ? finalImages : ['assets/images/prod-steel-almirah.jpg'],
             is_bestseller: fd.get('is_bestseller') === 'on',
             is_featured: fd.get('is_featured') === 'on',
             is_active: fd.get('is_active') === 'on',

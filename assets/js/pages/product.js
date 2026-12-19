@@ -84,11 +84,15 @@ function renderProductDetail(root, product) {
         </div>
         ${product.images.length > 1 ? `
           <div class="pdp-gallery__thumbs" id="pdp-thumbs">
-            ${product.images.map((src, i) => `
-              <button type="button" class="pdp-thumb ${i === 0 ? 'is-active' : ''}" data-img-idx="${i}" aria-label="View angle ${i + 1}">
-                <img src="${escapeHtml(sanitizeImageUrl(src))}" alt="" loading="lazy" data-fallback="assets/images/prod-steel-almirah.jpg">
-              </button>
-            `).join('')}
+            ${product.images.slice(0, 5).map((src, i) => {
+              const angleNames = ['Front', 'Back', 'Side', 'Top', 'Bottom'];
+              const angle = angleNames[i] || `View ${i + 1}`;
+              return `
+                <button type="button" class="pdp-thumb ${i === 0 ? 'is-active' : ''}" data-img-idx="${i}" aria-label="${angle} view" title="${angle} view">
+                  <img src="${escapeHtml(sanitizeImageUrl(src))}" alt="${escapeHtml(product.name)} — ${angle} view" loading="lazy" data-fallback="assets/images/prod-steel-almirah.jpg">
+                </button>
+              `;
+            }).join('')}
           </div>
         ` : ''}
       </div>
