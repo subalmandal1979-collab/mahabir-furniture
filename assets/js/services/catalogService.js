@@ -5,9 +5,9 @@
 import { getSupabaseClient, isSupabaseConfigured } from '../supabaseClient.js';
 import { SEED_BANNERS, SEED_CATEGORIES, SEED_PRODUCTS } from '../data/seedData.js';
 
-const LOCAL_PRODUCTS_KEY = 'mahabir_local_products_v2';
-const LOCAL_CATEGORIES_KEY = 'mahabir_local_categories_v2';
-const LOCAL_BANNERS_KEY = 'mahabir_local_banners_v2';
+const LOCAL_PRODUCTS_KEY = 'mahabir_local_products_v3';
+const LOCAL_CATEGORIES_KEY = 'mahabir_local_categories_v3';
+const LOCAL_BANNERS_KEY = 'mahabir_local_banners_v3';
 
 function readLocal(key, fallback) {
   try {

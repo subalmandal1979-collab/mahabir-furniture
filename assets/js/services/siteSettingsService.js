@@ -8,7 +8,7 @@ import { CONFIG } from '../config.js';
 import { ROOMS_DATA, TESTIMONIALS } from '../data/seedData.js';
 import { getSupabaseClient, isSupabaseConfigured } from '../supabaseClient.js';
 
-export const LOCAL_SITE_SETTINGS_KEY = 'mahabir_site_settings_v3';
+export const LOCAL_SITE_SETTINGS_KEY = 'mahabir_site_settings_v4';
 
 export const DEFAULT_SITE_SETTINGS = {
   showroom: {

@@ -94,7 +94,7 @@ export function initNavbar({ transparent = false } = {}) {
       </div>
       <div class="search-overlay__inner">
         <form class="search-overlay__form" id="search-overlay-form">
-          <input type="search" class="search-overlay__input" id="search-overlay-input" placeholder="Search steel almirahs, box beds, sofa-cum-beds, office tables..." autocomplete="off">
+          <input type="search" class="search-overlay__input" id="search-overlay-input" placeholder="Search almirah, steel/iron bed, wardrobe, mandir, alna, sofa, mattress..." autocomplete="off">
           <button type="submit" class="btn btn--primary btn--sm">Explore</button>
         </form>
         <div class="search-overlay__results" id="search-overlay-results"></div>
