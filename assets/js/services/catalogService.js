@@ -5,9 +5,9 @@
 import { getSupabaseClient, isSupabaseConfigured } from '../supabaseClient.js';
 import { SEED_BANNERS, SEED_CATEGORIES, SEED_PRODUCTS } from '../data/seedData.js';
 
-const LOCAL_PRODUCTS_KEY = 'mahabir_local_products_v3';
-const LOCAL_CATEGORIES_KEY = 'mahabir_local_categories_v3';
-const LOCAL_BANNERS_KEY = 'mahabir_local_banners_v3';
+const LOCAL_PRODUCTS_KEY = 'mahabir_local_products_v4';
+const LOCAL_CATEGORIES_KEY = 'mahabir_local_categories_v4';
+const LOCAL_BANNERS_KEY = 'mahabir_local_banners_v4';
 
 function readLocal(key, fallback) {
   try {
@@ -40,7 +40,7 @@ function normalizeProduct(row, categories = []) {
     variants: Array.isArray(row.variants) ? row.variants : [],
     images: Array.isArray(row.images) && row.images.length
       ? row.images
-      : ['assets/images/cat-storage.jpg'],
+      : ['assets/images/prod-steel-almirah.jpg'],
   };
 }
 

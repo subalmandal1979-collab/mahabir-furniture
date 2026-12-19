@@ -8,7 +8,7 @@ import { CONFIG } from '../config.js';
 import { ROOMS_DATA, TESTIMONIALS } from '../data/seedData.js';
 import { getSupabaseClient, isSupabaseConfigured } from '../supabaseClient.js';
 
-export const LOCAL_SITE_SETTINGS_KEY = 'mahabir_site_settings_v4';
+export const LOCAL_SITE_SETTINGS_KEY = 'mahabir_site_settings_v5';
 
 export const DEFAULT_SITE_SETTINGS = {
   showroom: {
@@ -34,15 +34,15 @@ export const DEFAULT_SITE_SETTINGS = {
     showroomEmergencyPhone: CONFIG.showroomEmergencyPhone,
     showroomEmail: CONFIG.showroomEmail,
     whatsappNumber: CONFIG.whatsappNumber,
-    showroomImageUrl: 'assets/images/cat-storage.jpg',
-    contactHeroImageUrl: 'assets/images/hero-living.jpg',
+    showroomImageUrl: 'assets/images/prod-steel-almirah.jpg',
+    contactHeroImageUrl: 'assets/images/hero-steel-showroom.jpg',
   },
   craft_story: {
     eyebrow: 'Why Mahabir Steel',
     title: 'Heavy-Gauge CRCA Steel. Zero Termite Risk.',
     lead:
       'Every Mahabir almirah, box bed, office desk, and utility cabinet is built from thick CRCA steel sheet with multi-stage anti-rust powder coating—engineered for decades of daily Indian home and office use.',
-    image_url: 'assets/images/craftsmanship-atelier.jpg',
+    image_url: 'assets/images/prod-steel-almirah.jpg',
     pillars: [
       {
         num: '01',
@@ -66,14 +66,14 @@ export const DEFAULT_SITE_SETTINGS = {
     bannerTitle: 'Strength in Every Sheet. Value for Every Family.',
     bannerLead:
       "Serving Kolkata homes and offices from Baguihati, Jagatpur Roy's Market with heavy-duty steel almirahs, beds, sofas, dining sets, and 0% EMI.",
-    bannerImageUrl: 'assets/images/craftsmanship-atelier.jpg',
+    bannerImageUrl: 'assets/images/hero-steel-showroom.jpg',
     storyEyebrow: 'Baguihati Showroom · Bapi Dey',
     storyTitle: 'Built to Last Generations Without Termites or Rust.',
     storyParagraph1:
       'At Mahabir Furniture, we specialise in all types of home and commercial steel furniture—from 2-door and 3-door mirror almirahs with secret lockers to hydraulic steel box beds, sofa-cum-beds, and lockable office tables.',
     storyParagraph2:
       'Every piece is inspected for gauge strength, smooth lock action, and clean powder-coated finishing. Plus, our 0% Interest & Down Payment EMI facility makes upgrading your home furniture simple and affordable.',
-    storyImageUrl: 'assets/images/cat-storage.jpg',
+    storyImageUrl: 'assets/images/prod-steel-almirah.jpg',
     provenanceEyebrow: 'Our Quality Promise',
     provenanceTitle: 'Heavy Steel, Secure Locks & Easy EMI',
     provenanceCards: [

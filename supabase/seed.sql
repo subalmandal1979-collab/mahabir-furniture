@@ -26,12 +26,12 @@ DELETE FROM public.categories
 WHERE slug IN ('seating', 'bedroom', 'storage', 'study', 'lighting', 'steel-almirahs', 'steel-beds', 'dining-tables', 'office-study', 'racks-utility');
 
 INSERT INTO public.categories (name, slug, eyebrow, description, image_url, sort_order) VALUES
-  ('Almirah, Wardrobe & Chester', 'almirah-wardrobe', 'Storage & Organizers', 'Heavy-gauge steel almirahs, multi-door wardrobes, and compact chesters built for everyday family storage.', 'assets/images/cat-storage.jpg', 1),
-  ('Steel, Iron & Box Beds', 'beds-mattresses', 'Bedroom & Sleep', 'Heavy-duty steel beds, wrought iron beds, particle board box beds, and comfortable mattresses.', 'assets/images/cat-bedroom.jpg', 2),
-  ('Sofa & Sofa Cum Bed', 'sofa-seating', 'Living & Lounge', 'Comfortable living room sofa sets and space-saving convertible sofa-cum-beds with 0% EMI options.', 'assets/images/cat-seating.jpg', 3),
-  ('Dining Set & Fibre Chairs', 'dining-chairs', 'Dining & Seating', '4-seater and 6-seater dining sets alongside durable moulded fibre chairs for home, balcony, and events.', 'assets/images/cat-dining.jpg', 4),
-  ('Mandir & Pooja Units', 'mandir-pooja', 'Sacred Space', 'Traditional and modern home pooja mandirs with drawer storage for daily rituals.', 'assets/images/cat-study.jpg', 5),
-  ('Alna & Fibre Shoe Rack', 'alna-shoerack', 'Daily Utility', 'Sturdy clothes hanging bars (Alna) and ventilated fibre shoe racks for neat home organization.', 'assets/images/cat-lighting.jpg', 6)
+  ('Almirah, Wardrobe & Chester', 'almirah-wardrobe', 'Storage & Organizers', 'Heavy-gauge steel almirahs, multi-door wardrobes, and compact chesters built for everyday family storage.', 'assets/images/prod-steel-almirah.jpg', 1),
+  ('Steel, Iron & Box Beds', 'beds-mattresses', 'Bedroom & Sleep', 'Heavy-duty steel beds, wrought iron beds, particle board box beds, and comfortable mattresses.', 'assets/images/prod-steel-iron-bed.jpg', 2),
+  ('Sofa & Sofa Cum Bed', 'sofa-seating', 'Living & Lounge', 'Comfortable living room sofa sets and space-saving convertible sofa-cum-beds with 0% EMI options.', 'assets/images/prod-sofa-cum-bed.jpg', 3),
+  ('Dining Set & Fibre Chairs', 'dining-chairs', 'Dining & Seating', '4-seater and 6-seater dining sets alongside durable moulded fibre chairs for home, balcony, and events.', 'assets/images/prod-dining-set.jpg', 4),
+  ('Mandir & Pooja Units', 'mandir-pooja', 'Sacred Space', 'Traditional and modern home pooja mandirs with drawer storage for daily rituals.', 'assets/images/prod-mandir.jpg', 5),
+  ('Alna & Fibre Shoe Rack', 'alna-shoerack', 'Daily Utility', 'Sturdy clothes hanging bars (Alna) and ventilated fibre shoe racks for neat home organization.', 'assets/images/prod-alna-shoerack.jpg', 6)
 ON CONFLICT (slug) DO UPDATE SET
   name = EXCLUDED.name,
   eyebrow = EXCLUDED.eyebrow,
@@ -40,10 +40,10 @@ ON CONFLICT (slug) DO UPDATE SET
   sort_order = EXCLUDED.sort_order;
 
 INSERT INTO public.homepage_banners (slot, eyebrow, title, subtitle, cta_label, cta_href, image_url) VALUES
-  ('hero', 'All Types of Steel & Home Furniture Supplier', 'Almirahs, Beds, Sofas & Everyday Essentials.', 'Steel & iron beds, particle board box beds, wardrobes, mandirs, alnas, dining sets, mattresses & fibre furniture—with 0% Interest & Down Payment EMI at Baguihati.', 'Browse All Products', 'shop.html', 'assets/images/hero-living.jpg'),
-  ('collection_primary', 'Showroom Bestsellers', 'Almirahs, Wardrobes & Chesters', 'Heavy-gauge steel almirahs with lockers & mirrors, spacious wardrobes, and multi-drawer chesters.', 'Explore Storage', 'category.html?slug=almirah-wardrobe', 'assets/images/cat-storage.jpg'),
-  ('collection_secondary_1', 'Complete Bedroom Range', 'Steel, Iron, Box Beds & Mattresses', 'Termite-proof steel & iron beds, spacious particle board box beds, and supportive mattresses.', 'View Beds', 'category.html?slug=beds-mattresses', 'assets/images/cat-bedroom.jpg'),
-  ('collection_secondary_2', '0% EMI Facility', 'Sofas, Dining, Mandir, Alna & Fibre', 'Sofa sets, sofa-cum-beds, dining sets, mandirs, hanging bars (alna), fibre chairs & shoe racks.', 'Shop All Items', 'shop.html', 'assets/images/cat-seating.jpg')
+  ('hero', 'All Types of Steel & Home Furniture Supplier', 'Almirahs, Beds, Sofas & Everyday Essentials.', 'Steel & iron beds, particle board box beds, wardrobes, mandirs, alnas, dining sets, mattresses & fibre furniture—with 0% Interest & Down Payment EMI at Baguihati.', 'Browse All Products', 'shop.html', 'assets/images/hero-steel-showroom.jpg'),
+  ('collection_primary', 'Showroom Bestsellers', 'Almirahs, Wardrobes & Chesters', 'Heavy-gauge steel almirahs with lockers & mirrors, spacious wardrobes, and multi-drawer chesters.', 'Explore Storage', 'category.html?slug=almirah-wardrobe', 'assets/images/prod-steel-almirah.jpg'),
+  ('collection_secondary_1', 'Complete Bedroom Range', 'Steel, Iron, Box Beds & Mattresses', 'Termite-proof steel & iron beds, spacious particle board box beds, and supportive mattresses.', 'View Beds', 'category.html?slug=beds-mattresses', 'assets/images/prod-box-bed.jpg'),
+  ('collection_secondary_2', '0% EMI Facility', 'Sofas, Dining, Mandir, Alna & Fibre', 'Sofa sets, sofa-cum-beds, dining sets, mandirs, hanging bars (alna), fibre chairs & shoe racks.', 'Shop All Items', 'shop.html', 'assets/images/prod-sofa-cum-bed.jpg')
 ON CONFLICT (slot) DO UPDATE SET
   eyebrow = EXCLUDED.eyebrow,
   title = EXCLUDED.title,
@@ -76,7 +76,7 @@ INSERT INTO public.products (
     TRUE,
     TRUE,
     '[{"name":"Ivory & Teak Gloss","hex":"#E8DFD1"},{"name":"Royal Maroon","hex":"#6E222A"},{"name":"Silver Grey","hex":"#8C9095"}]'::jsonb,
-    '["assets/images/cat-storage.jpg"]'::jsonb
+    '["assets/images/prod-steel-almirah.jpg"]'::jsonb
   ),
   (
     'MF-WRD-02',
@@ -97,7 +97,7 @@ INSERT INTO public.products (
     FALSE,
     TRUE,
     '[{"name":"Walnut Wood Finish","hex":"#5B3A29"},{"name":"Ivory & Teak","hex":"#D8CEBE"}]'::jsonb,
-    '["assets/images/cat-storage.jpg"]'::jsonb
+    '["assets/images/prod-steel-almirah.jpg"]'::jsonb
   ),
   (
     'MF-CHS-03',
@@ -118,7 +118,7 @@ INSERT INTO public.products (
     FALSE,
     FALSE,
     '[{"name":"Dark Walnut","hex":"#4E3629"},{"name":"Warm Teak","hex":"#8C5E3C"}]'::jsonb,
-    '["assets/images/cat-storage.jpg"]'::jsonb
+    '["assets/images/prod-chester.jpg"]'::jsonb
   ),
   (
     'MF-SBD-04',
@@ -139,7 +139,7 @@ INSERT INTO public.products (
     TRUE,
     TRUE,
     '[{"name":"Espresso Brown","hex":"#3F2A1D"},{"name":"Matte Black","hex":"#242424"}]'::jsonb,
-    '["assets/images/cat-bedroom.jpg"]'::jsonb
+    '["assets/images/prod-steel-iron-bed.jpg"]'::jsonb
   ),
   (
     'MF-IBD-05',
@@ -160,7 +160,7 @@ INSERT INTO public.products (
     FALSE,
     TRUE,
     '[{"name":"Classic Black Iron","hex":"#222222"},{"name":"Antique Bronze","hex":"#5B3A29"}]'::jsonb,
-    '["assets/images/cat-bedroom.jpg"]'::jsonb
+    '["assets/images/prod-steel-iron-bed.jpg"]'::jsonb
   ),
   (
     'MF-PBD-06',
@@ -181,7 +181,7 @@ INSERT INTO public.products (
     TRUE,
     TRUE,
     '[{"name":"Wenge Dark Wood","hex":"#3B2B22"},{"name":"Natural Teak","hex":"#8C5E3C"}]'::jsonb,
-    '["assets/images/cat-bedroom.jpg"]'::jsonb
+    '["assets/images/prod-box-bed.jpg"]'::jsonb
   ),
   (
     'MF-MAT-07',
@@ -202,7 +202,7 @@ INSERT INTO public.products (
     FALSE,
     FALSE,
     '[{"name":"Ivory Quilted Knit","hex":"#EDE8DD"},{"name":"Maroon & Cream","hex":"#7A2E36"}]'::jsonb,
-    '["assets/images/cat-bedroom.jpg"]'::jsonb
+    '["assets/images/prod-box-bed.jpg"]'::jsonb
   ),
   (
     'MF-SOF-08',
@@ -244,7 +244,7 @@ INSERT INTO public.products (
     TRUE,
     TRUE,
     '[{"name":"Beige & Black Frame","hex":"#D6CBB8"},{"name":"Maroon Suede","hex":"#6E222A"},{"name":"Teal Velvet","hex":"#345B63"}]'::jsonb,
-    '["assets/images/hero-living.jpg"]'::jsonb
+    '["assets/images/prod-sofa-cum-bed.jpg"]'::jsonb
   ),
   (
     'MF-DIN-10',
@@ -265,7 +265,7 @@ INSERT INTO public.products (
     FALSE,
     TRUE,
     '[{"name":"Chrome SS & Clear Glass","hex":"#B8BEC4"},{"name":"Gold Trim & Smoked Glass","hex":"#B69A68"}]'::jsonb,
-    '["assets/images/cat-dining.jpg"]'::jsonb
+    '["assets/images/prod-dining-set.jpg"]'::jsonb
   ),
   (
     'MF-CHR-11',
@@ -286,7 +286,7 @@ INSERT INTO public.products (
     FALSE,
     FALSE,
     '[{"name":"Teak Brown","hex":"#6E4730"},{"name":"Ivory Cream","hex":"#EAE2D3"},{"name":"Charcoal Grey","hex":"#3D3E40"}]'::jsonb,
-    '["assets/images/cat-seating.jpg"]'::jsonb
+    '["assets/images/prod-fibre-chair.jpg"]'::jsonb
   ),
   (
     'MF-MND-12',
@@ -307,7 +307,7 @@ INSERT INTO public.products (
     FALSE,
     FALSE,
     '[{"name":"Warm Teak Finish","hex":"#8C5E3C"},{"name":"Ivory & Gold Trim","hex":"#EDE8DD"}]'::jsonb,
-    '["assets/images/cat-study.jpg"]'::jsonb
+    '["assets/images/prod-mandir.jpg"]'::jsonb
   ),
   (
     'MF-ALN-13',
@@ -328,7 +328,7 @@ INSERT INTO public.products (
     FALSE,
     FALSE,
     '[{"name":"Mirror Chrome SS","hex":"#B8BEC4"},{"name":"Black Powder Coat","hex":"#242424"}]'::jsonb,
-    '["assets/images/cat-lighting.jpg"]'::jsonb
+    '["assets/images/prod-alna-shoerack.jpg"]'::jsonb
   ),
   (
     'MF-SHR-14',
@@ -349,5 +349,5 @@ INSERT INTO public.products (
     FALSE,
     FALSE,
     '[{"name":"Coffee Brown & Cream","hex":"#6E4730"},{"name":"Marble Grey","hex":"#7E8287"}]'::jsonb,
-    '["assets/images/cat-lighting.jpg"]'::jsonb
+    '["assets/images/prod-alna-shoerack.jpg"]'::jsonb
   );
