@@ -1317,6 +1317,14 @@ function renderSettingsTab(panel, root, session) {
           <label class="form-label" for="sr-quarter">Showroom Quarter Label</label>
           <input class="form-input" id="sr-quarter" name="showroomQuarter" value="${escapeHtml(sr.showroomQuarter || '')}">
         </div>
+        <div class="form-field">
+          <label class="form-label" for="sr-proprietor">Proprietor / Owner Name</label>
+          <input class="form-input" id="sr-proprietor" name="proprietorName" value="${escapeHtml(sr.proprietorName || '')}">
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="sr-emi">EMI / Offer Highlight</label>
+          <input class="form-input" id="sr-emi" name="emiOffer" value="${escapeHtml(sr.emiOffer || '')}">
+        </div>
 
         <div class="form-field form-field--full">
           <label class="form-label" for="sr-footer-desc">Footer Brand Description</label>
@@ -1324,16 +1332,24 @@ function renderSettingsTab(panel, root, session) {
         </div>
 
         <div class="form-field">
-          <label class="form-label" for="sr-phone">Showroom Phone *</label>
+          <label class="form-label" for="sr-phone">Showroom Primary Phone *</label>
           <input class="form-input" id="sr-phone" name="showroomPhone" required value="${escapeHtml(sr.showroomPhone || '')}">
         </div>
         <div class="form-field">
+          <label class="form-label" for="sr-phone2">Showroom Secondary Phone</label>
+          <input class="form-input" id="sr-phone2" name="showroomSecondaryPhone" value="${escapeHtml(sr.showroomSecondaryPhone || '')}">
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="sr-phone-emg">Emergency Phone</label>
+          <input class="form-input" id="sr-phone-emg" name="showroomEmergencyPhone" value="${escapeHtml(sr.showroomEmergencyPhone || '')}">
+        </div>
+        <div class="form-field">
           <label class="form-label" for="sr-wa">WhatsApp Number (digits with country code) *</label>
-          <input class="form-input" id="sr-wa" name="whatsappNumber" required value="${escapeHtml(sr.whatsappNumber || '')}" placeholder="919830012345">
+          <input class="form-input" id="sr-wa" name="whatsappNumber" required value="${escapeHtml(sr.whatsappNumber || '')}" placeholder="919836420320">
         </div>
         <div class="form-field form-field--full">
-          <label class="form-label" for="sr-email">Showroom Email *</label>
-          <input class="form-input" id="sr-email" name="showroomEmail" type="email" required value="${escapeHtml(sr.showroomEmail || '')}">
+          <label class="form-label" for="sr-email">Showroom Email (optional)</label>
+          <input class="form-input" id="sr-email" name="showroomEmail" type="email" value="${escapeHtml(sr.showroomEmail || '')}" placeholder="name@example.com">
         </div>
 
         <div class="form-field form-field--full">
@@ -1404,9 +1420,13 @@ function renderSettingsTab(panel, root, session) {
       brandName: String(fd.get('brandName') || '').trim(),
       brandHeaderTitle: String(fd.get('brandHeaderTitle') || '').trim(),
       brandHeaderSub: String(fd.get('brandHeaderSub') || '').trim(),
+      proprietorName: String(fd.get('proprietorName') || '').trim(),
+      emiOffer: String(fd.get('emiOffer') || '').trim(),
       footerDescription: String(fd.get('footerDescription') || '').trim(),
       showroomQuarter: String(fd.get('showroomQuarter') || '').trim(),
       showroomPhone: String(fd.get('showroomPhone') || '').trim(),
+      showroomSecondaryPhone: String(fd.get('showroomSecondaryPhone') || '').trim(),
+      showroomEmergencyPhone: String(fd.get('showroomEmergencyPhone') || '').trim(),
       whatsappNumber: String(fd.get('whatsappNumber') || '').trim(),
       showroomEmail: String(fd.get('showroomEmail') || '').trim(),
       showroomShortAddress: String(fd.get('showroomShortAddress') || '').trim(),

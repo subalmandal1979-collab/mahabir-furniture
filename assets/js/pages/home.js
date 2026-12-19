@@ -197,17 +197,32 @@ function renderTestimonials(testimonials = []) {
 function applyShowroomSection(showroom) {
   if (!showroom) return;
   const img = document.getElementById('home-showroom-img');
+  const eyebrow = document.getElementById('home-showroom-eyebrow');
   const heading = document.getElementById('showroom-heading');
   const lead = document.getElementById('home-showroom-lead');
   const addr = document.getElementById('home-showroom-address');
   const hours = document.getElementById('home-showroom-hours');
 
   if (img && showroom.showroomImageUrl) img.src = showroom.showroomImageUrl;
-  if (heading) heading.textContent = showroom.showroomHeadline || 'Visit the Flagship Showroom';
+  if (eyebrow) eyebrow.textContent = showroom.showroomQuarter || 'Baguihati Showroom';
+  if (heading) heading.textContent = showroom.showroomHeadline || 'Visit Our Baguihati Showroom';
   if (lead) lead.textContent = showroom.showroomLead || '';
-  if (addr) addr.textContent = showroom.showroomAddress || '';
+  if (addr) {
+    const ownerLine = showroom.proprietorName
+      ? `<br><span style="color:var(--color-stone);font-size:0.86rem;">Proprietor: ${escapeHtml(showroom.proprietorName)}</span>`
+      : '';
+    addr.innerHTML = `${escapeHtml(showroom.showroomAddress || '')}${ownerLine}`;
+  }
   if (hours) {
-    hours.innerHTML = escapeHtml(showroom.showroomHours || '').replace(/\n/g, '<br>');
+    const phones = [showroom.showroomPhone, showroom.showroomSecondaryPhone]
+      .filter(Boolean)
+      .map((n) => `<a href="tel:${escapeHtml(String(n).replace(/[^\d+]/g, ''))}">${escapeHtml(n)}</a>`)
+      .join(' / ');
+    const emerg = showroom.showroomEmergencyPhone
+      ? `<br><span style="font-size:0.84rem;color:var(--color-stone);">Emergency: <a href="tel:${escapeHtml(String(showroom.showroomEmergencyPhone).replace(/[^\d+]/g, ''))}">${escapeHtml(showroom.showroomEmergencyPhone)}</a></span>`
+      : '';
+    const hoursText = escapeHtml(showroom.showroomHours || '').replace(/\n/g, '<br>');
+    hours.innerHTML = `${hoursText}${phones ? `<br>${phones}` : ''}${emerg}`;
   }
 }
 

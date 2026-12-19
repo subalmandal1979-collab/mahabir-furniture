@@ -18,22 +18,26 @@ const storedConfig = (() => {
 
 export const CONFIG = {
   brandName: 'Mahabir Furniture',
-  brandTagline: 'Atelier & Showroom',
+  brandTagline: 'All Types of Steel Furniture Supplier',
+  proprietorName: 'Bapi Dey',
+  emiOffer: '0% Interest & Down Payment with EMI Facility on Purchase',
   // Set these via window.__MAHABIR_CONFIG__ or connect via Admin Settings
   supabaseUrl: runtimeConfig.supabaseUrl || storedConfig.supabaseUrl || 'https://qaosuiyuaepgrzviraqf.supabase.co',
   supabaseAnonKey: runtimeConfig.supabaseAnonKey || storedConfig.supabaseAnonKey || 'sb_publishable_A9Zo1UWIOGa6e12nYMIRog_zhHSQDG7',
   storageBucket: 'product-images',
-  whatsappNumber: runtimeConfig.whatsappNumber || '919830012345',
-  showroomEmail: 'concierge@mahabirfurniture.com',
-  showroomPhone: '+91 33 4018 7290',
-  showroomAddress: '14 Loudon Street, Park Street Heritage Quarter, Kolkata 700017',
+  whatsappNumber: runtimeConfig.whatsappNumber || '919836420320',
+  showroomEmail: '',
+  showroomPhone: '9836420320',
+  showroomSecondaryPhone: '8272901737',
+  showroomEmergencyPhone: '9836715320',
+  showroomAddress: "Baguihati, Jagatpur Roy's Market, Kol - 59",
   currencyCode: 'INR',
   currencyLocale: 'en-IN',
 };
 
 export function getLiveShowroomConfig() {
   try {
-    const raw = JSON.parse(localStorage.getItem('mahabir_site_settings_v1') || '{}');
+    const raw = JSON.parse(localStorage.getItem('mahabir_site_settings_v2') || '{}');
     return { ...CONFIG, ...(raw.showroom || {}) };
   } catch {
     return { ...CONFIG };

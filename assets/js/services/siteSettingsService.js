@@ -8,25 +8,29 @@ import { CONFIG } from '../config.js';
 import { ROOMS_DATA, TESTIMONIALS } from '../data/seedData.js';
 import { getSupabaseClient, isSupabaseConfigured } from '../supabaseClient.js';
 
-export const LOCAL_SITE_SETTINGS_KEY = 'mahabir_site_settings_v1';
+export const LOCAL_SITE_SETTINGS_KEY = 'mahabir_site_settings_v2';
 
 export const DEFAULT_SITE_SETTINGS = {
   showroom: {
     brandName: CONFIG.brandName,
     brandHeaderTitle: 'Mahabir',
-    brandHeaderSub: 'Furniture Atelier',
+    brandHeaderSub: 'Steel Furniture Supplier',
     brandTagline: CONFIG.brandTagline,
+    proprietorName: CONFIG.proprietorName,
+    emiOffer: CONFIG.emiOffer,
     footerDescription:
-      'Heirloom architectural furniture crafted from kiln-dried American walnut, Roman travertine, and unbleached Belgian linen. Designed for quiet, enduring interiors.',
-    showroomQuarter: 'Kolkata Flagship',
-    showroomHeadline: 'Visit the Flagship Showroom',
+      "All Types of Steel Furniture Supplier. 0% Interest & Down Payment with EMI Facility on Purchase. Showroom: Baguihati, Jagatpur Roy's Market, Kol - 59.",
+    showroomQuarter: 'Baguihati Showroom',
+    showroomHeadline: 'Visit Our Baguihati Showroom',
     showroomLead:
-      'Experience our timber finishes, stone slabs, and Belgian textiles in natural daylight. Private design consultations are available daily with our senior curators.',
+      'All types of steel furniture available with 0% Interest & Down Payment with EMI Facility on Purchase. Visit our Baguihati showroom or speak with Bapi Dey.',
     showroomAddress: CONFIG.showroomAddress,
-    showroomShortAddress: '14 Loudon Street, Heritage Quarter',
-    showroomHours: 'Tuesday – Sunday\n10:30 AM – 7:30 PM',
-    showroomHoursNote: 'Mondays by private appointment',
+    showroomShortAddress: "Baguihati, Jagatpur Roy's Market",
+    showroomHours: 'Monday – Sunday\n10:00 AM – 9:00 PM',
+    showroomHoursNote: '0% Interest & Down Payment EMI Available',
     showroomPhone: CONFIG.showroomPhone,
+    showroomSecondaryPhone: CONFIG.showroomSecondaryPhone,
+    showroomEmergencyPhone: CONFIG.showroomEmergencyPhone,
     showroomEmail: CONFIG.showroomEmail,
     whatsappNumber: CONFIG.whatsappNumber,
     showroomImageUrl: 'assets/images/cat-dining.jpg',

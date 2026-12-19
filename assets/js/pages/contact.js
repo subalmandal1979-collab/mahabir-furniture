@@ -17,13 +17,21 @@ function applyContactInfo(cfg) {
   const quarterEl = document.getElementById('contact-quarter');
   const shortAddrEl = document.getElementById('contact-short-address');
   const fullAddrEl = document.getElementById('contact-full-address');
+  const propEmiEl = document.getElementById('contact-proprietor-emi');
   const hoursEl = document.getElementById('contact-hours-info');
   const directEl = document.getElementById('contact-direct-info');
   const waBtn = document.getElementById('contact-whatsapp-link');
 
-  if (quarterEl) quarterEl.textContent = cfg.showroomQuarter || 'Flagship Showroom';
+  if (quarterEl) quarterEl.textContent = cfg.showroomQuarter || 'Baguihati Showroom';
   if (shortAddrEl) shortAddrEl.textContent = cfg.showroomShortAddress || cfg.showroomAddress || '';
   if (fullAddrEl) fullAddrEl.textContent = cfg.showroomAddress || '';
+  if (propEmiEl) {
+    const parts = [
+      cfg.proprietorName ? `Proprietor: ${cfg.proprietorName}` : '',
+      cfg.emiOffer || '',
+    ].filter(Boolean);
+    propEmiEl.textContent = parts.join(' · ');
+  }
 
   if (hoursEl) {
     const hoursHtml = escapeHtml(cfg.showroomHours || '').replace(/\n/g, '<br>');
@@ -34,16 +42,24 @@ function applyContactInfo(cfg) {
   }
 
   if (directEl) {
-    const telHref = String(cfg.showroomPhone || '').replace(/\s+/g, '');
-    directEl.innerHTML = `
-      <a href="tel:${escapeHtml(telHref)}">${escapeHtml(cfg.showroomPhone)}</a><br>
-      <a href="mailto:${escapeHtml(cfg.showroomEmail)}">${escapeHtml(cfg.showroomEmail)}</a>
-    `;
+    const telHref = (n) => escapeHtml(String(n || '').replace(/[^\d+]/g, ''));
+    const lines = [];
+    if (cfg.showroomPhone) lines.push(`<a href="tel:${telHref(cfg.showroomPhone)}">${escapeHtml(cfg.showroomPhone)}</a>`);
+    if (cfg.showroomSecondaryPhone) lines.push(`<a href="tel:${telHref(cfg.showroomSecondaryPhone)}">${escapeHtml(cfg.showroomSecondaryPhone)}</a>`);
+    if (cfg.showroomEmergencyPhone) {
+      lines.push(
+        `<span style="font-size:0.84rem;color:var(--color-stone);">Emergency (${escapeHtml(cfg.proprietorName || 'Bapi Dey')}): <a href="tel:${telHref(cfg.showroomEmergencyPhone)}">${escapeHtml(cfg.showroomEmergencyPhone)}</a></span>`
+      );
+    }
+    if (cfg.showroomEmail) {
+      lines.push(`<a href="mailto:${escapeHtml(cfg.showroomEmail)}">${escapeHtml(cfg.showroomEmail)}</a>`);
+    }
+    directEl.innerHTML = lines.join('<br>');
   }
 
   if (waBtn) {
     waBtn.href = buildWhatsAppUrl(
-      `Hello ${cfg.brandName || 'Mahabir Furniture'}, I would like to schedule a private showroom appointment.`
+      `Hello ${cfg.brandName || 'Mahabir Furniture'}, I would like to enquire about your Baguihati showroom furniture.`
     );
   }
 }

@@ -13,7 +13,8 @@ export function initFooter() {
 
   const renderFooter = (cfg, categories = null) => {
     const year = new Date().getFullYear();
-    const hoursOneLine = String(cfg.showroomHours || 'Tue – Sun · 10:30 AM – 7:30 PM').replace(/\n+/g, ' · ');
+    const hoursOneLine = String(cfg.showroomHours || 'Mon – Sun · 10:00 AM – 9:00 PM').replace(/\n+/g, ' · ');
+    const telHref = (num) => escapeHtml(String(num || '').replace(/[^\d+]/g, ''));
     const catLinks = Array.isArray(categories) && categories.length
       ? categories.slice(0, 5).map(
           (c) => `<li><a href="category.html?slug=${encodeURIComponent(c.slug)}">${escapeHtml(c.name)}</a></li>`
@@ -33,6 +34,7 @@ export function initFooter() {
             <div>
               <div class="footer-brand__title">${escapeHtml(cfg.brandName)}</div>
               <p class="footer-brand__desc">${escapeHtml(cfg.footerDescription || '')}</p>
+              ${cfg.proprietorName ? `<p style="font-size:0.82rem;color:var(--color-muted-gold);margin-top:0.75rem;">Proprietor: ${escapeHtml(cfg.proprietorName)}</p>` : ''}
             </div>
 
             <div>
@@ -44,10 +46,10 @@ export function initFooter() {
             </div>
 
             <div>
-              <h3 class="footer-col__title">Atelier &amp; Services</h3>
+              <h3 class="footer-col__title">Showroom &amp; Services</h3>
               <ul class="footer-links">
                 <li><a href="about.html">Our Craftsmanship</a></li>
-                <li><a href="contact.html">Book a Private Viewing</a></li>
+                <li><a href="contact.html">Visit Baguihati Showroom</a></li>
                 <li><a href="wishlist.html">Saved Wishlist</a></li>
                 <li><a href="cart.html">Selection &amp; Quotation</a></li>
                 <li><a href="admin.html">Admin Dashboard</a></li>
@@ -55,11 +57,13 @@ export function initFooter() {
             </div>
 
             <div>
-              <h3 class="footer-col__title">Flagship Showroom</h3>
+              <h3 class="footer-col__title">Baguihati Showroom</h3>
               <ul class="footer-links">
                 <li><span>${escapeHtml(cfg.showroomAddress)}</span></li>
-                <li><a href="tel:${escapeHtml(String(cfg.showroomPhone || '').replace(/\s+/g, ''))}">${escapeHtml(cfg.showroomPhone)}</a></li>
-                <li><a href="mailto:${escapeHtml(cfg.showroomEmail)}">${escapeHtml(cfg.showroomEmail)}</a></li>
+                ${cfg.showroomPhone ? `<li><a href="tel:${telHref(cfg.showroomPhone)}">${escapeHtml(cfg.showroomPhone)}</a></li>` : ''}
+                ${cfg.showroomSecondaryPhone ? `<li><a href="tel:${telHref(cfg.showroomSecondaryPhone)}">${escapeHtml(cfg.showroomSecondaryPhone)}</a></li>` : ''}
+                ${cfg.showroomEmergencyPhone ? `<li><a href="tel:${telHref(cfg.showroomEmergencyPhone)}">Emergency (${escapeHtml(cfg.proprietorName || 'Bapi Dey')}): ${escapeHtml(cfg.showroomEmergencyPhone)}</a></li>` : ''}
+                ${cfg.showroomEmail ? `<li><a href="mailto:${escapeHtml(cfg.showroomEmail)}">${escapeHtml(cfg.showroomEmail)}</a></li>` : ''}
                 <li><span>${escapeHtml(hoursOneLine)}</span></li>
               </ul>
             </div>
@@ -67,7 +71,7 @@ export function initFooter() {
 
           <div class="footer-bottom">
             <span>&copy; ${year} ${escapeHtml(cfg.brandName)}. All rights reserved.</span>
-            <span>Bespoke Commissions &amp; Architectural Trade Program</span>
+            <span>${escapeHtml(cfg.emiOffer || '0% Interest & Down Payment with EMI Facility on Purchase')}</span>
           </div>
         </div>
       </footer>

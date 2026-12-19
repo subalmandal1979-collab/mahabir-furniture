@@ -41,7 +41,7 @@ export function initNavbar({ transparent = false } = {}) {
 
         <a href="index.html" class="header-brand" aria-label="${escapeHtml(liveCfg.brandName)} Home">
           <span class="header-brand__name" id="nav-brand-title">${escapeHtml(liveCfg.brandHeaderTitle || 'Mahabir')}</span>
-          <span class="header-brand__sub" id="nav-brand-sub">${escapeHtml(liveCfg.brandHeaderSub || 'Furniture Atelier')}</span>
+          <span class="header-brand__sub" id="nav-brand-sub">${escapeHtml(liveCfg.brandHeaderSub || 'Steel Furniture Supplier')}</span>
         </a>
 
         <div class="header-actions">
@@ -223,7 +223,7 @@ export function initNavbar({ transparent = false } = {}) {
       const drawerAddr = document.getElementById('drawer-address');
       const drawerPhone = document.getElementById('drawer-phone');
       if (titleEl) titleEl.textContent = showroom.brandHeaderTitle || 'Mahabir';
-      if (subEl) subEl.textContent = showroom.brandHeaderSub || 'Furniture Atelier';
+      if (subEl) subEl.textContent = showroom.brandHeaderSub || 'Steel Furniture Supplier';
       if (drawerBrand) drawerBrand.textContent = showroom.brandName || 'Mahabir Furniture';
       if (drawerAddr) drawerAddr.textContent = showroom.showroomAddress || '';
       if (drawerPhone) drawerPhone.textContent = showroom.showroomPhone || '';
