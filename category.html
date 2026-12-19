@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Category — Mahabir Furniture Atelier</title>
+  <meta name="description" content="Explore Mahabir Furniture collections by architectural discipline — seating, dining tables, bedroom suites, storage, study, and lighting.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main id="main-content" class="page-offset">
+    <section class="page-banner page-banner--image" id="category-hero">
+      <img id="category-hero-img" src="assets/images/cat-seating.jpg" alt="" class="page-banner__bg">
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="Breadcrumb" style="color:rgba(247,244,238,0.8);">
+          <a href="index.html">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="category.html">Categories</a>
+          <span aria-hidden="true">/</span>
+          <span id="category-crumb">All Disciplines</span>
+        </nav>
+        <span class="eyebrow eyebrow--light" id="category-eyebrow">Curated Disciplines</span>
+        <h1 class="page-banner__title" id="category-title">Furniture Categories</h1>
+        <p class="page-banner__lead" id="category-desc">Select a category below to explore bespoke seating, architectural tables, bedroom suites, and sculptural lighting.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="admin-tabs" id="category-switcher" aria-label="Category switcher"></div>
+
+        <div class="catalog-toolbar" id="category-toolbar">
+          <span class="catalog-count" id="category-count">Loading pieces...</span>
+          <div class="catalog-controls">
+            <label for="cat-price-max" class="form-label" style="margin:0;">Max Budget</label>
+            <select id="cat-price-max" class="form-select" style="width:auto;min-width:190px;">
+              <option value="">Any Price</option>
+              <option value="100000">Up to ₹1,00,000</option>
+              <option value="200000">Up to ₹2,00,000</option>
+              <option value="300000">Up to ₹3,00,000</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid--3" id="category-products-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script type="module" src="assets/js/pages/category.js"></script>
+</body>
+</html>

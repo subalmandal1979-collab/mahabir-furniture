@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact &amp; Showroom — Mahabir Furniture Atelier</title>
+  <meta name="description" content="Schedule a private showroom viewing, request timber and textile samples, or send an architectural enquiry to Mahabir Furniture.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main id="main-content" class="page-offset">
+    <section class="page-banner">
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="index.html">Home</a>
+          <span aria-hidden="true">/</span>
+          <span>Contact &amp; Showroom</span>
+        </nav>
+        <span class="eyebrow">Private Concierge</span>
+        <h1 class="page-banner__title">Visit Our Flagship Showroom</h1>
+        <p class="page-banner__lead">Inspect solid walnut planks, Roman travertine finishes, and Belgian linen swatches in person with our senior design advisors.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="craft-split" style="align-items:start;">
+          <div data-reveal>
+            <div class="showroom-band__media" style="margin-bottom:2rem;">
+              <img id="contact-hero-img" src="assets/images/hero-living.jpg" alt="Mahabir Furniture flagship gallery floor" class="showroom-band__img">
+            </div>
+            <span class="eyebrow" id="contact-quarter">Kolkata Flagship</span>
+            <h2 id="contact-short-address" style="font-size:1.85rem;margin-top:0.5rem;">14 Loudon Street, Heritage Quarter</h2>
+            <p id="contact-full-address" style="color:var(--color-stone);font-size:0.92rem;margin-top:0.35rem;">14 Loudon Street, Park Street Heritage Quarter, Kolkata 700017</p>
+            <dl class="showroom-details" style="margin-top:1.5rem;">
+              <div>
+                <dt>Visiting Hours</dt>
+                <dd id="contact-hours-info">Tuesday – Sunday<br>10:30 AM – 7:30 PM<br><span style="color:var(--color-stone);font-size:0.82rem;">Mondays by private appointment</span></dd>
+              </div>
+              <div>
+                <dt>Direct Desk</dt>
+                <dd id="contact-direct-info"></dd>
+              </div>
+            </dl>
+            <div style="margin-top:2rem;">
+              <a id="contact-whatsapp-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn--charcoal">Message on WhatsApp</a>
+            </div>
+          </div>
+
+          <div class="kpi-card" style="padding:clamp(1.75rem,4vw,3rem);" data-reveal data-reveal-delay="2">
+            <span class="eyebrow">Appointment &amp; Enquiry</span>
+            <h2 style="font-size:1.75rem;margin-top:0.4rem;margin-bottom:1.5rem;">Request a Private Viewing</h2>
+            <form id="contact-enquiry-form" class="form-grid">
+              <div class="form-field form-field--full">
+                <label class="form-label" for="c-type">Enquiry Type</label>
+                <select class="form-select" id="c-type" name="enquiry_type">
+                  <option value="showroom_visit">Private Showroom Appointment</option>
+                  <option value="general">Bespoke Commission / Trade Enquiry</option>
+                </select>
+              </div>
+              <div class="form-field form-field--full">
+                <label class="form-label" for="c-name">Full Name *</label>
+                <input class="form-input" id="c-name" name="customer_name" required placeholder="Your full name">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="c-email">Email Address *</label>
+                <input class="form-input" id="c-email" name="customer_email" type="email" required placeholder="name@example.com">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="c-phone">Phone / WhatsApp</label>
+                <input class="form-input" id="c-phone" name="customer_phone" type="tel" placeholder="+91 98...">
+              </div>
+              <div class="form-field form-field--full">
+                <label class="form-label" for="c-date">Preferred Showroom Date (Optional)</label>
+                <input class="form-input" id="c-date" name="preferred_date" type="date">
+              </div>
+              <div class="form-field form-field--full">
+                <label class="form-label" for="c-message">Project Notes or Pieces of Interest *</label>
+                <textarea class="form-textarea" id="c-message" name="message" required placeholder="Share rooms, dimensions, or pieces you wish to inspect in person..."></textarea>
+              </div>
+              <div class="form-field form-field--full">
+                <button type="submit" class="btn btn--primary btn--block">Confirm Request</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script type="module" src="assets/js/pages/contact.js"></script>
+</body>
+</html>

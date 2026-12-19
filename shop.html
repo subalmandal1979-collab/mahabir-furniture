@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop All — Mahabir Furniture Atelier</title>
+  <meta name="description" content="Browse the complete Mahabir Furniture collection of solid walnut seating, dining tables, bedroom suites, credenzas, and alabaster lighting.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main id="main-content" class="page-offset">
+    <section class="page-banner">
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="index.html">Home</a>
+          <span aria-hidden="true">/</span>
+          <span>Shop All</span>
+        </nav>
+        <span class="eyebrow">Complete Archive</span>
+        <h1 class="page-banner__title">The Atelier Collection</h1>
+        <p class="page-banner__lead">Each piece is crafted in small batches or commissioned to your exact architectural proportions.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="catalog-layout">
+          <aside class="catalog-sidebar" aria-label="Catalog filters">
+            <div class="form-field">
+              <label for="shop-search" class="form-label">Search Pieces</label>
+              <input type="search" id="shop-search" class="form-input" placeholder="Sofa, walnut, travertine...">
+            </div>
+
+            <div>
+              <h2 class="filter-group__title">Category</h2>
+              <div class="filter-list" id="filter-categories"></div>
+            </div>
+
+            <div>
+              <h2 class="filter-group__title">Room</h2>
+              <div class="filter-list" id="filter-rooms"></div>
+            </div>
+
+            <div>
+              <h2 class="filter-group__title">Price Range (INR)</h2>
+              <div class="form-grid" style="gap:0.75rem;">
+                <div class="form-field">
+                  <label for="price-min" class="form-label">Min</label>
+                  <input type="number" id="price-min" class="form-input" placeholder="0" min="0" step="5000">
+                </div>
+                <div class="form-field">
+                  <label for="price-max" class="form-label">Max</label>
+                  <input type="number" id="price-max" class="form-input" placeholder="300000" min="0" step="5000">
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h2 class="filter-group__title">Availability</h2>
+              <select id="filter-stock" class="form-select" aria-label="Filter by availability">
+                <option value="">All Availability</option>
+                <option value="in_stock">In Showroom</option>
+                <option value="low_stock">Limited Pieces</option>
+                <option value="made_to_order">Made to Order</option>
+              </select>
+            </div>
+
+            <button type="button" id="reset-filters-btn" class="btn btn--outline btn--sm btn--block">Reset Filters</button>
+          </aside>
+
+          <div>
+            <div class="catalog-toolbar">
+              <span class="catalog-count" id="shop-result-count">Loading collection...</span>
+              <div class="catalog-controls">
+                <label for="shop-sort" class="sr-only">Sort products</label>
+                <select id="shop-sort" class="form-select" style="width:auto;min-width:210px;">
+                  <option value="featured">Sort: Featured Curated</option>
+                  <option value="price-asc">Price: Low to High</option>
+                  <option value="price-desc">Price: High to Low</option>
+                  <option value="name-asc">Name: A to Z</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid--3" id="shop-products-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script type="module" src="assets/js/pages/shop.js"></script>
+</body>
+</html>

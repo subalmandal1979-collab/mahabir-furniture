@@ -1,0 +1,493 @@
+/* ==========================================================================
+   Mahabir Furniture — UI Components
+   Buttons, Editorial Cards, Product Cards, Forms, Filters & Tables
+   ========================================================================== */
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 0.95rem 2rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+  transition:
+    background-color var(--duration-fast) var(--ease-editorial),
+    color var(--duration-fast) var(--ease-editorial),
+    border-color var(--duration-fast) var(--ease-editorial),
+    transform var(--duration-fast) var(--ease-editorial);
+  white-space: nowrap;
+}
+
+.btn--primary {
+  background-color: var(--color-walnut);
+  color: var(--color-ivory);
+  border-color: var(--color-walnut);
+}
+
+.btn--primary:hover {
+  background-color: var(--color-walnut-deep);
+  border-color: var(--color-walnut-deep);
+}
+
+.btn--charcoal {
+  background-color: var(--color-charcoal);
+  color: var(--color-ivory);
+  border-color: var(--color-charcoal);
+}
+
+.btn--charcoal:hover {
+  background-color: var(--color-walnut);
+  border-color: var(--color-walnut);
+}
+
+.btn--outline {
+  background-color: transparent;
+  color: var(--color-charcoal);
+  border-color: var(--color-charcoal);
+}
+
+.btn--outline:hover {
+  background-color: var(--color-charcoal);
+  color: var(--color-ivory);
+}
+
+.btn--outline-ivory {
+  background-color: transparent;
+  color: var(--color-ivory);
+  border-color: rgba(247, 244, 238, 0.55);
+}
+
+.btn--outline-ivory:hover {
+  background-color: var(--color-ivory);
+  color: var(--color-charcoal);
+  border-color: var(--color-ivory);
+}
+
+.btn--gold {
+  background-color: var(--color-muted-gold);
+  color: var(--color-charcoal);
+  border-color: var(--color-muted-gold);
+}
+
+.btn--gold:hover {
+  background-color: var(--color-muted-gold-dark);
+  border-color: var(--color-muted-gold-dark);
+  color: var(--color-ivory);
+}
+
+.btn--sm {
+  padding: 0.65rem 1.25rem;
+  font-size: 0.68rem;
+}
+
+.btn--block {
+  width: 100%;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.link-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-walnut);
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--border-gold);
+  transition: gap var(--duration-fast) var(--ease-editorial), color var(--duration-fast) ease;
+}
+
+.link-arrow:hover {
+  gap: 0.9rem;
+  color: var(--color-charcoal);
+}
+
+.link-arrow--ivory {
+  color: var(--color-ivory);
+  border-bottom-color: rgba(182, 154, 104, 0.65);
+}
+
+.link-arrow--ivory:hover {
+  color: var(--color-muted-gold);
+}
+
+/* Product Card */
+.product-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.product-card__media {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background-color: var(--color-ivory-warm);
+}
+
+.product-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 700ms var(--ease-editorial);
+}
+
+.product-card:hover .product-card__img--primary {
+  transform: scale(1.04);
+}
+
+.product-card__tag {
+  position: absolute;
+  top: 0.9rem;
+  left: 0.9rem;
+  padding: 0.3rem 0.65rem;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  background-color: rgba(247, 244, 238, 0.92);
+  color: var(--color-charcoal);
+}
+
+.product-card__wishlist {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(247, 244, 238, 0.9);
+  color: var(--color-charcoal);
+  transition:
+    background-color var(--duration-fast) ease,
+    color var(--duration-fast) ease;
+}
+
+.product-card__wishlist:hover,
+.product-card__wishlist.is-active {
+  background-color: var(--color-walnut);
+  color: var(--color-ivory);
+}
+
+.product-card__quick-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0.75rem;
+  background: linear-gradient(180deg, transparent, rgba(24, 22, 20, 0.65));
+  display: flex;
+  justify-content: center;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity var(--duration-fast) var(--ease-editorial),
+    transform var(--duration-fast) var(--ease-editorial);
+}
+
+.product-card:hover .product-card__quick-bar,
+.product-card:focus-within .product-card__quick-bar {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.product-card__body {
+  padding-top: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.product-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-stone);
+}
+
+.product-card__title {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  color: var(--color-charcoal);
+  transition: color var(--duration-fast) ease;
+}
+
+.product-card__title:hover {
+  color: var(--color-walnut);
+}
+
+.product-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.25rem;
+}
+
+.product-card__price {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-charcoal);
+}
+
+.swatch-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.swatch-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid rgba(36, 36, 36, 0.25);
+}
+
+/* Editorial Category & Room Cards */
+.editorial-card {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background-color: var(--color-ivory-warm);
+}
+
+.editorial-card__media {
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+}
+
+.editorial-card--wide .editorial-card__media {
+  aspect-ratio: 16 / 10;
+}
+
+.editorial-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 850ms var(--ease-editorial);
+}
+
+.editorial-card:hover .editorial-card__img {
+  transform: scale(1.05);
+}
+
+.editorial-card__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(20, 18, 16, 0.04) 40%, rgba(20, 18, 16, 0.72) 100%);
+  pointer-events: none;
+}
+
+.editorial-card__content {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+  color: var(--color-ivory);
+}
+
+.editorial-card__eyebrow {
+  font-size: 0.66rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-muted-gold);
+}
+
+.editorial-card__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2vw, 1.85rem);
+  color: var(--color-ivory);
+  margin-top: 0.3rem;
+}
+
+/* Forms & Inputs */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+@media (max-width: 640px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.form-field--full {
+  grid-column: 1 / -1;
+}
+
+.form-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-charcoal-soft);
+}
+
+.form-input,
+.form-select,
+.form-textarea {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  background-color: var(--color-alabaster);
+  border: 1px solid var(--border-hairline-strong);
+  font-size: var(--text-sm);
+  color: var(--color-charcoal);
+  transition: border-color var(--duration-fast) ease;
+}
+
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+  outline: none;
+  border-color: var(--color-walnut);
+}
+
+.form-textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+/* Status Pills */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border: 1px solid currentColor;
+}
+
+.status-pill--in-stock { color: var(--color-success); }
+.status-pill--low-stock { color: var(--color-warning); }
+.status-pill--made-to-order { color: var(--color-walnut); }
+.status-pill--out-of-stock { color: var(--color-danger); }
+
+/* Loading, Empty & Error States */
+.state-panel {
+  padding: clamp(2.5rem, 5vw, 4.5rem) var(--space-5);
+  text-align: center;
+  border: 1px solid var(--border-hairline);
+  background-color: var(--color-alabaster);
+}
+
+.state-panel__title {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  margin-bottom: 0.65rem;
+}
+
+.state-panel__desc {
+  font-size: var(--text-sm);
+  color: var(--color-stone);
+  max-width: 46ch;
+  margin-inline: auto;
+  margin-bottom: var(--space-5);
+}
+
+.skeleton-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.skeleton-box {
+  background: linear-gradient(90deg, var(--color-ivory-warm) 25%, var(--color-ivory-deep) 50%, var(--color-ivory-warm) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s infinite linear;
+}
+
+.skeleton-box--media {
+  aspect-ratio: 4 / 5;
+}
+
+.skeleton-box--line {
+  height: 16px;
+}
+
+.skeleton-box--short {
+  width: 55%;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Data Tables (Admin & Spec Sheets) */
+.data-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border-hairline);
+  background-color: var(--color-alabaster);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  text-align: left;
+}
+
+.data-table th {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-stone);
+  padding: 1rem 1.2rem;
+  border-bottom: 1px solid var(--border-hairline);
+  background-color: var(--color-ivory-warm);
+}
+
+.data-table td {
+  padding: 1rem 1.2rem;
+  border-bottom: 1px solid var(--border-hairline);
+  vertical-align: middle;
+}
+
+.data-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* Breadcrumbs */
+.breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-stone);
+  margin-bottom: var(--space-4);
+}
+
+.breadcrumbs a:hover {
+  color: var(--color-walnut);
+}

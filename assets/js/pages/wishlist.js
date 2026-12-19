@@ -1,0 +1,77 @@
+/* ==========================================================================
+   Mahabir Furniture — Wishlist Page
+   ========================================================================== */
+
+import { formatPrice } from '../config.js';
+import { initFooter } from '../components/footer.js';
+import { ICONS } from '../components/icons.js';
+import { escapeHtml, showToast } from '../components/modal.js';
+import { initNavbar } from '../components/navbar.js';
+import { addToCart, getWishlist, removeFromWishlist, subscribeStore } from '../state/store.js';
+
+function initWishlistPage() {
+  initNavbar();
+  initFooter();
+  subscribeStore(() => renderWishlist());
+}
+
+function renderWishlist() {
+  const root = document.getElementById('wishlist-root');
+  const items = getWishlist();
+
+  if (!items.length) {
+    root.innerHTML = `
+      <div class="state-panel">
+        <h2 class="state-panel__title">Your Wishlist Is Empty</h2>
+        <p class="state-panel__desc">Save seating, dining tables, or lighting pieces while exploring the showroom archive.</p>
+        <a href="shop.html" class="btn btn--primary">Explore Collection</a>
+      </div>
+    `;
+    return;
+  }
+
+  root.innerHTML = `
+    <div class="grid grid--3">
+      ${items.map((item) => `
+        <article class="product-card">
+          <div class="product-card__media">
+            <a href="product.html?slug=${encodeURIComponent(item.slug)}">
+              <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" class="product-card__img" loading="lazy">
+            </a>
+            <button type="button" class="product-card__wishlist is-active" data-remove-wish="${escapeHtml(item.id)}" aria-label="Remove ${escapeHtml(item.name)} from wishlist">
+              ${ICONS.close}
+            </button>
+          </div>
+          <div class="product-card__body">
+            <div class="product-card__meta">
+              <span>${escapeHtml(item.category_name || 'Atelier')}</span>
+              <span>${formatPrice(item.price)}</span>
+            </div>
+            <a href="product.html?slug=${encodeURIComponent(item.slug)}" class="product-card__title">${escapeHtml(item.name)}</a>
+            <p style="font-size:0.82rem;color:var(--color-stone);margin-bottom:0.75rem;">${escapeHtml(item.dimensions || '')}</p>
+            <button type="button" class="btn btn--outline btn--sm btn--block" data-move-cart="${escapeHtml(item.id)}">Move to Cart</button>
+          </div>
+        </article>
+      `).join('')}
+    </div>
+  `;
+
+  root.querySelectorAll('[data-remove-wish]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      removeFromWishlist(btn.dataset.removeWish);
+      showToast('Piece removed from wishlist.');
+    });
+  });
+
+  root.querySelectorAll('[data-move-cart]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const item = items.find((i) => i.id === btn.dataset.moveCart);
+      if (!item) return;
+      addToCart({ ...item, images: [item.image] }, item.variants?.[0]?.name || 'Standard Finish', 1);
+      removeFromWishlist(item.id);
+      showToast(`${item.name} moved to your cart.`);
+    });
+  });
+}
+
+initWishlistPage();

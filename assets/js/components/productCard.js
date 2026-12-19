@@ -1,0 +1,93 @@
+/* ==========================================================================
+   Mahabir Furniture — Reusable Editorial Product Card Component
+   ========================================================================== */
+
+import { formatPrice } from '../config.js';
+import { addToCart, isInWishlist, toggleWishlist } from '../state/store.js';
+import { ICONS } from './icons.js';
+import { escapeHtml, showToast } from './modal.js';
+
+export function formatStockLabel(status) {
+  switch (status) {
+    case 'in_stock': return 'In Showroom';
+    case 'low_stock': return 'Limited Pieces';
+    case 'made_to_order': return 'Made to Order';
+    case 'out_of_stock': return 'Currently Reserved';
+    default: return 'Available';
+  }
+}
+
+export function renderProductCard(product, index = 0) {
+  const primaryImg = product.images?.[0] || 'assets/images/cat-seating.jpg';
+  const wished = isInWishlist(product.id);
+  const href = `product.html?slug=${encodeURIComponent(product.slug)}`;
+
+  const swatchesHtml = (product.variants || [])
+    .slice(0, 4)
+    .map((v) => `<span class="swatch-dot" style="background-color:${escapeHtml(v.hex || '#5B3A29')}" title="${escapeHtml(v.name)}"></span>`)
+    .join('');
+
+  const card = document.createElement('article');
+  card.className = 'product-card';
+  card.setAttribute('data-reveal', '');
+  card.setAttribute('data-reveal-delay', String((index % 4) + 1));
+
+  card.innerHTML = `
+    <div class="product-card__media">
+      <a href="${href}" aria-label="View ${escapeHtml(product.name)}">
+        <img class="product-card__img product-card__img--primary" src="${escapeHtml(primaryImg)}" alt="${escapeHtml(product.name)}" loading="lazy" decoding="async">
+      </a>
+      ${product.is_bestseller ? `<span class="product-card__tag">Signature</span>` : ''}
+      <button type="button" class="product-card__wishlist ${wished ? 'is-active' : ''}" data-wish-btn aria-label="${wished ? 'Remove from wishlist' : 'Save to wishlist'}" aria-pressed="${wished}">
+        ${wished ? ICONS.heartFilled : ICONS.heart}
+      </button>
+      <div class="product-card__quick-bar">
+        <button type="button" class="btn btn--gold btn--sm btn--block" data-quick-add ${product.stock_status === 'out_of_stock' ? 'disabled' : ''}>
+          ${product.stock_status === 'out_of_stock' ? 'Reserved' : 'Add to Selection'}
+        </button>
+      </div>
+    </div>
+    <div class="product-card__body">
+      <div class="product-card__meta">
+        <span>${escapeHtml(product.category_name || product.category_slug)}</span>
+        <span>${escapeHtml(formatStockLabel(product.stock_status))}</span>
+      </div>
+      <a href="${href}" class="product-card__title">${escapeHtml(product.name)}</a>
+      <div class="product-card__footer">
+        <span class="product-card__price">${formatPrice(product.price)}</span>
+        <div class="swatch-row">${swatchesHtml}</div>
+      </div>
+    </div>
+  `;
+
+  const wishBtn = card.querySelector('[data-wish-btn]');
+  wishBtn.addEventListener('click', () => {
+    const added = toggleWishlist(product);
+    wishBtn.classList.toggle('is-active', added);
+    wishBtn.setAttribute('aria-pressed', String(added));
+    wishBtn.innerHTML = added ? ICONS.heartFilled : ICONS.heart;
+    showToast(added ? `${product.name} saved to wishlist.` : `${product.name} removed from wishlist.`);
+  });
+
+  const quickAddBtn = card.querySelector('[data-quick-add]');
+  quickAddBtn.addEventListener('click', () => {
+    addToCart(product, product.variants?.[0]?.name || 'Standard Finish', 1);
+    showToast(`${product.name} added to your cart.`);
+  });
+
+  return card;
+}
+
+export function renderSkeletonGrid(container, count = 4) {
+  container.innerHTML = '';
+  for (let i = 0; i < count; i += 1) {
+    const skel = document.createElement('div');
+    skel.className = 'skeleton-card';
+    skel.innerHTML = `
+      <div class="skeleton-box skeleton-box--media"></div>
+      <div class="skeleton-box skeleton-box--line skeleton-box--short"></div>
+      <div class="skeleton-box skeleton-box--line"></div>
+    `;
+    container.appendChild(skel);
+  }
+}

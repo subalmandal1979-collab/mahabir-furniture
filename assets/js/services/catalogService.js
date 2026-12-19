@@ -1,0 +1,278 @@
+/* ==========================================================================
+   Mahabir Furniture — Catalog Data Service (Supabase + Local Showcase Fallback)
+   ========================================================================== */
+
+import { getSupabaseClient, isSupabaseConfigured } from '../supabaseClient.js';
+import { SEED_BANNERS, SEED_CATEGORIES, SEED_PRODUCTS } from '../data/seedData.js';
+
+const LOCAL_PRODUCTS_KEY = 'mahabir_local_products_v1';
+const LOCAL_CATEGORIES_KEY = 'mahabir_local_categories_v1';
+const LOCAL_BANNERS_KEY = 'mahabir_local_banners_v1';
+
+function readLocal(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : structuredClone(fallback);
+  } catch {
+    return structuredClone(fallback);
+  }
+}
+
+function writeLocal(key, value) {
+  localStorage.setItem(key, JSON.stringify(value));
+}
+
+export function slugify(text) {
+  return String(text || '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '');
+}
+
+function normalizeProduct(row, categories = []) {
+  const cat = categories.find((c) => c.slug === row.category_slug || c.id === row.category_id);
+  return {
+    ...row,
+    price: Number(row.price || 0),
+    stock_quantity: Number(row.stock_quantity ?? 0),
+    category_name: row.category_name || cat?.name || row.category_slug || 'Collection',
+    variants: Array.isArray(row.variants) ? row.variants : [],
+    images: Array.isArray(row.images) && row.images.length
+      ? row.images
+      : ['assets/images/cat-seating.jpg'],
+  };
+}
+
+export async function getCategories({ includeInactive = false } = {}) {
+  if (isSupabaseConfigured()) {
+    const supabase = await getSupabaseClient();
+    if (supabase) {
+      let query = supabase
+        .from('categories')
+        .select('*')
+        .order('sort_order', { ascending: true });
+      if (!includeInactive) {
+        query = query.eq('is_active', true);
+      }
+      const { data, error } = await query;
+      if (!error && Array.isArray(data) && data.length) {
+        return data;
+      }
+    }
+  }
+  const local = readLocal(LOCAL_CATEGORIES_KEY, SEED_CATEGORIES);
+  return includeInactive ? local : local.filter((c) => c.is_active !== false);
+}
+
+export async function getBanners({ includeInactive = false } = {}) {
+  if (isSupabaseConfigured()) {
+    const supabase = await getSupabaseClient();
+    if (supabase) {
+      let query = supabase.from('homepage_banners').select('*');
+      if (!includeInactive) {
+        query = query.eq('is_active', true);
+      }
+      const { data, error } = await query;
+      if (!error && Array.isArray(data) && data.length) {
+        return data;
+      }
+    }
+  }
+  const local = readLocal(LOCAL_BANNERS_KEY, SEED_BANNERS);
+  return includeInactive ? local : local.filter((b) => b.is_active !== false);
+}
+
+export async function getProducts({ includeInactive = false } = {}) {
+  const categories = await getCategories({ includeInactive: true });
+
+  if (isSupabaseConfigured()) {
+    const supabase = await getSupabaseClient();
+    if (supabase) {
+      let query = supabase
+        .from('products')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (!includeInactive) {
+        query = query.eq('is_active', true);
+      }
+      const { data, error } = await query;
+      if (!error && Array.isArray(data) && data.length) {
+        return data.map((p) => normalizeProduct(p, categories));
+      }
+    }
+  }
+
+  const local = readLocal(LOCAL_PRODUCTS_KEY, SEED_PRODUCTS);
+  const filtered = includeInactive ? local : local.filter((p) => p.is_active !== false);
+  return filtered.map((p) => normalizeProduct(p, categories));
+}
+
+export async function getProductBySlugOrId(slugOrId) {
+  const products = await getProducts({ includeInactive: true });
+  return products.find((p) => p.slug === slugOrId || p.id === slugOrId) || null;
+}
+
+export async function upsertProduct(payload) {
+  const categories = await getCategories({ includeInactive: true });
+  const matchedCat = categories.find((c) => c.slug === payload.category_slug);
+  const record = {
+    id: payload.id || crypto.randomUUID(),
+    sku: payload.sku?.trim() || `MF-${Date.now().toString().slice(-5)}`,
+    name: payload.name.trim(),
+    slug: payload.slug?.trim() || slugify(payload.name),
+    category_id: matchedCat?.id && /^[0-9a-f-]{36}$/i.test(matchedCat.id) ? matchedCat.id : null,
+    category_slug: payload.category_slug,
+    room: payload.room || 'Living Room',
+    collection_name: payload.collection_name || 'Signature Atelier',
+    price: Number(payload.price || 0),
+    short_description: payload.short_description || '',
+    description: payload.description || '',
+    dimensions: payload.dimensions || '',
+    materials: payload.materials || '',
+    lead_time: payload.lead_time || 'In Showroom — 7 Day Delivery',
+    stock_status: payload.stock_status || 'in_stock',
+    stock_quantity: Number(payload.stock_quantity ?? 1),
+    is_bestseller: Boolean(payload.is_bestseller),
+    is_featured: Boolean(payload.is_featured),
+    is_active: payload.is_active !== false,
+    variants: Array.isArray(payload.variants) ? payload.variants : [],
+    images: Array.isArray(payload.images) && payload.images.length
+      ? payload.images
+      : ['assets/images/cat-seating.jpg'],
+  };
+
+  if (isSupabaseConfigured()) {
+    const supabase = await getSupabaseClient();
+    if (supabase) {
+      const dbPayload = { ...record };
+      if (!payload.id) delete dbPayload.id;
+      const { data, error } = await supabase
+        .from('products')
+        .upsert(dbPayload, { onConflict: 'id' })
+        .select()
+        .single();
+      if (error) throw error;
+      return normalizeProduct(data, categories);
+    }
+  }
+
+  const existing = readLocal(LOCAL_PRODUCTS_KEY, SEED_PRODUCTS);
+  const idx = existing.findIndex((p) => p.id === record.id);
+  const localRecord = normalizeProduct(record, categories);
+  if (idx >= 0) {
+    existing[idx] = localRecord;
+  } else {
+    existing.unshift(localRecord);
+  }
+  writeLocal(LOCAL_PRODUCTS_KEY, existing);
+  return localRecord;
+}
+
+export async function deleteProduct(productId) {
+  if (isSupabaseConfigured()) {
+    const supabase = await getSupabaseClient();
+    if (supabase) {
+      const { error } = await supabase.from('products').delete().eq('id', productId);
+      if (error) throw error;
+      return;
+    }
+  }
+  const existing = readLocal(LOCAL_PRODUCTS_KEY, SEED_PRODUCTS);
+  writeLocal(LOCAL_PRODUCTS_KEY, existing.filter((p) => p.id !== productId));
+}
+
+export async function upsertCategory(payload) {
+  const record = {
+    id: payload.id || crypto.randomUUID(),
+    name: payload.name.trim(),
+    slug: payload.slug?.trim() || slugify(payload.name),
+    eyebrow: payload.eyebrow || 'Collection',
+    description: payload.description || '',
+    image_url: payload.image_url || 'assets/images/cat-seating.jpg',
+    sort_order: Number(payload.sort_order ?? 10),
+    is_active: payload.is_active !== false,
+  };
+
+  if (isSupabaseConfigured()) {
+    const supabase = await getSupabaseClient();
+    if (supabase) {
+      const dbPayload = { ...record };
+      if (!payload.id) delete dbPayload.id;
+      const { data, error } = await supabase
+        .from('categories')
+        .upsert(dbPayload, { onConflict: 'id' })
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    }
+  }
+
+  const existing = readLocal(LOCAL_CATEGORIES_KEY, SEED_CATEGORIES);
+  const idx = existing.findIndex((c) => c.id === record.id);
+  if (idx >= 0) existing[idx] = record;
+  else existing.push(record);
+  writeLocal(LOCAL_CATEGORIES_KEY, existing);
+  return record;
+}
+
+export async function deleteCategory(categoryId) {
+  if (isSupabaseConfigured()) {
+    const supabase = await getSupabaseClient();
+    if (supabase) {
+      const { error } = await supabase.from('categories').delete().eq('id', categoryId);
+      if (error) throw error;
+      return;
+    }
+  }
+  const existing = readLocal(LOCAL_CATEGORIES_KEY, SEED_CATEGORIES);
+  writeLocal(LOCAL_CATEGORIES_KEY, existing.filter((c) => c.id !== categoryId));
+}
+
+export async function upsertBanner(payload) {
+  const record = {
+    id: payload.id || crypto.randomUUID(),
+    slot: payload.slot,
+    eyebrow: payload.eyebrow || '',
+    title: payload.title.trim(),
+    subtitle: payload.subtitle || '',
+    cta_label: payload.cta_label || 'Explore Collection',
+    cta_href: payload.cta_href || 'shop.html',
+    image_url: payload.image_url || 'assets/images/hero-living.jpg',
+    is_active: payload.is_active !== false,
+  };
+
+  if (isSupabaseConfigured()) {
+    const supabase = await getSupabaseClient();
+    if (supabase) {
+      const { data, error } = await supabase
+        .from('homepage_banners')
+        .upsert(record, { onConflict: 'slot' })
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    }
+  }
+
+  const existing = readLocal(LOCAL_BANNERS_KEY, SEED_BANNERS);
+  const idx = existing.findIndex((b) => b.slot === record.slot || b.id === record.id);
+  if (idx >= 0) existing[idx] = record;
+  else existing.push(record);
+  writeLocal(LOCAL_BANNERS_KEY, existing);
+  return record;
+}
+
+export async function deleteBanner(bannerId) {
+  if (isSupabaseConfigured()) {
+    const supabase = await getSupabaseClient();
+    if (supabase) {
+      const { error } = await supabase.from('homepage_banners').delete().eq('id', bannerId);
+      if (error) throw error;
+      return;
+    }
+  }
+  const existing = readLocal(LOCAL_BANNERS_KEY, SEED_BANNERS);
+  writeLocal(LOCAL_BANNERS_KEY, existing.filter((b) => b.id !== bannerId));
+}

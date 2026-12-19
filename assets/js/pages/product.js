@@ -1,0 +1,298 @@
+/* ==========================================================================
+   Mahabir Furniture — Product Details Page (PDP)
+   ========================================================================== */
+
+import { buildWhatsAppUrl, formatPrice } from '../config.js';
+import { initFooter } from '../components/footer.js';
+import { ICONS } from '../components/icons.js';
+import { escapeHtml, openModal, showToast } from '../components/modal.js';
+import { initNavbar } from '../components/navbar.js';
+import { formatStockLabel, renderProductCard } from '../components/productCard.js';
+import { initScrollReveal } from '../components/scrollReveal.js';
+import { getProductBySlugOrId, getProducts } from '../services/catalogService.js';
+import { submitEnquiry } from '../services/enquiryService.js';
+import { addToCart, isInWishlist, toggleWishlist } from '../state/store.js';
+
+async function initProductPage() {
+  initNavbar();
+  initFooter();
+
+  const root = document.getElementById('pdp-root');
+  const params = new URLSearchParams(window.location.search);
+  const slug = params.get('slug') || params.get('id');
+
+  try {
+    const allProducts = await getProducts();
+    const product = slug
+      ? (await getProductBySlugOrId(slug))
+      : allProducts[0];
+
+    if (!product) {
+      root.innerHTML = `
+        <div class="state-panel">
+          <h1 class="state-panel__title">Piece Not Found</h1>
+          <p class="state-panel__desc">This showroom piece may have been archived or moved to private commission.</p>
+          <a href="shop.html" class="btn btn--primary">Return to Shop All</a>
+        </div>
+      `;
+      return;
+    }
+
+    document.title = `${product.name} — Mahabir Furniture`;
+    renderProductDetail(root, product);
+    renderRelated(allProducts, product);
+    initScrollReveal();
+  } catch (err) {
+    console.error('Product details load error:', err);
+    root.innerHTML = `
+      <div class="state-panel">
+        <h1 class="state-panel__title">Unable to Load Specification</h1>
+        <p class="state-panel__desc">Please refresh or return to the catalog.</p>
+        <a href="shop.html" class="btn btn--outline">Back to Catalog</a>
+      </div>
+    `;
+  }
+}
+
+function renderProductDetail(root, product) {
+  let selectedImageIdx = 0;
+  let selectedVariant = product.variants?.[0]?.name || 'Signature Finish';
+  let quantity = 1;
+  const wished = isInWishlist(product.id);
+  const stockClass = `status-pill--${product.stock_status.replace(/_/g, '-')}`;
+
+  root.innerHTML = `
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="index.html">Home</a>
+      <span aria-hidden="true">/</span>
+      <a href="category.html?slug=${encodeURIComponent(product.category_slug)}">${escapeHtml(product.category_name)}</a>
+      <span aria-hidden="true">/</span>
+      <span>${escapeHtml(product.name)}</span>
+    </nav>
+
+    <div class="pdp-grid">
+      <div class="pdp-gallery">
+        <div class="pdp-gallery__main">
+          <img id="pdp-main-img" src="${escapeHtml(product.images[0])}" alt="${escapeHtml(product.name)}">
+        </div>
+        ${product.images.length > 1 ? `
+          <div class="pdp-gallery__thumbs" id="pdp-thumbs">
+            ${product.images.map((src, i) => `
+              <button type="button" class="pdp-thumb ${i === 0 ? 'is-active' : ''}" data-img-idx="${i}" aria-label="View angle ${i + 1}">
+                <img src="${escapeHtml(src)}" alt="" loading="lazy">
+              </button>
+            `).join('')}
+          </div>
+        ` : ''}
+      </div>
+
+      <div class="pdp-info">
+        <span class="eyebrow">${escapeHtml(product.collection_name || product.category_name)}</span>
+        <h1 class="pdp-title">${escapeHtml(product.name)}</h1>
+
+        <div class="pdp-price-row">
+          <span class="pdp-price">${formatPrice(product.price)}</span>
+          <span class="status-pill ${stockClass}">${escapeHtml(formatStockLabel(product.stock_status))}</span>
+        </div>
+
+        <p class="pdp-desc">${escapeHtml(product.description || product.short_description)}</p>
+
+        ${product.variants?.length ? `
+          <div class="pdp-variants">
+            <span class="form-label">Finish / Upholstery: <strong id="pdp-variant-label">${escapeHtml(selectedVariant)}</strong></span>
+            <div class="variant-pills" id="pdp-variant-pills">
+              ${product.variants.map((v, idx) => `
+                <button type="button" class="variant-pill ${idx === 0 ? 'is-active' : ''}" data-variant="${escapeHtml(v.name)}">
+                  <span class="swatch-dot" style="background-color:${escapeHtml(v.hex || '#5B3A29')}"></span>
+                  <span>${escapeHtml(v.name)}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        <div class="pdp-actions">
+          <div class="pdp-action-row">
+            <div class="qty-stepper" aria-label="Quantity selector">
+              <button type="button" id="qty-dec" aria-label="Decrease quantity">-</button>
+              <span id="qty-val">1</span>
+              <button type="button" id="qty-inc" aria-label="Increase quantity">+</button>
+            </div>
+            <button type="button" class="btn btn--primary" id="pdp-add-cart" ${product.stock_status === 'out_of_stock' ? 'disabled' : ''}>
+              ${product.stock_status === 'out_of_stock' ? 'Currently Reserved' : 'Add to Cart'}
+            </button>
+            <button type="button" class="btn btn--outline" id="pdp-wishlist-btn" aria-pressed="${wished}" aria-label="${wished ? 'Remove from wishlist' : 'Add to wishlist'}">
+              ${wished ? ICONS.heartFilled : ICONS.heart}
+            </button>
+          </div>
+
+          <div class="pdp-enquiry-row">
+            <a href="${escapeHtml(buildWhatsAppMessage(product, selectedVariant))}" target="_blank" rel="noopener noreferrer" class="btn btn--charcoal" id="pdp-whatsapp-btn">
+              ${ICONS.phone}
+              <span>WhatsApp Enquiry</span>
+            </a>
+            <button type="button" class="btn btn--outline" id="pdp-quote-btn">Request a Quotation</button>
+          </div>
+        </div>
+
+        <dl class="pdp-specs">
+          <div class="pdp-spec-row">
+            <dt>SKU</dt>
+            <dd>${escapeHtml(product.sku || 'Atelier Commission')}</dd>
+          </div>
+          <div class="pdp-spec-row">
+            <dt>Dimensions</dt>
+            <dd>${escapeHtml(product.dimensions || 'Custom architectural sizing available')}</dd>
+          </div>
+          <div class="pdp-spec-row">
+            <dt>Materials</dt>
+            <dd>${escapeHtml(product.materials || 'Kiln-dried solid timber')}</dd>
+          </div>
+          <div class="pdp-spec-row">
+            <dt>Availability</dt>
+            <dd>${escapeHtml(product.lead_time || 'In Showroom')} (${product.stock_quantity} available)</dd>
+          </div>
+          <div class="pdp-spec-row">
+            <dt>Room</dt>
+            <dd>${escapeHtml(product.room)}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  `;
+
+  const mainImg = document.getElementById('pdp-main-img');
+  const thumbs = document.getElementById('pdp-thumbs');
+  thumbs?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-img-idx]');
+    if (!btn) return;
+    selectedImageIdx = Number(btn.dataset.imgIdx);
+    mainImg.src = product.images[selectedImageIdx];
+    thumbs.querySelectorAll('.pdp-thumb').forEach((t) => t.classList.remove('is-active'));
+    btn.classList.add('is-active');
+  });
+
+  mainImg?.addEventListener('click', () => {
+    openModal({
+      title: product.name,
+      eyebrow: `${selectedVariant}`,
+      bodyHtml: `<img src="${escapeHtml(product.images[selectedImageIdx])}" alt="${escapeHtml(product.name)}" style="width:100%;max-height:70vh;object-fit:contain;">`,
+    });
+  });
+
+  const variantPills = document.getElementById('pdp-variant-pills');
+  const whatsappBtn = document.getElementById('pdp-whatsapp-btn');
+  variantPills?.addEventListener('click', (e) => {
+    const pill = e.target.closest('[data-variant]');
+    if (!pill) return;
+    selectedVariant = pill.dataset.variant;
+    document.getElementById('pdp-variant-label').textContent = selectedVariant;
+    variantPills.querySelectorAll('.variant-pill').forEach((p) => p.classList.remove('is-active'));
+    pill.classList.add('is-active');
+    whatsappBtn.href = buildWhatsAppMessage(product, selectedVariant);
+  });
+
+  const qtyVal = document.getElementById('qty-val');
+  document.getElementById('qty-dec').addEventListener('click', () => {
+    quantity = Math.max(1, quantity - 1);
+    qtyVal.textContent = String(quantity);
+  });
+  document.getElementById('qty-inc').addEventListener('click', () => {
+    quantity = Math.min(20, quantity + 1);
+    qtyVal.textContent = String(quantity);
+  });
+
+  document.getElementById('pdp-add-cart').addEventListener('click', () => {
+    addToCart(product, selectedVariant, quantity);
+    showToast(`${product.name} (${selectedVariant}) added to your cart.`);
+  });
+
+  const wishBtn = document.getElementById('pdp-wishlist-btn');
+  wishBtn.addEventListener('click', () => {
+    const added = toggleWishlist(product);
+    wishBtn.setAttribute('aria-pressed', String(added));
+    wishBtn.innerHTML = added ? ICONS.heartFilled : ICONS.heart;
+    showToast(added ? 'Saved to your wishlist.' : 'Removed from wishlist.');
+  });
+
+  document.getElementById('pdp-quote-btn').addEventListener('click', () => {
+    openQuotationModal(product, selectedVariant);
+  });
+}
+
+function buildWhatsAppMessage(product, variant) {
+  return buildWhatsAppUrl(
+    `Hello Mahabir Furniture Concierge, I would like to enquire about the ${product.name} (SKU: ${product.sku || 'N/A'}) in ${variant} (${formatPrice(product.price)}).`
+  );
+}
+
+function openQuotationModal(product, selectedVariant) {
+  openModal({
+    title: 'Request a Bespoke Quotation',
+    eyebrow: product.name,
+    bodyHtml: `
+      <form id="quote-form" class="form-grid">
+        <div class="form-field form-field--full">
+          <label class="form-label" for="q-name">Full Name *</label>
+          <input class="form-input" id="q-name" name="customer_name" required placeholder="Your full name">
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="q-email">Email Address *</label>
+          <input class="form-input" id="q-email" name="customer_email" type="email" required placeholder="name@residence.com">
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="q-phone">Phone / WhatsApp</label>
+          <input class="form-input" id="q-phone" name="customer_phone" type="tel" placeholder="+91 98...">
+        </div>
+        <div class="form-field form-field--full">
+          <label class="form-label" for="q-message">Custom Dimensions or Architectural Notes</label>
+          <textarea class="form-textarea" id="q-message" name="message" placeholder="Selected finish: ${escapeHtml(selectedVariant)}. Share room dimensions, delivery city, or custom upholstery requests."></textarea>
+        </div>
+        <div class="form-field form-field--full">
+          <button type="submit" class="btn btn--primary btn--block">Submit Quotation Request</button>
+        </div>
+      </form>
+    `,
+    onMount: (backdrop, close) => {
+      const form = backdrop.querySelector('#quote-form');
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const submitBtn = form.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting...';
+        try {
+          const fd = new FormData(form);
+          await submitEnquiry({
+            enquiry_type: 'product_quote',
+            customer_name: fd.get('customer_name'),
+            customer_email: fd.get('customer_email'),
+            customer_phone: fd.get('customer_phone'),
+            product_id: product.id,
+            product_name: product.name,
+            selected_variant: selectedVariant,
+            message: fd.get('message'),
+          });
+          showToast('Quotation request received. Our showroom concierge will respond within 24 hours.');
+          close();
+        } catch (err) {
+          showToast(err.message || 'Could not submit quotation.', 'error');
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Submit Quotation Request';
+        }
+      });
+    },
+  });
+}
+
+function renderRelated(allProducts, current) {
+  const grid = document.getElementById('pdp-related-grid');
+  const related = allProducts
+    .filter((p) => p.id !== current.id)
+    .sort((a, b) => Number(b.category_slug === current.category_slug) - Number(a.category_slug === current.category_slug))
+    .slice(0, 4);
+
+  grid.innerHTML = '';
+  related.forEach((p, idx) => grid.appendChild(renderProductCard(p, idx)));
+}
+
+initProductPage();

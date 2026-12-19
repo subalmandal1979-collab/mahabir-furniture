@@ -1,0 +1,99 @@
+/* ==========================================================================
+   Mahabir Furniture — Accessible Modals & Toast Notifications
+   ========================================================================== */
+
+import { ICONS } from './icons.js';
+
+function ensureToastRegion() {
+  let region = document.querySelector('.toast-region');
+  if (!region) {
+    region = document.createElement('div');
+    region.className = 'toast-region';
+    region.setAttribute('aria-live', 'polite');
+    document.body.appendChild(region);
+  }
+  return region;
+}
+
+export function showToast(message, variant = 'default') {
+  const region = ensureToastRegion();
+  const toast = document.createElement('div');
+  toast.className = `toast ${variant === 'error' ? 'toast--error' : ''}`;
+  toast.innerHTML = `
+    <span>${escapeHtml(message)}</span>
+    <button type="button" aria-label="Dismiss notification">${ICONS.close}</button>
+  `;
+  toast.querySelector('button').addEventListener('click', () => toast.remove());
+  region.appendChild(toast);
+  setTimeout(() => toast.remove(), 4200);
+}
+
+export function openModal({ title, eyebrow = '', bodyHtml = '', onMount = null }) {
+  closeActiveModal();
+  const opener = document.activeElement;
+
+  const backdrop = document.createElement('div');
+  backdrop.className = 'modal-backdrop';
+  backdrop.setAttribute('role', 'dialog');
+  backdrop.setAttribute('aria-modal', 'true');
+  backdrop.setAttribute('aria-label', title);
+
+  backdrop.innerHTML = `
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          ${eyebrow ? `<span class="eyebrow">${escapeHtml(eyebrow)}</span>` : ''}
+          <h2 class="modal-title">${escapeHtml(title)}</h2>
+        </div>
+        <button type="button" class="header-action-btn" data-modal-close aria-label="Close modal">
+          ${ICONS.close}
+        </button>
+      </div>
+      <div class="modal-body">${bodyHtml}</div>
+    </div>
+  `;
+
+  document.body.appendChild(backdrop);
+  requestAnimationFrame(() => backdrop.classList.add('is-open'));
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'Escape') close();
+  };
+
+  const close = () => {
+    document.removeEventListener('keydown', handleKeyDown);
+    backdrop.classList.remove('is-open');
+    setTimeout(() => backdrop.remove(), 220);
+    if (opener && typeof opener.focus === 'function') {
+      opener.focus();
+    }
+  };
+
+  backdrop.querySelector('[data-modal-close]').addEventListener('click', close);
+  backdrop.addEventListener('click', (e) => {
+    if (e.target === backdrop) close();
+  });
+  document.addEventListener('keydown', handleKeyDown);
+
+  const firstInput = backdrop.querySelector('input, select, textarea, button:not([data-modal-close])');
+  if (firstInput) setTimeout(() => firstInput.focus(), 60);
+
+  if (typeof onMount === 'function') {
+    onMount(backdrop, close);
+  }
+
+  return close;
+}
+
+export function closeActiveModal() {
+  document.querySelectorAll('.modal-backdrop').forEach((el) => el.remove());
+}
+
+export function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
