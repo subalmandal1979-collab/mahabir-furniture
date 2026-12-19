@@ -465,6 +465,18 @@
   color: rgba(247, 244, 238, 0.78);
 }
 
+.footer-credit a {
+  color: var(--color-muted-gold);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--duration-fast) ease, opacity var(--duration-fast) ease;
+}
+
+.footer-credit a:hover {
+  border-bottom-color: var(--color-muted-gold);
+  opacity: 0.9;
+}
+
 .footer-credit strong {
   color: var(--color-muted-gold);
   font-weight: 600;

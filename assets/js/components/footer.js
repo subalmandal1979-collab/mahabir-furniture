@@ -73,7 +73,7 @@ export function initFooter() {
           <div class="footer-bottom">
             <span>&copy; ${year} ${escapeHtml(cfg.brandName)}. All rights reserved.</span>
             <span>${escapeHtml(cfg.emiOffer || '0% Interest & Down Payment with EMI Facility on Purchase')}</span>
-            <span class="footer-credit">Developed by <strong>Palas</strong></span>
+            <span class="footer-credit">Developed by <a href="https://www.linkedin.com/in/palas-das-04b435395" target="_blank" rel="noopener noreferrer"><strong>Palas</strong></a></span>
           </div>
         </div>
       </footer>
