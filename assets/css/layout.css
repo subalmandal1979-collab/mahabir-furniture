@@ -453,9 +453,19 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-3) var(--space-5);
   font-size: var(--text-xs);
   color: rgba(247, 244, 238, 0.78);
+}
+
+.footer-credit {
+  letter-spacing: 0.04em;
+  color: rgba(247, 244, 238, 0.78);
+}
+
+.footer-credit strong {
+  color: var(--color-muted-gold);
+  font-weight: 600;
 }
 
 /* Modal */
