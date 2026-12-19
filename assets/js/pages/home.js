@@ -3,7 +3,7 @@
    ========================================================================== */
 
 import { initFooter } from '../components/footer.js';
-import { escapeHtml } from '../components/modal.js';
+import { escapeHtml, sanitizeImageUrl, sanitizeUrl } from '../components/modal.js';
 import { initNavbar } from '../components/navbar.js';
 import { renderProductCard, renderSkeletonGrid } from '../components/productCard.js';
 import { initScrollReveal } from '../components/scrollReveal.js';
@@ -53,11 +53,12 @@ function applyHeroAndCollections(banners) {
     document.getElementById('hero-subtitle').textContent = hero.subtitle;
     const cta = document.getElementById('hero-cta');
     cta.textContent = hero.cta_label || 'Explore Collection';
-    cta.href = hero.cta_href || 'shop.html';
+    cta.href = sanitizeUrl(hero.cta_href, 'shop.html');
     if (hero.image_url) {
       const heroImg = document.getElementById('hero-bg-img');
-      if (heroImg && heroImg.getAttribute('src') !== hero.image_url) {
-        heroImg.src = hero.image_url;
+      const safeHeroImg = sanitizeImageUrl(hero.image_url, 'assets/images/hero-steel-showroom.jpg');
+      if (heroImg && heroImg.getAttribute('src') !== safeHeroImg) {
+        heroImg.src = safeHeroImg;
       }
     }
   }
@@ -72,8 +73,8 @@ function applyHeroAndCollections(banners) {
   const renderCard = (item, tall = false) =>
     item
       ? `
-    <a href="${escapeHtml(item.cta_href || 'shop.html')}" class="collection-feature ${tall ? 'collection-feature--tall' : ''}" data-reveal>
-      <img src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.title)}" class="collection-feature__img" loading="lazy">
+    <a href="${escapeHtml(sanitizeUrl(item.cta_href, 'shop.html'))}" class="collection-feature ${tall ? 'collection-feature--tall' : ''}" data-reveal>
+      <img src="${escapeHtml(sanitizeImageUrl(item.image_url))}" alt="${escapeHtml(item.title)}" class="collection-feature__img" loading="lazy">
       <div class="collection-feature__overlay">
         <span class="editorial-card__eyebrow">${escapeHtml(item.eyebrow || 'Collection')}</span>
         <h3 class="collection-feature__title">${escapeHtml(item.title)}</h3>
@@ -102,7 +103,7 @@ function renderCategories(categories) {
       (cat, idx) => `
     <a href="category.html?slug=${encodeURIComponent(cat.slug)}" class="editorial-card" data-reveal data-reveal-delay="${(idx % 3) + 1}">
       <div class="editorial-card__media">
-        <img src="${escapeHtml(cat.image_url)}" alt="${escapeHtml(cat.name)}" class="editorial-card__img" loading="lazy">
+        <img src="${escapeHtml(sanitizeImageUrl(cat.image_url))}" alt="${escapeHtml(cat.name)}" class="editorial-card__img" loading="lazy">
       </div>
       <div class="editorial-card__scrim"></div>
       <div class="editorial-card__content">
@@ -133,9 +134,9 @@ function renderRooms(rooms = []) {
   grid.innerHTML = rooms
     .map(
       (room, idx) => `
-    <a href="${escapeHtml(room.href || `shop.html?room=${encodeURIComponent(room.name)}`)}" class="editorial-card" data-reveal data-reveal-delay="${(idx % 4) + 1}">
+    <a href="${escapeHtml(sanitizeUrl(room.href, `shop.html?room=${encodeURIComponent(room.name)}`))}" class="editorial-card" data-reveal data-reveal-delay="${(idx % 4) + 1}">
       <div class="editorial-card__media">
-        <img src="${escapeHtml(room.image_url)}" alt="${escapeHtml(room.name)}" class="editorial-card__img" loading="lazy">
+        <img src="${escapeHtml(sanitizeImageUrl(room.image_url))}" alt="${escapeHtml(room.name)}" class="editorial-card__img" loading="lazy">
       </div>
       <div class="editorial-card__scrim"></div>
       <div class="editorial-card__content">
@@ -156,7 +157,7 @@ function applyCraftStory(story) {
   const lead = document.getElementById('craft-lead');
   const pillarsEl = document.getElementById('craft-pillars-list');
 
-  if (img && story.image_url) img.src = story.image_url;
+  if (img && story.image_url) img.src = sanitizeImageUrl(story.image_url, 'assets/images/craftsmanship-atelier.jpg');
   if (eyebrow) eyebrow.textContent = story.eyebrow || '';
   if (heading) heading.textContent = story.title || '';
   if (lead) lead.textContent = story.lead || '';
@@ -206,7 +207,7 @@ function applyShowroomSection(showroom) {
   const addr = document.getElementById('home-showroom-address');
   const hours = document.getElementById('home-showroom-hours');
 
-  if (img && showroom.showroomImageUrl) img.src = showroom.showroomImageUrl;
+  if (img && showroom.showroomImageUrl) img.src = sanitizeImageUrl(showroom.showroomImageUrl, 'assets/images/hero-steel-showroom.jpg');
   if (eyebrow) eyebrow.textContent = showroom.showroomQuarter || 'Baguihati Showroom';
   if (heading) heading.textContent = showroom.showroomHeadline || 'Visit Our Baguihati Showroom';
   if (lead) lead.textContent = showroom.showroomLead || '';

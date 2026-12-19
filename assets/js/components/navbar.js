@@ -7,7 +7,7 @@ import { getProducts } from '../services/catalogService.js';
 import { getSiteSettings } from '../services/siteSettingsService.js';
 import { subscribeStore } from '../state/store.js';
 import { ICONS } from './icons.js';
-import { escapeHtml } from './modal.js';
+import { escapeHtml, sanitizeImageUrl } from './modal.js';
 
 const NAV_LINKS = [
   { label: 'Shop All', href: 'shop.html', match: 'shop.html' },
@@ -40,7 +40,7 @@ export function initNavbar({ transparent = false } = {}) {
         </button>
 
         <a href="index.html" class="header-brand" aria-label="${escapeHtml(liveCfg.brandName)} Home">
-          <img class="header-brand__logo" id="nav-brand-logo" src="${escapeHtml(liveCfg.logoUrl || 'assets/images/logo-mahabir.jpg')}" alt="${escapeHtml(liveCfg.brandName)} logo">
+          <img class="header-brand__logo" id="nav-brand-logo" src="${escapeHtml(sanitizeImageUrl(liveCfg.logoUrl, 'assets/images/logo-mahabir.jpg'))}" alt="${escapeHtml(liveCfg.brandName)} logo">
           <span class="header-brand__text">
             <span class="header-brand__name" id="nav-brand-title">${escapeHtml(liveCfg.brandHeaderTitle || 'Mahabir')}</span>
             <span class="header-brand__sub" id="nav-brand-sub">${escapeHtml(liveCfg.brandHeaderSub || 'Steel Furniture Supplier')}</span>
@@ -189,7 +189,7 @@ export function initNavbar({ transparent = false } = {}) {
     searchResults.innerHTML = matches.map((p) => `
       <a href="product.html?slug=${encodeURIComponent(p.slug)}" class="product-card" style="gap:0.65rem;">
         <div class="product-card__media" style="aspect-ratio:4/4;">
-          <img src="${escapeHtml(p.images[0])}" alt="${escapeHtml(p.name)}" class="product-card__img" loading="lazy">
+          <img src="${escapeHtml(sanitizeImageUrl(p.images?.[0]))}" alt="${escapeHtml(p.name)}" class="product-card__img" loading="lazy">
         </div>
         <div>
           <div class="product-card__meta"><span>${escapeHtml(p.category_name)}</span></div>

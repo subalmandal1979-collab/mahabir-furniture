@@ -97,3 +97,36 @@ export function escapeHtml(str) {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 }
+
+export function sanitizeUrl(url, fallback = '#') {
+  const raw = String(url ?? '').trim();
+  if (!raw) return fallback;
+  const compact = raw.replace(/[\u0000-\u0020]+/g, '');
+  if (compact.startsWith('//')) return fallback;
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(compact)) return raw;
+  if (/^(https?:|mailto:|tel:)/i.test(compact)) return raw;
+  return fallback;
+}
+
+export function sanitizeImageUrl(url, fallback = 'assets/images/prod-steel-almirah.jpg') {
+  const raw = String(url ?? '').trim();
+  if (!raw) return fallback;
+  const compact = raw.replace(/[\u0000-\u0020]+/g, '');
+  if (compact.startsWith('//')) return fallback;
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(compact)) return raw;
+  if (/^https?:\/\//i.test(compact)) return raw;
+  if (/^data:image\/(jpeg|jpg|png|webp);base64,[a-z0-9+/=]+$/i.test(compact)) return raw;
+  return fallback;
+}
+
+export function bindImageFallbacks(root = document, fallback = 'assets/images/prod-steel-almirah.jpg') {
+  root?.querySelectorAll('img[data-fallback]').forEach((img) => {
+    img.addEventListener(
+      'error',
+      () => {
+        img.src = img.dataset.fallback || fallback;
+      },
+      { once: true }
+    );
+  });
+}

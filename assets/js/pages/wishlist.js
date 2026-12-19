@@ -5,7 +5,7 @@
 import { formatPrice } from '../config.js';
 import { initFooter } from '../components/footer.js';
 import { ICONS } from '../components/icons.js';
-import { escapeHtml, showToast } from '../components/modal.js';
+import { bindImageFallbacks, escapeHtml, sanitizeImageUrl, showToast } from '../components/modal.js';
 import { initNavbar } from '../components/navbar.js';
 import { addToCart, getWishlist, removeFromWishlist, subscribeStore } from '../state/store.js';
 
@@ -36,7 +36,7 @@ function renderWishlist() {
         <article class="product-card">
           <div class="product-card__media">
             <a href="product.html?slug=${encodeURIComponent(item.slug)}">
-              <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" class="product-card__img" loading="lazy" onerror="this.onerror=null;this.src='assets/images/prod-steel-almirah.jpg';">
+              <img src="${escapeHtml(sanitizeImageUrl(item.image))}" alt="${escapeHtml(item.name)}" class="product-card__img" loading="lazy" data-fallback="assets/images/prod-steel-almirah.jpg">
             </a>
             <button type="button" class="product-card__wishlist is-active" data-remove-wish="${escapeHtml(item.id)}" aria-label="Remove ${escapeHtml(item.name)} from wishlist">
               ${ICONS.close}
@@ -55,6 +55,7 @@ function renderWishlist() {
       `).join('')}
     </div>
   `;
+  bindImageFallbacks(root);
 
   root.querySelectorAll('[data-remove-wish]').forEach((btn) => {
     btn.addEventListener('click', () => {

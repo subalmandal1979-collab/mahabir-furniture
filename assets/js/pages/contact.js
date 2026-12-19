@@ -4,7 +4,7 @@
 
 import { buildWhatsAppUrl, getLiveShowroomConfig } from '../config.js';
 import { initFooter } from '../components/footer.js';
-import { escapeHtml, showToast } from '../components/modal.js';
+import { escapeHtml, sanitizeImageUrl, showToast } from '../components/modal.js';
 import { initNavbar } from '../components/navbar.js';
 import { initScrollReveal } from '../components/scrollReveal.js';
 import { submitEnquiry } from '../services/enquiryService.js';
@@ -12,7 +12,7 @@ import { getSiteSettings } from '../services/siteSettingsService.js';
 
 function applyContactInfo(cfg) {
   const heroImg = document.getElementById('contact-hero-img');
-  if (heroImg && cfg.contactHeroImageUrl) heroImg.src = cfg.contactHeroImageUrl;
+  if (heroImg && cfg.contactHeroImageUrl) heroImg.src = sanitizeImageUrl(cfg.contactHeroImageUrl, 'assets/images/hero-steel-showroom.jpg');
 
   const quarterEl = document.getElementById('contact-quarter');
   const shortAddrEl = document.getElementById('contact-short-address');

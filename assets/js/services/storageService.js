@@ -6,7 +6,13 @@ import { CONFIG } from '../config.js';
 import { getSupabaseClient, isSupabaseConfigured } from '../supabaseClient.js';
 
 const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
-const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const MIME_TO_EXT = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+};
+const ALLOWED_TYPES = Object.keys(MIME_TO_EXT);
+const ALLOWED_EXTS = new Set(['jpg', 'jpeg', 'png', 'webp']);
 
 function readFileAsDataUrl(file) {
   return new Promise((resolve, reject) => {
@@ -22,7 +28,8 @@ export async function uploadProductImages(files) {
   const uploadedUrls = [];
 
   for (const file of fileList) {
-    if (!ALLOWED_TYPES.includes(file.type)) {
+    const rawExt = file.name.includes('.') ? file.name.split('.').pop()?.toLowerCase() : '';
+    if (!ALLOWED_TYPES.includes(file.type) || (rawExt && !ALLOWED_EXTS.has(rawExt))) {
       throw new Error(`${file.name}: Only JPEG, PNG, and WebP images are permitted.`);
     }
     if (file.size > MAX_BYTES) {
@@ -32,7 +39,7 @@ export async function uploadProductImages(files) {
     if (isSupabaseConfigured()) {
       const supabase = await getSupabaseClient();
       if (supabase) {
-        const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
+        const ext = MIME_TO_EXT[file.type] || 'jpg';
         const path = `products/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
         const { error: uploadError } = await supabase.storage
           .from(CONFIG.storageBucket)

@@ -1,5 +1,5 @@
 import { initFooter } from '../components/footer.js';
-import { escapeHtml } from '../components/modal.js';
+import { escapeHtml, sanitizeImageUrl } from '../components/modal.js';
 import { initNavbar } from '../components/navbar.js';
 import { initScrollReveal } from '../components/scrollReveal.js';
 import { getSiteSettings } from '../services/siteSettingsService.js';
@@ -19,13 +19,13 @@ async function initAboutPage() {
     };
 
     const bannerImg = document.getElementById('about-banner-img');
-    if (bannerImg && about.bannerImageUrl) bannerImg.src = about.bannerImageUrl;
+    if (bannerImg && about.bannerImageUrl) bannerImg.src = sanitizeImageUrl(about.bannerImageUrl, 'assets/images/craftsmanship-atelier.jpg');
     setText('about-banner-eyebrow', about.bannerEyebrow);
     setText('about-banner-title', about.bannerTitle);
     setText('about-banner-lead', about.bannerLead);
 
     const storyImg = document.getElementById('about-story-img');
-    if (storyImg && about.storyImageUrl) storyImg.src = about.storyImageUrl;
+    if (storyImg && about.storyImageUrl) storyImg.src = sanitizeImageUrl(about.storyImageUrl, 'assets/images/craftsmanship-atelier.jpg');
     setText('about-story-eyebrow', about.storyEyebrow);
     setText('about-story-title', about.storyTitle);
     setText('about-story-p1', about.storyParagraph1);

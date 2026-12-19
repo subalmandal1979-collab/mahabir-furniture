@@ -5,7 +5,7 @@
 import { formatPrice } from '../config.js';
 import { addToCart, isInWishlist, toggleWishlist } from '../state/store.js';
 import { ICONS } from './icons.js';
-import { escapeHtml, showToast } from './modal.js';
+import { bindImageFallbacks, escapeHtml, sanitizeImageUrl, showToast } from './modal.js';
 
 export function formatStockLabel(status) {
   switch (status) {
@@ -19,7 +19,7 @@ export function formatStockLabel(status) {
 
 export function renderProductCard(product, index = 0) {
   const fallbackImg = 'assets/images/prod-steel-almirah.jpg';
-  const primaryImg = product.images?.[0] || fallbackImg;
+  const primaryImg = sanitizeImageUrl(product.images?.[0], fallbackImg);
   const wished = isInWishlist(product.id);
   const href = `product.html?slug=${encodeURIComponent(product.slug)}`;
 
@@ -36,7 +36,7 @@ export function renderProductCard(product, index = 0) {
   card.innerHTML = `
     <div class="product-card__media">
       <a href="${href}" aria-label="View ${escapeHtml(product.name)}">
-        <img class="product-card__img product-card__img--primary" src="${escapeHtml(primaryImg)}" alt="${escapeHtml(product.name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${fallbackImg}';">
+        <img class="product-card__img product-card__img--primary" src="${escapeHtml(primaryImg)}" alt="${escapeHtml(product.name)}" loading="lazy" decoding="async" data-fallback="${fallbackImg}">
       </a>
       ${product.is_bestseller ? `<span class="product-card__tag">Popular</span>` : ''}
       <button type="button" class="product-card__wishlist ${wished ? 'is-active' : ''}" data-wish-btn aria-label="${wished ? 'Remove from wishlist' : 'Save to wishlist'}" aria-pressed="${wished}">
@@ -60,6 +60,7 @@ export function renderProductCard(product, index = 0) {
       </div>
     </div>
   `;
+  bindImageFallbacks(card, fallbackImg);
 
   const wishBtn = card.querySelector('[data-wish-btn]');
   wishBtn.addEventListener('click', () => {

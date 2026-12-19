@@ -5,7 +5,7 @@
 import { buildWhatsAppUrl, formatPrice } from '../config.js';
 import { initFooter } from '../components/footer.js';
 import { ICONS } from '../components/icons.js';
-import { escapeHtml, openModal, showToast } from '../components/modal.js';
+import { bindImageFallbacks, escapeHtml, openModal, sanitizeImageUrl, sanitizeUrl, showToast } from '../components/modal.js';
 import { initNavbar } from '../components/navbar.js';
 import { submitEnquiry } from '../services/enquiryService.js';
 import { clearCart, getStoreState, removeFromCart, subscribeStore, updateCartQuantity } from '../state/store.js';
@@ -44,7 +44,7 @@ function renderCart() {
         ${cart.map((item, idx) => `
           <div class="cart-item" data-idx="${idx}">
             <a href="product.html?slug=${encodeURIComponent(item.slug)}">
-              <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" class="cart-item__img" onerror="this.onerror=null;this.src='assets/images/prod-steel-almirah.jpg';">
+              <img src="${escapeHtml(sanitizeImageUrl(item.image))}" alt="${escapeHtml(item.name)}" class="cart-item__img" data-fallback="assets/images/prod-steel-almirah.jpg">
             </a>
             <div>
               <a href="product.html?slug=${encodeURIComponent(item.slug)}" class="product-card__title">${escapeHtml(item.name)}</a>
@@ -87,7 +87,7 @@ function renderCart() {
         </p>
         <div style="display:flex;flex-direction:column;gap:0.75rem;">
           <button type="button" class="btn btn--primary btn--block" id="cart-quote-btn">Request Showroom Quotation</button>
-          <a href="${escapeHtml(whatsappLink)}" target="_blank" rel="noopener noreferrer" class="btn btn--charcoal btn--block">
+          <a href="${escapeHtml(sanitizeUrl(whatsappLink))}" target="_blank" rel="noopener noreferrer" class="btn btn--charcoal btn--block">
             ${ICONS.phone}
             <span>Send via WhatsApp</span>
           </a>
@@ -96,6 +96,7 @@ function renderCart() {
       </aside>
     </div>
   `;
+  bindImageFallbacks(root);
 
   root.querySelectorAll('.cart-item').forEach((row) => {
     const idx = Number(row.dataset.idx);

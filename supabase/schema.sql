@@ -100,12 +100,15 @@ CREATE TABLE IF NOT EXISTS public.site_settings (
 
 -- Updated-at trigger helper
 CREATE OR REPLACE FUNCTION public.set_updated_at()
-RETURNS TRIGGER AS $$
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SET search_path = public
+AS $$
 BEGIN
   NEW.updated_at = NOW();
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql;
+$$;
 
 DROP TRIGGER IF EXISTS trg_categories_updated ON public.categories;
 CREATE TRIGGER trg_categories_updated

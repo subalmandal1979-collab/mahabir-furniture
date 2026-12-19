@@ -5,7 +5,7 @@
 import { buildWhatsAppUrl, formatPrice } from '../config.js';
 import { initFooter } from '../components/footer.js';
 import { ICONS } from '../components/icons.js';
-import { escapeHtml, openModal, showToast } from '../components/modal.js';
+import { bindImageFallbacks, escapeHtml, openModal, sanitizeImageUrl, showToast } from '../components/modal.js';
 import { initNavbar } from '../components/navbar.js';
 import { formatStockLabel, renderProductCard } from '../components/productCard.js';
 import { initScrollReveal } from '../components/scrollReveal.js';
@@ -75,13 +75,13 @@ function renderProductDetail(root, product) {
     <div class="pdp-grid">
       <div class="pdp-gallery">
         <div class="pdp-gallery__main">
-          <img id="pdp-main-img" src="${escapeHtml(product.images[0])}" alt="${escapeHtml(product.name)}" onerror="this.onerror=null;this.src='assets/images/prod-steel-almirah.jpg';">
+          <img id="pdp-main-img" src="${escapeHtml(sanitizeImageUrl(product.images[0]))}" alt="${escapeHtml(product.name)}" data-fallback="assets/images/prod-steel-almirah.jpg">
         </div>
         ${product.images.length > 1 ? `
           <div class="pdp-gallery__thumbs" id="pdp-thumbs">
             ${product.images.map((src, i) => `
               <button type="button" class="pdp-thumb ${i === 0 ? 'is-active' : ''}" data-img-idx="${i}" aria-label="View angle ${i + 1}">
-                <img src="${escapeHtml(src)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='assets/images/prod-steel-almirah.jpg';">
+                <img src="${escapeHtml(sanitizeImageUrl(src))}" alt="" loading="lazy" data-fallback="assets/images/prod-steel-almirah.jpg">
               </button>
             `).join('')}
           </div>
@@ -162,6 +162,7 @@ function renderProductDetail(root, product) {
       </div>
     </div>
   `;
+  bindImageFallbacks(root);
 
   const mainImg = document.getElementById('pdp-main-img');
   const thumbs = document.getElementById('pdp-thumbs');
@@ -169,7 +170,7 @@ function renderProductDetail(root, product) {
     const btn = e.target.closest('[data-img-idx]');
     if (!btn) return;
     selectedImageIdx = Number(btn.dataset.imgIdx);
-    mainImg.src = product.images[selectedImageIdx];
+    mainImg.src = sanitizeImageUrl(product.images[selectedImageIdx]);
     thumbs.querySelectorAll('.pdp-thumb').forEach((t) => t.classList.remove('is-active'));
     btn.classList.add('is-active');
   });
@@ -178,7 +179,7 @@ function renderProductDetail(root, product) {
     openModal({
       title: product.name,
       eyebrow: `${selectedVariant}`,
-      bodyHtml: `<img src="${escapeHtml(product.images[selectedImageIdx])}" alt="${escapeHtml(product.name)}" style="width:100%;max-height:70vh;object-fit:contain;">`,
+      bodyHtml: `<img src="${escapeHtml(sanitizeImageUrl(product.images[selectedImageIdx]))}" alt="${escapeHtml(product.name)}" style="width:100%;max-height:70vh;object-fit:contain;">`,
     });
   });
 
