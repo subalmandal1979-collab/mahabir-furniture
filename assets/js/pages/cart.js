@@ -7,13 +7,16 @@ import { initFooter } from '../components/footer.js';
 import { ICONS } from '../components/icons.js';
 import { bindImageFallbacks, escapeHtml, openModal, sanitizeImageUrl, sanitizeUrl, showToast } from '../components/modal.js';
 import { initNavbar } from '../components/navbar.js';
+import { openBrandedQuotationModal } from '../components/quotationPrint.js';
 import { submitEnquiry } from '../services/enquiryService.js';
 import { clearCart, getStoreState, removeFromCart, subscribeStore, updateCartQuantity } from '../state/store.js';
+import { onLangChange, t } from '../utils/i18n.js';
 
 function initCartPage() {
   initNavbar();
   initFooter();
   subscribeStore(() => renderCart());
+  onLangChange(() => renderCart());
 }
 
 function renderCart() {
@@ -23,9 +26,9 @@ function renderCart() {
   if (!cart.length) {
     root.innerHTML = `
       <div class="state-panel">
-        <h2 class="state-panel__title">Your Selection Is Empty</h2>
-        <p class="state-panel__desc">Browse steel almirahs, beds, wardrobes, sofas, dining sets, and home essentials to build your quotation.</p>
-        <a href="shop.html" class="btn btn--primary">Explore Shop All</a>
+        <h2 class="state-panel__title">${escapeHtml(t('cart_empty_title'))}</h2>
+        <p class="state-panel__desc">${escapeHtml(t('cart_empty_desc'))}</p>
+        <a href="shop.html" class="btn btn--primary">${escapeHtml(t('cart_explore'))}</a>
       </div>
     `;
     return;
@@ -68,10 +71,10 @@ function renderCart() {
       </div>
 
       <aside class="cart-summary">
-        <span class="eyebrow">Quotation Summary</span>
-        <h2 style="font-size:1.5rem;margin-top:0.4rem;margin-bottom:1.25rem;">Showroom Estimate</h2>
+        <span class="eyebrow">${escapeHtml(t('cart_summary_title'))}</span>
+        <h2 style="font-size:1.5rem;margin-top:0.4rem;margin-bottom:1.25rem;">${escapeHtml(t('cart_items_label'))} (${cart.reduce((s, i) => s + i.quantity, 0)})</h2>
         <div class="cart-summary__row">
-          <span>Items Subtotal</span>
+          <span>${escapeHtml(t('cart_est_subtotal'))}</span>
           <span>${formatPrice(cartSubtotal)}</span>
         </div>
         <div class="cart-summary__row">
@@ -79,19 +82,19 @@ function renderCart() {
           <span>Confirmed on Call</span>
         </div>
         <div class="cart-summary__row cart-summary__total">
-          <span>Estimated Total</span>
+          <span>${escapeHtml(t('cart_est_total'))}</span>
           <span>${formatPrice(cartSubtotal)}</span>
         </div>
         <p style="font-size:0.78rem;color:var(--color-stone);margin-top:0.75rem;margin-bottom:1.5rem;">
-          Final colour/finish, custom dimensions, and Baguihati delivery timing will be confirmed by Mahabir Furniture.
+          ${escapeHtml(t('cart_note'))}
         </p>
         <div style="display:flex;flex-direction:column;gap:0.75rem;">
-          <button type="button" class="btn btn--primary btn--block" id="cart-quote-btn">Request Showroom Quotation</button>
+          <button type="button" class="btn btn--primary btn--block" id="cart-quote-btn">${escapeHtml(t('cart_req_quote'))}</button>
           <a href="${escapeHtml(sanitizeUrl(whatsappLink))}" target="_blank" rel="noopener noreferrer" class="btn btn--charcoal btn--block">
             ${ICONS.phone}
-            <span>Send via WhatsApp</span>
+            <span>${escapeHtml(t('cart_send_wa'))}</span>
           </a>
-          <button type="button" class="btn btn--outline btn--block" id="cart-print-btn">Print / Save PDF Estimate</button>
+          <button type="button" class="btn btn--outline btn--block" id="cart-print-btn">${escapeHtml(t('cart_print_pdf'))}</button>
         </div>
       </aside>
     </div>
@@ -118,7 +121,11 @@ function renderCart() {
   });
 
   document.getElementById('cart-print-btn').addEventListener('click', () => {
-    window.print();
+    openBrandedQuotationModal({
+      enquiryType: 'Showroom Estimate',
+      items: cart,
+      allowClientEdit: true,
+    });
   });
 }
 

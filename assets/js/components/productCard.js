@@ -6,14 +6,15 @@ import { formatPrice } from '../config.js';
 import { addToCart, isInWishlist, toggleWishlist } from '../state/store.js';
 import { ICONS } from './icons.js';
 import { bindImageFallbacks, escapeHtml, sanitizeImageUrl, showToast } from './modal.js';
+import { t } from '../utils/i18n.js';
 
 export function formatStockLabel(status) {
   switch (status) {
-    case 'in_stock': return 'In Showroom';
-    case 'low_stock': return 'Limited Pieces';
-    case 'made_to_order': return 'Made to Order';
-    case 'out_of_stock': return 'Currently Reserved';
-    default: return 'Available';
+    case 'in_stock': return t('stock_in_stock', 'In Showroom');
+    case 'low_stock': return t('stock_low_stock', 'Limited Pieces');
+    case 'made_to_order': return t('stock_made_to_order', 'Made to Order');
+    case 'out_of_stock': return t('stock_out_of_stock', 'Currently Reserved');
+    default: return t('stock_available', 'Available');
   }
 }
 
@@ -38,13 +39,13 @@ export function renderProductCard(product, index = 0) {
       <a href="${href}" aria-label="View ${escapeHtml(product.name)}">
         <img class="product-card__img product-card__img--primary" src="${escapeHtml(primaryImg)}" alt="${escapeHtml(product.name)}" loading="lazy" decoding="async" data-fallback="${fallbackImg}">
       </a>
-      ${product.is_bestseller ? `<span class="product-card__tag">Popular</span>` : ''}
+      ${product.is_bestseller ? `<span class="product-card__tag">${escapeHtml(t('card_popular', 'Popular'))}</span>` : ''}
       <button type="button" class="product-card__wishlist ${wished ? 'is-active' : ''}" data-wish-btn aria-label="${wished ? 'Remove from wishlist' : 'Save to wishlist'}" aria-pressed="${wished}">
         ${wished ? ICONS.heartFilled : ICONS.heart}
       </button>
       <div class="product-card__quick-bar">
         <button type="button" class="btn btn--gold btn--sm btn--block" data-quick-add ${product.stock_status === 'out_of_stock' ? 'disabled' : ''}>
-          ${product.stock_status === 'out_of_stock' ? 'Reserved' : 'Add to Selection'}
+          ${product.stock_status === 'out_of_stock' ? escapeHtml(t('card_reserved', 'Reserved')) : escapeHtml(t('card_add_selection', 'Add to Selection'))}
         </button>
       </div>
     </div>

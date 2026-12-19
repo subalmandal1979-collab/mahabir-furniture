@@ -8,12 +8,13 @@ import { getSiteSettings } from '../services/siteSettingsService.js';
 import { subscribeStore } from '../state/store.js';
 import { ICONS } from './icons.js';
 import { escapeHtml, sanitizeImageUrl } from './modal.js';
+import { applyDomTranslations, getLang, t, toggleLang } from '../utils/i18n.js';
 
 const NAV_LINKS = [
-  { label: 'Shop All', href: 'shop.html', match: 'shop.html' },
-  { label: 'Categories', href: 'category.html', match: 'category.html' },
-  { label: 'About Us', href: 'about.html', match: 'about.html' },
-  { label: 'Showroom', href: 'contact.html', match: 'contact.html' },
+  { key: 'nav_shop_all', label: 'Shop All', href: 'shop.html', match: 'shop.html' },
+  { key: 'nav_categories', label: 'Categories', href: 'category.html', match: 'category.html' },
+  { key: 'nav_about', label: 'About Us', href: 'about.html', match: 'about.html' },
+  { key: 'nav_showroom', label: 'Showroom', href: 'contact.html', match: 'contact.html' },
 ];
 
 export function initNavbar({ transparent = false } = {}) {
@@ -28,15 +29,15 @@ export function initNavbar({ transparent = false } = {}) {
       <div class="container header-inner">
         <nav class="header-nav" aria-label="Primary navigation">
           ${NAV_LINKS.map((link) => `
-            <a href="${link.href}" class="header-nav__link" ${currentFile === link.match ? 'aria-current="page"' : ''}>
-              ${link.label}
+            <a href="${link.href}" class="header-nav__link" data-i18n="${link.key}" ${currentFile === link.match ? 'aria-current="page"' : ''}>
+              ${escapeHtml(t(link.key, link.label))}
             </a>
           `).join('')}
         </nav>
 
         <button type="button" class="mobile-menu-toggle" id="mobile-menu-open" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-drawer">
           ${ICONS.menu}
-          <span>Menu</span>
+          <span data-i18n="nav_menu">${escapeHtml(t('nav_menu', 'Menu'))}</span>
         </button>
 
         <a href="index.html" class="header-brand" aria-label="${escapeHtml(liveCfg.brandName)} Home">
@@ -48,9 +49,12 @@ export function initNavbar({ transparent = false } = {}) {
         </a>
 
         <div class="header-actions">
+          <button type="button" class="lang-toggle-btn" id="lang-toggle-btn" aria-label="Switch language between English and Bengali">
+            ${getLang() === 'bn' ? 'EN' : 'বাংলা'}
+          </button>
           <button type="button" class="header-action-btn" id="search-open-btn" aria-label="Search catalog">
             ${ICONS.search}
-            <span class="header-action-label">Search</span>
+            <span class="header-action-label" data-i18n="nav_search">${escapeHtml(t('nav_search', 'Search'))}</span>
           </button>
           <a href="wishlist.html" class="header-action-btn" aria-label="Wishlist">
             ${ICONS.heart}
@@ -73,11 +77,14 @@ export function initNavbar({ transparent = false } = {}) {
         </button>
       </div>
       <nav class="mobile-drawer__nav" aria-label="Mobile links">
-        <a href="index.html" class="mobile-drawer__link">Home</a>
-        ${NAV_LINKS.map((link) => `<a href="${link.href}" class="mobile-drawer__link">${link.label}</a>`).join('')}
-        <a href="wishlist.html" class="mobile-drawer__link">Wishlist</a>
-        <a href="cart.html" class="mobile-drawer__link">Shopping Cart</a>
-        <a href="admin.html" class="mobile-drawer__link">Admin Portal</a>
+        <a href="index.html" class="mobile-drawer__link" data-i18n="nav_home">${escapeHtml(t('nav_home', 'Home'))}</a>
+        ${NAV_LINKS.map((link) => `<a href="${link.href}" class="mobile-drawer__link" data-i18n="${link.key}">${escapeHtml(t(link.key, link.label))}</a>`).join('')}
+        <a href="wishlist.html" class="mobile-drawer__link" data-i18n="nav_wishlist">${escapeHtml(t('nav_wishlist', 'Wishlist'))}</a>
+        <a href="cart.html" class="mobile-drawer__link" data-i18n="nav_cart">${escapeHtml(t('nav_cart', 'Shopping Cart'))}</a>
+        <a href="admin.html" class="mobile-drawer__link" data-i18n="nav_admin">${escapeHtml(t('nav_admin', 'Admin Portal'))}</a>
+        <button type="button" class="btn btn--outline btn--sm" id="drawer-lang-toggle-btn" style="margin-top:0.75rem;align-self:flex-start;">
+          ${getLang() === 'bn' ? 'Switch to English (EN)' : 'বাংলায় দেখুন (বাংলা)'}
+        </button>
       </nav>
       <div class="mobile-drawer__meta">
         <span id="drawer-address">${escapeHtml(liveCfg.showroomAddress)}</span>
@@ -89,18 +96,36 @@ export function initNavbar({ transparent = false } = {}) {
       <div class="search-overlay__top">
         <button type="button" class="header-action-btn" id="search-close-btn" aria-label="Close search">
           ${ICONS.close}
-          <span>Close</span>
+          <span data-i18n="nav_close">${escapeHtml(t('nav_close', 'Close'))}</span>
         </button>
       </div>
       <div class="search-overlay__inner">
         <form class="search-overlay__form" id="search-overlay-form">
-          <input type="search" class="search-overlay__input" id="search-overlay-input" placeholder="Search almirah, steel/iron bed, wardrobe, mandir, alna, sofa, mattress..." autocomplete="off">
-          <button type="submit" class="btn btn--primary btn--sm">Explore</button>
+          <input type="search" class="search-overlay__input" id="search-overlay-input" data-i18n-placeholder="search_placeholder" placeholder="${escapeHtml(t('search_placeholder'))}" autocomplete="off">
+          <button type="submit" class="btn btn--primary btn--sm" data-i18n="nav_explore">${escapeHtml(t('nav_explore', 'Explore'))}</button>
         </form>
         <div class="search-overlay__results" id="search-overlay-results"></div>
       </div>
     </div>
   `;
+
+  // Language toggle handlers (EN | বাংলা)
+  const syncLangButtons = () => {
+    const isBn = getLang() === 'bn';
+    const hdrBtn = document.getElementById('lang-toggle-btn');
+    const drwBtn = document.getElementById('drawer-lang-toggle-btn');
+    if (hdrBtn) hdrBtn.textContent = isBn ? 'EN' : 'বাংলা';
+    if (drwBtn) drwBtn.textContent = isBn ? 'Switch to English (EN)' : 'বাংলায় দেখুন (বাংলা)';
+  };
+  document.getElementById('lang-toggle-btn')?.addEventListener('click', () => {
+    toggleLang();
+    syncLangButtons();
+  });
+  document.getElementById('drawer-lang-toggle-btn')?.addEventListener('click', () => {
+    toggleLang();
+    syncLangButtons();
+  });
+  applyDomTranslations();
 
   // Transparent header scroll transition
   const header = document.getElementById('site-header');

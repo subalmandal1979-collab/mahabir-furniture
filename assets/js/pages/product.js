@@ -12,6 +12,7 @@ import { initScrollReveal } from '../components/scrollReveal.js';
 import { getProductBySlugOrId, getProducts } from '../services/catalogService.js';
 import { submitEnquiry } from '../services/enquiryService.js';
 import { addRecentlyViewed, addToCart, getRecentlyViewed, isInWishlist, toggleWishlist } from '../state/store.js';
+import { onLangChange, t } from '../utils/i18n.js';
 
 async function initProductPage() {
   initNavbar();
@@ -42,6 +43,10 @@ async function initProductPage() {
     renderProductDetail(root, product);
     renderRelated(allProducts, product);
     addRecentlyViewed(product);
+    onLangChange(() => {
+      renderProductDetail(root, product);
+      renderRelated(allProducts, product);
+    });
     renderRecentlyViewed(product.id);
     initScrollReveal();
   } catch (err) {
@@ -121,7 +126,7 @@ function renderProductDetail(root, product) {
               <button type="button" id="qty-inc" aria-label="Increase quantity">+</button>
             </div>
             <button type="button" class="btn btn--primary" id="pdp-add-cart" ${product.stock_status === 'out_of_stock' ? 'disabled' : ''}>
-              ${product.stock_status === 'out_of_stock' ? 'Currently Reserved' : 'Add to Cart'}
+              ${product.stock_status === 'out_of_stock' ? escapeHtml(t('stock_out_of_stock')) : escapeHtml(t('pdp_add_cart'))}
             </button>
             <button type="button" class="btn btn--outline" id="pdp-wishlist-btn" aria-pressed="${wished}" aria-label="${wished ? 'Remove from wishlist' : 'Add to wishlist'}">
               ${wished ? ICONS.heartFilled : ICONS.heart}
@@ -131,9 +136,9 @@ function renderProductDetail(root, product) {
           <div class="pdp-enquiry-row">
             <a href="${escapeHtml(buildWhatsAppMessage(product, selectedVariant))}" target="_blank" rel="noopener noreferrer" class="btn btn--charcoal" id="pdp-whatsapp-btn">
               ${ICONS.phone}
-              <span>WhatsApp Enquiry</span>
+              <span>${escapeHtml(t('pdp_ask_wa'))}</span>
             </a>
-            <button type="button" class="btn btn--outline" id="pdp-quote-btn">Request a Quotation</button>
+            <button type="button" class="btn btn--outline" id="pdp-quote-btn">${escapeHtml(t('pdp_req_quote'))}</button>
           </div>
         </div>
 
@@ -143,19 +148,19 @@ function renderProductDetail(root, product) {
             <dd>${escapeHtml(product.sku || 'Showroom Item')}</dd>
           </div>
           <div class="pdp-spec-row">
-            <dt>Dimensions</dt>
+            <dt>${escapeHtml(t('pdp_dimensions'))}</dt>
             <dd>${escapeHtml(product.dimensions || 'Standard & custom sizes available')}</dd>
           </div>
           <div class="pdp-spec-row">
-            <dt>Materials</dt>
+            <dt>${escapeHtml(t('pdp_materials'))}</dt>
             <dd>${escapeHtml(product.materials || 'Heavy-gauge steel / showroom grade finish')}</dd>
           </div>
           <div class="pdp-spec-row">
-            <dt>Availability</dt>
+            <dt>${escapeHtml(t('pdp_availability'))}</dt>
             <dd>${escapeHtml(product.lead_time || 'In Showroom')} (${product.stock_quantity} available)</dd>
           </div>
           <div class="pdp-spec-row">
-            <dt>Room</dt>
+            <dt>${escapeHtml(t('pdp_room'))}</dt>
             <dd>${escapeHtml(product.room)}</dd>
           </div>
         </dl>

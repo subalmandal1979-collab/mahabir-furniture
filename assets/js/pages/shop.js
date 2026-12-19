@@ -8,6 +8,7 @@ import { initNavbar } from '../components/navbar.js';
 import { renderProductCard, renderSkeletonGrid } from '../components/productCard.js';
 import { initScrollReveal } from '../components/scrollReveal.js';
 import { getCategories, getProducts } from '../services/catalogService.js';
+import { onLangChange, t } from '../utils/i18n.js';
 
 const state = {
   query: '',
@@ -46,6 +47,7 @@ async function initShopPage() {
     renderFilterSidebar();
     bindFilterEvents();
     applyFilters();
+    onLangChange(() => applyFilters());
   } catch (err) {
     console.error('Shop page load error:', err);
     grid.innerHTML = `
@@ -194,7 +196,7 @@ function applyFilters() {
   }
 
   const countEl = document.getElementById('shop-result-count');
-  countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'Piece' : 'Pieces'} Displayed`;
+  countEl.textContent = `${t('shop_showing')} ${filtered.length} ${t('shop_pieces')}`;
 
   const grid = document.getElementById('shop-products-grid');
   grid.innerHTML = '';
@@ -202,9 +204,9 @@ function applyFilters() {
   if (!filtered.length) {
     grid.innerHTML = `
       <div class="state-panel" style="grid-column:1/-1;">
-        <h2 class="state-panel__title">No Matching Pieces</h2>
-        <p class="state-panel__desc">Try widening your price range or clearing active category filters.</p>
-        <button type="button" class="btn btn--outline btn--sm" id="empty-reset-btn">Clear All Filters</button>
+        <h2 class="state-panel__title">${escapeHtml(t('shop_no_match'))}</h2>
+        <p class="state-panel__desc">${escapeHtml(t('shop_no_match_desc'))}</p>
+        <button type="button" class="btn btn--outline btn--sm" id="empty-reset-btn">${escapeHtml(t('shop_clear_filters'))}</button>
       </div>
     `;
     document.getElementById('empty-reset-btn')?.addEventListener('click', resetFilters);

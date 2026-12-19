@@ -28,12 +28,13 @@ export function showToast(message, variant = 'default') {
   setTimeout(() => toast.remove(), 4200);
 }
 
-export function openModal({ title, eyebrow = '', bodyHtml = '', onMount = null }) {
-  closeActiveModal();
+export function openModal({ title, eyebrow = '', bodyHtml = '', onMount = null, stacked = false }) {
+  if (!stacked) closeActiveModal();
   const opener = document.activeElement;
 
   const backdrop = document.createElement('div');
   backdrop.className = 'modal-backdrop';
+  if (stacked) backdrop.style.zIndex = '1300';
   backdrop.setAttribute('role', 'dialog');
   backdrop.setAttribute('aria-modal', 'true');
   backdrop.setAttribute('aria-label', title);
@@ -57,7 +58,12 @@ export function openModal({ title, eyebrow = '', bodyHtml = '', onMount = null }
   requestAnimationFrame(() => backdrop.classList.add('is-open'));
 
   const handleKeyDown = (e) => {
-    if (e.key === 'Escape') close();
+    if (e.key === 'Escape') {
+      const modals = document.querySelectorAll('.modal-backdrop');
+      if (!modals.length || modals[modals.length - 1] === backdrop) {
+        close();
+      }
+    }
   };
 
   const close = () => {

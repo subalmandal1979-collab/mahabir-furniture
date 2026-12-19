@@ -5,7 +5,8 @@
 import { getLiveShowroomConfig } from '../config.js';
 import { getCategories } from '../services/catalogService.js';
 import { getSiteSettings } from '../services/siteSettingsService.js';
-import { escapeHtml, sanitizeImageUrl } from './modal.js';
+import { escapeHtml, sanitizeImageUrl, sanitizeUrl } from './modal.js';
+import { onLangChange, t } from '../utils/i18n.js';
 
 export function initFooter() {
   const mount = document.getElementById('site-footer-mount');
@@ -27,6 +28,11 @@ export function initFooter() {
         <li><a href="category.html?slug=lighting">Lighting &amp; Accents</a></li>
       `;
 
+    const mapsHref = sanitizeUrl(
+      cfg.googleMapsUrl || 'https://maps.app.goo.gl/2VNaWuBj8tJ5LJQ98?g_st=aw',
+      'https://maps.app.goo.gl/2VNaWuBj8tJ5LJQ98?g_st=aw'
+    );
+
     mount.innerHTML = `
       <footer class="site-footer">
         <div class="container">
@@ -39,21 +45,21 @@ export function initFooter() {
             </div>
 
             <div>
-              <h3 class="footer-col__title">Collections</h3>
+              <h3 class="footer-col__title">${escapeHtml(t('footer_collections'))}</h3>
               <ul class="footer-links">
-                <li><a href="shop.html">Shop All Pieces</a></li>
+                <li><a href="shop.html">${escapeHtml(t('sec_collections_cta'))}</a></li>
                 ${catLinks}
               </ul>
             </div>
 
             <div>
-              <h3 class="footer-col__title">Showroom &amp; Services</h3>
+              <h3 class="footer-col__title">${escapeHtml(t('footer_services'))}</h3>
               <ul class="footer-links">
-                <li><a href="about.html">Our Craftsmanship</a></li>
-                <li><a href="contact.html">Visit Baguihati Showroom</a></li>
-                <li><a href="wishlist.html">Saved Wishlist</a></li>
-                <li><a href="cart.html">Selection &amp; Quotation</a></li>
-                <li><a href="admin.html">Admin Dashboard</a></li>
+                <li><a href="about.html">${escapeHtml(t('footer_craft'))}</a></li>
+                <li><a href="contact.html">${escapeHtml(t('footer_visit'))}</a></li>
+                <li><a href="wishlist.html">${escapeHtml(t('footer_wishlist'))}</a></li>
+                <li><a href="cart.html">${escapeHtml(t('footer_cart'))}</a></li>
+                <li><a href="admin.html">${escapeHtml(t('footer_admin'))}</a></li>
               </ul>
             </div>
 
@@ -66,27 +72,33 @@ export function initFooter() {
                 ${cfg.showroomEmergencyPhone ? `<li><a href="tel:${telHref(cfg.showroomEmergencyPhone)}">Emergency (${escapeHtml(cfg.proprietorName || 'Bapi Dey')}): ${escapeHtml(cfg.showroomEmergencyPhone)}</a></li>` : ''}
                 ${cfg.showroomEmail ? `<li><a href="mailto:${escapeHtml(cfg.showroomEmail)}">${escapeHtml(cfg.showroomEmail)}</a></li>` : ''}
                 <li><span>${escapeHtml(hoursOneLine)}</span></li>
+                <li><a href="${escapeHtml(mapsHref)}" target="_blank" rel="noopener noreferrer" style="color:var(--color-muted-gold);">${escapeHtml(t('open_google_maps'))} ↗</a></li>
               </ul>
             </div>
           </div>
 
           <div class="footer-bottom">
-            <span>&copy; ${year} ${escapeHtml(cfg.brandName)}. All rights reserved.</span>
+            <span>&copy; ${year} ${escapeHtml(cfg.brandName)}. ${escapeHtml(t('footer_rights'))}</span>
             <span>${escapeHtml(cfg.emiOffer || '0% Interest & Down Payment with EMI Facility on Purchase')}</span>
-            <span class="footer-credit">Developed by <a href="https://www.linkedin.com/in/palas-das-04b435395" target="_blank" rel="noopener noreferrer"><strong>Palas</strong></a></span>
+            <span class="footer-credit">${escapeHtml(t('footer_developed_by'))} <a href="https://www.linkedin.com/in/palas-das-04b435395" target="_blank" rel="noopener noreferrer"><strong>Palas</strong></a></span>
           </div>
         </div>
       </footer>
     `;
   };
 
-  renderFooter(getLiveShowroomConfig());
+  let latestCfg = getLiveShowroomConfig();
+  let latestCats = null;
+  renderFooter(latestCfg, latestCats);
+
+  onLangChange(() => renderFooter(latestCfg, latestCats));
 
   Promise.all([
     getSiteSettings().catch(() => null),
     getCategories().catch(() => null),
   ]).then(([settings, categories]) => {
-    const cfg = settings?.showroom ? { ...getLiveShowroomConfig(), ...settings.showroom } : getLiveShowroomConfig();
-    renderFooter(cfg, categories);
+    latestCfg = settings?.showroom ? { ...getLiveShowroomConfig(), ...settings.showroom } : getLiveShowroomConfig();
+    latestCats = categories;
+    renderFooter(latestCfg, latestCats);
   });
 }

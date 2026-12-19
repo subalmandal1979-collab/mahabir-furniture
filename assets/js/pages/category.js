@@ -3,11 +3,12 @@
    ========================================================================== */
 
 import { initFooter } from '../components/footer.js';
-import { escapeHtml } from '../components/modal.js';
+import { escapeHtml, sanitizeImageUrl } from '../components/modal.js';
 import { initNavbar } from '../components/navbar.js';
 import { renderProductCard, renderSkeletonGrid } from '../components/productCard.js';
 import { initScrollReveal } from '../components/scrollReveal.js';
 import { getCategories, getProducts } from '../services/catalogService.js';
+import { onLangChange } from '../utils/i18n.js';
 
 async function initCategoryPage() {
   initNavbar();
@@ -29,7 +30,7 @@ async function initCategoryPage() {
       document.getElementById('category-title').textContent = currentCat.name;
       document.getElementById('category-desc').textContent = currentCat.description || '';
       if (currentCat.image_url) {
-        document.getElementById('category-hero-img').src = currentCat.image_url;
+        document.getElementById('category-hero-img').src = sanitizeImageUrl(currentCat.image_url);
         document.getElementById('category-hero-img').alt = currentCat.name;
       }
     }
@@ -73,6 +74,7 @@ async function initCategoryPage() {
 
     maxPriceSelect.addEventListener('change', renderFiltered);
     renderFiltered();
+    onLangChange(renderFiltered);
   } catch (err) {
     console.error('Category page error:', err);
     grid.innerHTML = `

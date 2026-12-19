@@ -34,6 +34,8 @@ export const DEFAULT_SITE_SETTINGS = {
     showroomEmergencyPhone: CONFIG.showroomEmergencyPhone,
     showroomEmail: CONFIG.showroomEmail,
     whatsappNumber: CONFIG.whatsappNumber,
+    googleMapsUrl: CONFIG.googleMapsUrl,
+    googleMapsEmbedUrl: CONFIG.googleMapsEmbedUrl,
     showroomImageUrl: 'assets/images/prod-steel-almirah.jpg',
     contactHeroImageUrl: 'assets/images/hero-steel-showroom.jpg',
   },

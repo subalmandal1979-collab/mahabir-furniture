@@ -32,6 +32,8 @@ export const CONFIG = {
   showroomSecondaryPhone: '8272901737',
   showroomEmergencyPhone: '9836715320',
   showroomAddress: "Baguihati, Jagatpur Roy's Market, Kol - 59",
+  googleMapsUrl: 'https://maps.app.goo.gl/2VNaWuBj8tJ5LJQ98?g_st=aw',
+  googleMapsEmbedUrl: 'https://www.google.com/maps?q=Mahabir+Furniture,+Jagatpur+Main+Rd,+Hatiara,+Kestopur,+Kolkata,+West+Bengal+700159&output=embed',
   currencyCode: 'INR',
   currencyLocale: 'en-IN',
 };

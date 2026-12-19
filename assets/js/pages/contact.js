@@ -4,7 +4,7 @@
 
 import { buildWhatsAppUrl, getLiveShowroomConfig } from '../config.js';
 import { initFooter } from '../components/footer.js';
-import { escapeHtml, sanitizeImageUrl, showToast } from '../components/modal.js';
+import { escapeHtml, sanitizeImageUrl, sanitizeUrl, showToast } from '../components/modal.js';
 import { initNavbar } from '../components/navbar.js';
 import { initScrollReveal } from '../components/scrollReveal.js';
 import { submitEnquiry } from '../services/enquiryService.js';
@@ -21,6 +21,9 @@ function applyContactInfo(cfg) {
   const hoursEl = document.getElementById('contact-hours-info');
   const directEl = document.getElementById('contact-direct-info');
   const waBtn = document.getElementById('contact-whatsapp-link');
+  const mapsBtn = document.getElementById('contact-maps-link');
+  const mapsBtn2 = document.getElementById('contact-maps-link-secondary');
+  const mapsIframe = document.getElementById('contact-maps-iframe');
 
   if (quarterEl) quarterEl.textContent = cfg.showroomQuarter || 'Baguihati Showroom';
   if (shortAddrEl) shortAddrEl.textContent = cfg.showroomShortAddress || cfg.showroomAddress || '';
@@ -61,6 +64,18 @@ function applyContactInfo(cfg) {
     waBtn.href = buildWhatsAppUrl(
       `Hello ${cfg.brandName || 'Mahabir Furniture'}, I would like to enquire about your Baguihati showroom furniture.`
     );
+  }
+  const safeMapsUrl = sanitizeUrl(
+    cfg.googleMapsUrl || 'https://maps.app.goo.gl/2VNaWuBj8tJ5LJQ98?g_st=aw',
+    'https://maps.app.goo.gl/2VNaWuBj8tJ5LJQ98?g_st=aw'
+  );
+  if (mapsBtn) mapsBtn.href = safeMapsUrl;
+  if (mapsBtn2) mapsBtn2.href = safeMapsUrl;
+  if (mapsIframe && cfg.googleMapsEmbedUrl) {
+    const safeEmbed = sanitizeUrl(cfg.googleMapsEmbedUrl, '');
+    if (safeEmbed && mapsIframe.getAttribute('src') !== safeEmbed) {
+      mapsIframe.src = safeEmbed;
+    }
   }
 }
 

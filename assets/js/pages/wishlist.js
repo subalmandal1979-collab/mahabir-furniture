@@ -8,11 +8,13 @@ import { ICONS } from '../components/icons.js';
 import { bindImageFallbacks, escapeHtml, sanitizeImageUrl, showToast } from '../components/modal.js';
 import { initNavbar } from '../components/navbar.js';
 import { addToCart, getWishlist, removeFromWishlist, subscribeStore } from '../state/store.js';
+import { onLangChange, t } from '../utils/i18n.js';
 
 function initWishlistPage() {
   initNavbar();
   initFooter();
   subscribeStore(() => renderWishlist());
+  onLangChange(() => renderWishlist());
 }
 
 function renderWishlist() {
@@ -22,9 +24,9 @@ function renderWishlist() {
   if (!items.length) {
     root.innerHTML = `
       <div class="state-panel">
-        <h2 class="state-panel__title">Your Wishlist Is Empty</h2>
-        <p class="state-panel__desc">Save seating, dining tables, or lighting pieces while exploring the showroom archive.</p>
-        <a href="shop.html" class="btn btn--primary">Explore Collection</a>
+        <h2 class="state-panel__title">${escapeHtml(t('wish_empty_title'))}</h2>
+        <p class="state-panel__desc">${escapeHtml(t('wish_empty_desc'))}</p>
+        <a href="shop.html" class="btn btn--primary">${escapeHtml(t('wish_explore'))}</a>
       </div>
     `;
     return;
@@ -49,7 +51,7 @@ function renderWishlist() {
             </div>
             <a href="product.html?slug=${encodeURIComponent(item.slug)}" class="product-card__title">${escapeHtml(item.name)}</a>
             <p style="font-size:0.82rem;color:var(--color-stone);margin-bottom:0.75rem;">${escapeHtml(item.dimensions || '')}</p>
-            <button type="button" class="btn btn--outline btn--sm btn--block" data-move-cart="${escapeHtml(item.id)}">Move to Cart</button>
+            <button type="button" class="btn btn--outline btn--sm btn--block" data-move-cart="${escapeHtml(item.id)}">${escapeHtml(t('wish_move_cart'))}</button>
           </div>
         </article>
       `).join('')}

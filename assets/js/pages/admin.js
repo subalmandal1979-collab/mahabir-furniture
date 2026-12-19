@@ -8,6 +8,8 @@ import { formatPrice } from '../config.js';
 import { initFooter } from '../components/footer.js';
 import { ICONS } from '../components/icons.js';
 import { escapeHtml, openModal, showToast } from '../components/modal.js';
+import { openPhotoEditorModal } from '../components/photoEditor.js';
+import { openBrandedQuotationModal } from '../components/quotationPrint.js';
 import { initNavbar } from '../components/navbar.js';
 import { getAdminSession, signInAdmin, signOutAdmin } from '../services/authService.js';
 import {
@@ -29,7 +31,7 @@ import {
   resetSiteSettings,
   saveSiteSetting,
 } from '../services/siteSettingsService.js';
-import { uploadProductImages } from '../services/storageService.js';
+import { formatBytes, uploadProductImages } from '../services/storageService.js';
 import { clearRuntimeSupabaseConfig, isSupabaseConfigured, saveRuntimeSupabaseConfig } from '../supabaseClient.js';
 
 let activeTab = 'products';
@@ -186,7 +188,7 @@ async function loadAllAdminData() {
   ]);
 }
 
-function bindSingleImageInput(container, fileInputSelector, urlInputSelector, previewSelector) {
+function bindSingleImageInput(container, fileInputSelector, urlInputSelector, previewSelector, options = {}) {
   const fileEl = container.querySelector(fileInputSelector);
   const urlEl = container.querySelector(urlInputSelector);
   const previewEl = previewSelector ? container.querySelector(previewSelector) : null;
@@ -198,12 +200,18 @@ function bindSingleImageInput(container, fileInputSelector, urlInputSelector, pr
   urlEl?.addEventListener('input', () => syncPreview(urlEl.value.trim()));
 
   fileEl?.addEventListener('change', async (e) => {
-    if (!e.target.files.length) return;
+    const picked = e.target.files?.[0];
+    if (!picked) return;
+    e.target.value = '';
     try {
-      const [url] = await uploadProductImages(e.target.files);
-      if (urlEl) urlEl.value = url;
-      syncPreview(url);
-      showToast('Image uploaded.');
+      await openPhotoEditorModal(picked, {
+        defaultPreset: options.preset || 'studio',
+        defaultAspect: options.aspect || 'free',
+        onUploaded: ({ url }) => {
+          if (urlEl) urlEl.value = url;
+          syncPreview(url);
+        },
+      });
     } catch (err) {
       showToast(err.message || 'Image upload failed.', 'error');
     }
@@ -540,8 +548,18 @@ function openProductEditorModal(existing, root, session) {
           <textarea class="form-textarea" id="pe-desc" name="description">${escapeHtml(existing?.description || '')}</textarea>
         </div>
         <div class="form-field form-field--full">
+          <label class="form-label" for="pe-photo-preset">Photo Auto-Edit Style (before uploading)</label>
+          <select class="form-select" id="pe-photo-preset" style="margin-bottom:0.65rem;">
+            <option value="studio" selected>Showroom Auto-Polish (Contrast &amp; Clarity — Recommended)</option>
+            <option value="crisp_steel">Crisp Steel &amp; Chrome (Best for Almirah &amp; Steel Beds)</option>
+            <option value="warm_wood">Warm Showroom Glow (Best for Box Beds, Mandir &amp; Sofas)</option>
+            <option value="original">Original Colors (Resize &amp; Compress ≤ 1 MB only)</option>
+          </select>
           <label class="form-label" for="pe-images">Upload Product Images (first image is primary)</label>
           <input class="form-input" id="pe-images" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+          <p style="font-size:0.78rem;color:var(--color-stone);margin-top:0.35rem;">
+            Raw photos up to 10 MB are automatically enhanced, resized (max 1400px), and compressed ≤ 1 MB (WebP).
+          </p>
           <div style="display:flex;gap:0.5rem;margin-top:0.5rem;">
             <input class="form-input" id="pe-img-url" type="url" placeholder="Or paste image URL (https://... or assets/images/...)">
             <button type="button" class="btn btn--outline btn--sm" id="pe-add-url-btn">Add URL</button>
@@ -595,12 +613,38 @@ function openProductEditorModal(existing, root, session) {
       });
 
       backdrop.querySelector('#pe-images').addEventListener('change', async (e) => {
-        if (!e.target.files.length) return;
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        e.target.value = '';
+        const preset = backdrop.querySelector('#pe-photo-preset')?.value || 'studio';
         try {
-          const uploaded = await uploadProductImages(e.target.files);
+          if (files.length === 1) {
+            await openPhotoEditorModal(files[0], {
+              defaultPreset: preset,
+              defaultAspect: '4:5',
+              onUploaded: ({ url }) => {
+                workingImages.push(url);
+                renderThumbs();
+              },
+            });
+            return;
+          }
+          let uploadStats = null;
+          const uploaded = await uploadProductImages(files, {
+            preset,
+            onStats: (stats) => {
+              uploadStats = stats;
+            },
+          });
           workingImages.push(...uploaded);
           renderThumbs();
-          showToast(`${uploaded.length} image(s) attached.`);
+          if (uploadStats) {
+            showToast(
+              `${uploaded.length} photo(s) polished & attached (${formatBytes(uploadStats.originalBytes)} → ${formatBytes(uploadStats.optimizedBytes)}).`
+            );
+          } else {
+            showToast(`${uploaded.length} image(s) attached.`);
+          }
         } catch (err) {
           showToast(err.message || 'Image upload failed.', 'error');
         }
@@ -1390,6 +1434,10 @@ function renderSettingsTab(panel, root, session) {
           <label class="form-label" for="sr-addr">Full Showroom Address *</label>
           <input class="form-input" id="sr-addr" name="showroomAddress" required value="${escapeHtml(sr.showroomAddress || '')}">
         </div>
+        <div class="form-field form-field--full">
+          <label class="form-label" for="sr-maps">Google Maps Link (Get Directions)</label>
+          <input class="form-input" id="sr-maps" name="googleMapsUrl" type="url" value="${escapeHtml(sr.googleMapsUrl || 'https://maps.app.goo.gl/2VNaWuBj8tJ5LJQ98?g_st=aw')}">
+        </div>
         <div class="form-field">
           <label class="form-label" for="sr-hours">Opening Hours (two lines supported)</label>
           <textarea class="form-textarea" id="sr-hours" name="showroomHours" style="min-height:80px;">${escapeHtml(sr.showroomHours || '')}</textarea>
@@ -1448,7 +1496,7 @@ function renderSettingsTab(panel, root, session) {
     </div>
   `;
 
-  bindSingleImageInput(panel, '#sr-logo-img', '#sr-logo-url', '#sr-logo-preview');
+  bindSingleImageInput(panel, '#sr-logo-img', '#sr-logo-url', '#sr-logo-preview', { preset: 'original', aspect: '1:1' });
   bindSingleImageInput(panel, '#sr-img', '#sr-img-url', '#sr-img-preview');
   bindSingleImageInput(panel, '#sr-cimg', '#sr-cimg-url', '#sr-cimg-preview');
 
@@ -1472,6 +1520,7 @@ function renderSettingsTab(panel, root, session) {
       showroomEmail: String(fd.get('showroomEmail') || '').trim(),
       showroomShortAddress: String(fd.get('showroomShortAddress') || '').trim(),
       showroomAddress: String(fd.get('showroomAddress') || '').trim(),
+      googleMapsUrl: String(fd.get('googleMapsUrl') || '').trim() || sr.googleMapsUrl,
       showroomHours: String(fd.get('showroomHours') || '').trim(),
       showroomHoursNote: String(fd.get('showroomHoursNote') || '').trim(),
       showroomHeadline: String(fd.get('showroomHeadline') || '').trim(),
@@ -1662,52 +1711,25 @@ function renderEnquiriesTab(panel, root, session) {
 }
 
 function openPrintableEnquiryModal(enq) {
-  const sr = siteSettings?.showroom || {};
   const items = Array.isArray(enq.cart_snapshot) ? enq.cart_snapshot : [];
-  const total = items.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 1), 0);
+  const productSummary = enq.product_name
+    ? `${enq.product_name}${enq.selected_variant ? ` (${enq.selected_variant})` : ''}`
+    : '';
 
-  openModal({
-    title: 'Showroom Quotation / Enquiry Slip',
-    eyebrow: sr.brandName || 'Mahabir Furniture',
-    bodyHtml: `
-      <div style="font-size:0.9rem;line-height:1.65;">
-        <div style="padding-bottom:0.85rem;margin-bottom:0.85rem;border-bottom:1px solid var(--border-hairline);">
-          <strong>${escapeHtml(sr.brandName || 'Mahabir Furniture')}</strong><br>
-          <span style="color:var(--color-stone);">${escapeHtml(sr.showroomAddress || "Baguihati, Jagatpur Roy's Market, Kol - 59")}</span><br>
-          <span style="color:var(--color-stone);">Phone: ${escapeHtml(sr.showroomPhone || '9836420320')} ${sr.showroomSecondaryPhone ? `/ ${escapeHtml(sr.showroomSecondaryPhone)}` : ''}</span>
-        </div>
-        <p><strong>Client:</strong> ${escapeHtml(enq.customer_name)}</p>
-        <p><strong>Phone:</strong> ${escapeHtml(enq.customer_phone || '—')} · <strong>Email:</strong> ${escapeHtml(enq.customer_email || '—')}</p>
-        <p><strong>Type:</strong> ${escapeHtml(String(enq.enquiry_type || '').replace(/_/g, ' '))} · <strong>Date:</strong> ${new Date(enq.created_at).toLocaleDateString()}</p>
-        ${enq.preferred_date ? `<p><strong>Preferred Visit Date:</strong> ${escapeHtml(enq.preferred_date)}</p>` : ''}
-        ${enq.product_name ? `<p style="margin-top:0.6rem;"><strong>Product:</strong> ${escapeHtml(enq.product_name)} ${enq.selected_variant ? `(${escapeHtml(enq.selected_variant)})` : ''}</p>` : ''}
-        ${items.length ? `
-          <table class="data-table" style="margin-top:0.85rem;">
-            <thead><tr><th>Item</th><th>Qty</th><th>Subtotal</th></tr></thead>
-            <tbody>
-              ${items.map((item) => `
-                <tr>
-                  <td>${escapeHtml(item.name)} <span style="color:var(--color-stone);font-size:0.8rem;">(${escapeHtml(item.variant || '')})</span></td>
-                  <td>${Number(item.quantity || 1)}</td>
-                  <td>${formatPrice(Number(item.price || 0) * Number(item.quantity || 1))}</td>
-                </tr>
-              `).join('')}
-              <tr>
-                <td colspan="2"><strong>Estimated Total</strong></td>
-                <td><strong>${formatPrice(total)}</strong></td>
-              </tr>
-            </tbody>
-          </table>
-        ` : ''}
-        ${enq.message ? `<p style="margin-top:0.85rem;padding:0.75rem;background:var(--color-ivory-warm);"><strong>Notes:</strong> ${escapeHtml(enq.message)}</p>` : ''}
-        <div style="margin-top:1.25rem;">
-          <button type="button" class="btn btn--primary btn--block" id="modal-print-btn">Print / Save as PDF</button>
-        </div>
-      </div>
-    `,
-    onMount: (backdrop) => {
-      backdrop.querySelector('#modal-print-btn').addEventListener('click', () => window.print());
+  openBrandedQuotationModal({
+    referenceId: `MF-${String(enq.id || '').slice(0, 8).toUpperCase()}`,
+    createdAt: enq.created_at || new Date().toISOString(),
+    enquiryType: enq.enquiry_type || 'Showroom Enquiry',
+    customer: {
+      name: enq.customer_name,
+      phone: enq.customer_phone,
+      email: enq.customer_email,
+      preferredDate: enq.preferred_date,
     },
+    items,
+    productSummary,
+    notes: enq.message || '',
+    allowClientEdit: false,
   });
 }
 

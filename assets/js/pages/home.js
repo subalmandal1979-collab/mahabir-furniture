@@ -9,6 +9,7 @@ import { renderProductCard, renderSkeletonGrid } from '../components/productCard
 import { initScrollReveal } from '../components/scrollReveal.js';
 import { getBanners, getCategories, getProducts } from '../services/catalogService.js';
 import { getSiteSettings } from '../services/siteSettingsService.js';
+import { onLangChange } from '../utils/i18n.js';
 
 async function initHomePage() {
   initNavbar({ transparent: true });
@@ -29,6 +30,10 @@ async function initHomePage() {
     applyHeroAndCollections(banners);
     renderCategories(categories);
     renderBestsellers(products, bestsellersGrid);
+    onLangChange(() => {
+      renderBestsellers(products, bestsellersGrid);
+      initScrollReveal();
+    });
     renderRooms(siteSettings.rooms);
     applyCraftStory(siteSettings.craft_story);
     renderTestimonials(siteSettings.testimonials);
@@ -227,6 +232,10 @@ function applyShowroomSection(showroom) {
       : '';
     const hoursText = escapeHtml(showroom.showroomHours || '').replace(/\n/g, '<br>');
     hours.innerHTML = `${hoursText}${phones ? `<br>${phones}` : ''}${emerg}`;
+  }
+  const mapsLink = document.getElementById('home-maps-link');
+  if (mapsLink && showroom.googleMapsUrl) {
+    mapsLink.href = sanitizeUrl(showroom.googleMapsUrl, 'https://maps.app.goo.gl/2VNaWuBj8tJ5LJQ98?g_st=aw');
   }
 }
 
