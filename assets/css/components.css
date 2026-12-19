@@ -3,8 +3,10 @@
    Buttons, Editorial Cards, Product Cards, Forms, Filters & Tables
    ========================================================================== */
 
-/* Buttons */
+/* Buttons & Tactile Click Ripple */
 .btn {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -16,11 +18,50 @@
   border-radius: var(--radius-btn);
   border: 1px solid transparent;
   transition:
-    background-color var(--duration-fast) var(--ease-editorial),
-    color var(--duration-fast) var(--ease-editorial),
-    border-color var(--duration-fast) var(--ease-editorial),
-    transform var(--duration-fast) var(--ease-editorial);
+    background-color 200ms var(--ease-editorial),
+    color 200ms var(--ease-editorial),
+    border-color 200ms var(--ease-editorial),
+    box-shadow 200ms var(--ease-editorial),
+    transform 180ms var(--ease-editorial);
   white-space: nowrap;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(43, 36, 32, 0.14);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.97);
+  box-shadow: 0 2px 6px rgba(43, 36, 32, 0.1);
+}
+
+.click-ripple {
+  position: absolute;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.36);
+  pointer-events: none;
+  transform: scale(0);
+  animation: clickRipple 500ms var(--ease-editorial) forwards;
+}
+
+.btn--outline .click-ripple,
+.circle-category-card__ring .click-ripple,
+.variant-pill .click-ripple,
+.admin-tab .click-ripple,
+.filter-chip-btn .click-ripple {
+  background-color: rgba(111, 69, 38, 0.18);
+}
+
+@keyframes clickRipple {
+  from {
+    transform: scale(0);
+    opacity: 0.55;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
 }
 
 .btn--pill {
@@ -207,6 +248,20 @@
 .product-card__wishlist.is-active {
   background-color: var(--color-walnut);
   color: var(--color-ivory);
+}
+
+.product-card__wishlist:active {
+  transform: scale(0.88);
+}
+
+.product-card__wishlist.is-active svg {
+  animation: heartPop 360ms var(--ease-editorial);
+}
+
+@keyframes heartPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.32); }
+  100% { transform: scale(1); }
 }
 
 .product-card__quick-bar {

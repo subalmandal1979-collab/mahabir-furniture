@@ -9,6 +9,7 @@ import { getStoreState, removeFromCart, subscribeStore, updateCartQuantity } fro
 import { applyDomTranslations, getLang, t, toggleLang } from '../utils/i18n.js';
 import { ICONS } from './icons.js';
 import { bindImageFallbacks, escapeHtml, sanitizeImageUrl, sanitizeUrl } from './modal.js';
+import { initInteractiveMotion } from './scrollReveal.js';
 
 const NAV_LINKS = [
   { key: 'nav_home', label: 'Home', href: '/', match: 'index' },
@@ -76,6 +77,7 @@ export function initNavbar() {
           </button>
         </div>
       </div>
+      <span class="scroll-progress-bar" id="scroll-progress-bar" aria-hidden="true"></span>
     </header>
 
     <div class="drawer-backdrop" id="drawer-backdrop" aria-hidden="true"></div>
@@ -146,6 +148,7 @@ export function initNavbar() {
     syncLangButtons();
   });
   applyDomTranslations();
+  initInteractiveMotion();
 
   const drawer = document.getElementById('mobile-drawer');
   const cartDrawer = document.getElementById('cart-drawer');

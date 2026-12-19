@@ -14,7 +14,22 @@ export function initFooter() {
   if (!mount) return;
   const isAdminPage = window.location.pathname.includes('admin');
 
-  const mountWhatsAppFloat = (cfg) => {
+  const mountFloatingControls = (cfg) => {
+    let scrollBtn = document.getElementById('scroll-top-btn');
+    if (!scrollBtn) {
+      scrollBtn = document.createElement('button');
+      scrollBtn.type = 'button';
+      scrollBtn.id = 'scroll-top-btn';
+      scrollBtn.className = 'scroll-top-btn';
+      scrollBtn.setAttribute('aria-label', 'Scroll to top');
+      scrollBtn.innerHTML = ICONS.arrowUp;
+      scrollBtn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      document.body.appendChild(scrollBtn);
+      if (window.scrollY > 340) scrollBtn.classList.add('is-visible');
+    }
+
     if (isAdminPage) return;
     let waFloat = document.getElementById('whatsapp-float-btn');
     if (!waFloat) {
@@ -131,7 +146,7 @@ export function initFooter() {
         </div>
       </footer>
     `;
-    mountWhatsAppFloat(cfg);
+    mountFloatingControls(cfg);
   };
 
   let latestCfg = getLiveShowroomConfig();
