@@ -78,7 +78,7 @@ CREATE TABLE IF NOT EXISTS public.enquiries (
   enquiry_type TEXT NOT NULL DEFAULT 'general'
     CHECK (enquiry_type IN ('general', 'product_quote', 'cart_quote', 'showroom_visit')),
   customer_name TEXT NOT NULL,
-  customer_email TEXT NOT NULL,
+  customer_email TEXT,
   customer_phone TEXT,
   product_id UUID REFERENCES public.products(id) ON DELETE SET NULL,
   product_name TEXT,

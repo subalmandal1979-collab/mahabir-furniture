@@ -102,7 +102,10 @@ CREATE POLICY "Public can submit enquiries"
   TO anon, authenticated
   WITH CHECK (
     char_length(trim(customer_name)) > 1
-    AND char_length(trim(customer_email)) > 3
+    AND (
+      char_length(trim(coalesce(customer_email, ''))) > 3
+      OR char_length(trim(coalesce(customer_phone, ''))) >= 7
+    )
   );
 
 DROP POLICY IF EXISTS "Admins can view and manage enquiries" ON public.enquiries;

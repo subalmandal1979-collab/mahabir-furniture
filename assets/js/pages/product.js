@@ -239,12 +239,12 @@ function openQuotationModal(product, selectedVariant) {
           <input class="form-input" id="q-name" name="customer_name" required placeholder="Your full name">
         </div>
         <div class="form-field">
-          <label class="form-label" for="q-email">Email Address *</label>
-          <input class="form-input" id="q-email" name="customer_email" type="email" required placeholder="name@example.com">
-        </div>
-        <div class="form-field">
           <label class="form-label" for="q-phone">Phone / WhatsApp *</label>
           <input class="form-input" id="q-phone" name="customer_phone" type="tel" required placeholder="+91 98...">
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="q-email">Email Address (Optional)</label>
+          <input class="form-input" id="q-email" name="customer_email" type="email" placeholder="name@example.com">
         </div>
         <div class="form-field form-field--full">
           <label class="form-label" for="q-order-mode">Order Type</label>

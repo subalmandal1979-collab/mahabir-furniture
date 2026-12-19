@@ -42,11 +42,13 @@ function readLocalEnquiries() {
 }
 
 export async function submitEnquiry(payload) {
+  const emailVal = String(payload.customer_email || '').trim();
+  const phoneVal = String(payload.customer_phone || '').trim();
   const record = {
     enquiry_type: payload.enquiry_type || 'general',
     customer_name: String(payload.customer_name || '').trim(),
-    customer_email: String(payload.customer_email || '').trim(),
-    customer_phone: String(payload.customer_phone || '').trim() || null,
+    customer_email: emailVal || null,
+    customer_phone: phoneVal || null,
     product_id: payload.product_id && /^[0-9a-f-]{36}$/i.test(payload.product_id) ? payload.product_id : null,
     product_name: payload.product_name || null,
     selected_variant: payload.selected_variant || null,

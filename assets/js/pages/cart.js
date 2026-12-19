@@ -132,12 +132,12 @@ function openCartQuoteModal(cart, subtotal) {
           <input class="form-input" id="cq-name" name="customer_name" required>
         </div>
         <div class="form-field">
-          <label class="form-label" for="cq-email">Email Address *</label>
-          <input class="form-input" id="cq-email" name="customer_email" type="email" required>
+          <label class="form-label" for="cq-phone">Phone / WhatsApp *</label>
+          <input class="form-input" id="cq-phone" name="customer_phone" type="tel" required placeholder="+91 98...">
         </div>
         <div class="form-field">
-          <label class="form-label" for="cq-phone">Phone / WhatsApp *</label>
-          <input class="form-input" id="cq-phone" name="customer_phone" type="tel" required>
+          <label class="form-label" for="cq-email">Email Address (Optional)</label>
+          <input class="form-input" id="cq-email" name="customer_email" type="email" placeholder="name@example.com">
         </div>
         <div class="form-field form-field--full">
           <label class="form-label" for="cq-notes">Delivery Address &amp; Project Timeline</label>
