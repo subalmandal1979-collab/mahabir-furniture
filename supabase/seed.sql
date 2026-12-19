@@ -3,19 +3,31 @@
 -- Baguihati, Jagatpur Roy's Market, Kol - 59
 -- ============================================================================
 
--- Remove legacy non-steel sample items if an earlier demo seed was run
+-- Remove legacy non-steel sample items or conflicting seed SKUs/slugs before seeding
 DELETE FROM public.products
-WHERE sku IN ('MF-SOF-01', 'MF-CHR-02', 'MF-DIN-03', 'MF-BED-04', 'MF-STG-05', 'MF-STD-06', 'MF-LGT-07', 'MF-TBL-08')
-  AND slug IN (
-    'aurelia-curved-boucle-sofa',
-    'surya-walnut-lounge-chair',
-    'kashi-architectural-dining-table',
-    'veda-low-profile-platform-bed',
-    'monolith-fluted-walnut-credenza',
-    'atelier-architect-writing-desk',
-    'alabaster-brass-pillar-lamp',
-    'nalanda-walnut-brass-side-table'
-  );
+WHERE sku IN (
+  'MF-SOF-01', 'MF-CHR-02', 'MF-DIN-03', 'MF-BED-04', 'MF-STG-05', 'MF-STD-06', 'MF-LGT-07', 'MF-TBL-08',
+  'MF-ALM-01', 'MF-ALM-02', 'MF-ALM-03', 'MF-BED-05', 'MF-SOF-06', 'MF-SOF-07', 'MF-DIN-08', 'MF-OFC-09', 'MF-UTL-10'
+) OR slug IN (
+  'aurelia-curved-boucle-sofa',
+  'surya-walnut-lounge-chair',
+  'kashi-architectural-dining-table',
+  'veda-low-profile-platform-bed',
+  'monolith-fluted-walnut-credenza',
+  'atelier-architect-writing-desk',
+  'alabaster-brass-pillar-lamp',
+  'nalanda-walnut-brass-side-table',
+  'maharaja-3-door-mirror-steel-almirah',
+  'classic-2-door-locker-steel-almirah',
+  'baguihati-sliding-door-steel-wardrobe',
+  'royal-hydraulic-box-steel-double-bed',
+  'compact-folding-steel-diwan-single-bed',
+  'convertible-steel-sofa-cum-bed',
+  'steel-frame-311-living-room-sofa-set',
+  'stainless-steel-glass-4-seater-dining-set',
+  'heavy-duty-steel-office-table-with-locker',
+  '4-door-lockable-steel-shoe-rack'
+);
 
 DELETE FROM public.categories
 WHERE slug IN ('seating', 'bedroom', 'storage', 'study', 'lighting');
