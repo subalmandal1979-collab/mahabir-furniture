@@ -34,7 +34,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="icon" type="image/jpeg" href="assets/images/logo-mahabir.jpg">
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/base.css">
@@ -45,8 +45,8 @@
 <body>
   <div id="site-header-mount"></div>
 
-  <main id="main-content">
-    <!-- 1. Full-Width Luxury Living Room Hero -->
+  <main id="main-content" class="page-offset">
+    <!-- 1. Full-Bleed Showroom Hero Banner -->
     <section class="hero" aria-label="Featured Collection">
       <div class="hero__media">
         <img id="hero-bg-img" class="hero__img" src="assets/images/hero-steel-showroom.jpg" alt="Mahabir Furniture steel almirahs, sofa-cum-bed, and dining showroom" fetchpriority="high">
@@ -58,74 +58,70 @@
           <h1 class="hero__title" id="hero-title">Almirahs, Beds, Sofas &amp; Everyday Essentials.</h1>
           <p class="hero__subtitle" id="hero-subtitle">Steel &amp; iron beds, particle board box beds, wardrobes, mandirs, alnas, dining sets, mattresses &amp; fibre furniture—with 0% Interest &amp; Down Payment EMI at Baguihati.</p>
           <div class="hero__actions">
-            <a href="shop.html" class="btn btn--gold" id="hero-cta" data-i18n="hero_explore">Browse All Products</a>
-            <a href="contact.html" class="btn btn--outline-ivory" data-i18n="visit_showroom">Visit Baguihati Showroom</a>
+            <a href="shop" class="btn btn--outline-ivory" id="hero-cta" data-i18n="hero_explore">Shop All Furniture</a>
+            <a href="contact" class="btn btn--gold" data-i18n="visit_showroom">Visit Baguihati Showroom</a>
           </div>
         </div>
       </div>
-      <div class="hero__scroll-cue" aria-hidden="true">
-        <span>Scroll</span>
-        <span class="hero__scroll-line"></span>
-      </div>
     </section>
 
-    <!-- 2. Featured Collections -->
-    <section class="section" aria-labelledby="collections-heading">
-      <div class="container">
-        <div class="section-header" data-reveal>
-          <div>
-            <span class="eyebrow" data-i18n="sec_collections_eyebrow">Curated Series</span>
-            <h2 class="section-title" id="collections-heading" data-i18n="sec_collections_title">Featured Collections</h2>
-          </div>
-          <a href="shop.html" class="link-arrow" data-i18n="sec_collections_cta">View Full Archive</a>
+    <!-- 2. Walnut Trust & Value Marquee Bar -->
+    <div class="marquee-bar" aria-label="Showroom highlights">
+      <div class="marquee-bar__track">
+        <div class="marquee-bar__group">
+          <span>0% Interest &amp; Down Payment EMI</span><span aria-hidden="true">•</span>
+          <span>Free Delivery Across Baguihati &amp; Kolkata</span><span aria-hidden="true">•</span>
+          <span>18 &amp; 20-Gauge Heavy CRCA Steel</span><span aria-hidden="true">•</span>
+          <span>1-Year Hardware Warranty</span><span aria-hidden="true">•</span>
+          <span>Termite-Proof Steel &amp; Fibre Range</span><span aria-hidden="true">•</span>
+          <span>0% Interest &amp; Down Payment EMI</span><span aria-hidden="true">•</span>
+          <span>Free Delivery Across Baguihati &amp; Kolkata</span><span aria-hidden="true">•</span>
+          <span>18 &amp; 20-Gauge Heavy CRCA Steel</span><span aria-hidden="true">•</span>
+          <span>1-Year Hardware Warranty</span><span aria-hidden="true">•</span>
+          <span>Termite-Proof Steel &amp; Fibre Range</span><span aria-hidden="true">•</span>
         </div>
-        <div class="collections-mosaic" id="featured-collections-grid"></div>
+        <div class="marquee-bar__group" aria-hidden="true">
+          <span>0% Interest &amp; Down Payment EMI</span><span>•</span>
+          <span>Free Delivery Across Baguihati &amp; Kolkata</span><span>•</span>
+          <span>18 &amp; 20-Gauge Heavy CRCA Steel</span><span>•</span>
+          <span>1-Year Hardware Warranty</span><span>•</span>
+          <span>Termite-Proof Steel &amp; Fibre Range</span><span>•</span>
+          <span>0% Interest &amp; Down Payment EMI</span><span>•</span>
+          <span>Free Delivery Across Baguihati &amp; Kolkata</span><span>•</span>
+          <span>18 &amp; 20-Gauge Heavy CRCA Steel</span><span>•</span>
+          <span>1-Year Hardware Warranty</span><span>•</span>
+          <span>Termite-Proof Steel &amp; Fibre Range</span><span>•</span>
+        </div>
       </div>
-    </section>
+    </div>
 
-    <!-- 3. Shop by Category -->
-    <section class="section section--ivory-warm" aria-labelledby="categories-heading">
+    <!-- 3. Circular Shop by Category -->
+    <section class="section" aria-labelledby="categories-heading">
       <div class="container">
-        <div class="section-header" data-reveal>
+        <div class="section-header" data-reveal style="margin-bottom:2rem;">
           <div>
-            <span class="eyebrow" data-i18n="sec_categories_eyebrow">Disciplines of Form</span>
             <h2 class="section-title" id="categories-heading" data-i18n="sec_categories_title">Shop by Category</h2>
           </div>
-          <a href="category.html" class="link-arrow" data-i18n="nav_categories">All Categories</a>
+          <a href="category" class="link-arrow" data-i18n="nav_categories">All Categories</a>
         </div>
-        <div class="grid grid--3" id="home-categories-grid"></div>
+        <div class="circle-categories-grid" id="home-circle-categories"></div>
       </div>
     </section>
 
-    <!-- 4. Bestselling Products -->
-    <section class="section" aria-labelledby="bestsellers-heading">
+    <!-- 4. Our Best Sellers (4-Column Grid) -->
+    <section class="section section--ivory-warm" aria-labelledby="bestsellers-heading">
       <div class="container">
         <div class="section-header" data-reveal>
           <div>
-            <span class="eyebrow" data-i18n="sec_bestsellers_eyebrow">Showroom Icons</span>
-            <h2 class="section-title" id="bestsellers-heading" data-i18n="sec_bestsellers_title">Bestselling Pieces</h2>
+            <h2 class="section-title" id="bestsellers-heading" data-i18n="sec_bestsellers_title">Our Best Sellers</h2>
           </div>
-          <a href="shop.html" class="link-arrow" data-i18n="sec_bestsellers_cta">Shop All Pieces</a>
+          <a href="shop" class="link-arrow" data-i18n="sec_bestsellers_cta">View all</a>
         </div>
         <div class="grid grid--4" id="home-bestsellers-grid"></div>
       </div>
     </section>
 
-    <!-- 5. Shop by Room -->
-    <section class="section section--ivory-warm" aria-labelledby="rooms-heading">
-      <div class="container">
-        <div class="section-header" data-reveal>
-          <div>
-            <span class="eyebrow" data-i18n="sec_rooms_eyebrow">Spatial Harmony</span>
-            <h2 class="section-title" id="rooms-heading" data-i18n="sec_rooms_title">Shop by Room</h2>
-          </div>
-          <p class="section-lead">Thoughtfully proportioned pieces tailored for residential salons, dining pavilions, and private studies.</p>
-        </div>
-        <div class="grid grid--4" id="home-rooms-grid"></div>
-      </div>
-    </section>
-
-    <!-- 6. Craftsmanship Story -->
+    <!-- 5. OUR CRAFT Split Story -->
     <section class="section" aria-labelledby="craft-heading">
       <div class="container">
         <div class="craft-split">
@@ -133,86 +129,64 @@
             <img id="craft-img" src="assets/images/prod-steel-almirah.jpg" alt="Heavy-gauge powder-coated steel almirah at Mahabir Furniture" class="craft-split__img" loading="lazy">
           </div>
           <div data-reveal data-reveal-delay="2">
-            <span class="eyebrow" id="craft-eyebrow">The Atelier</span>
-            <h2 class="section-title" id="craft-heading">Built by Hand. Seasoned for Decades.</h2>
+            <span class="eyebrow" id="craft-eyebrow">Our Craft</span>
+            <h2 class="section-title" id="craft-heading">Heavy-Gauge CRCA Steel. Zero Termite Risk.</h2>
             <div class="editorial-divider"></div>
             <p class="section-lead" id="craft-lead">
-              Every Mahabir silhouette begins with single-origin solid timber, air-seasoned and kiln-dried to structural stillness before meeting traditional mortise-and-tenon joinery and hand-rubbed natural oils.
+              Every Mahabir almirah, box bed, office desk, and utility cabinet is built from thick CRCA steel sheet with multi-stage anti-rust powder coating—engineered for decades of daily Indian home and office use.
             </p>
-            <div class="craft-pillars" id="craft-pillars-list">
-              <div class="craft-pillar">
-                <span class="craft-pillar__num">01</span>
-                <div>
-                  <h3 class="craft-pillar__title">Kiln-Dried American Walnut</h3>
-                  <p class="craft-pillar__text">Selected plank-by-plank for uninterrupted grain figure and lasting dimensional stability.</p>
-                </div>
-              </div>
-              <div class="craft-pillar">
-                <span class="craft-pillar__num">02</span>
-                <div>
-                  <h3 class="craft-pillar__title">Honed Italian Travertine &amp; Brass</h3>
-                  <p class="craft-pillar__text">Unlacquered solid brass hardware and natural stone sealed to age gracefully with touch.</p>
-                </div>
-              </div>
-              <div class="craft-pillar">
-                <span class="craft-pillar__num">03</span>
-                <div>
-                  <h3 class="craft-pillar__title">Bespoke Architectural Sizing</h3>
-                  <p class="craft-pillar__text">Custom dimensions and COM upholstery available for interior designers and private patrons.</p>
-                </div>
-              </div>
-            </div>
+            <div class="craft-pillars" id="craft-pillars-list"></div>
             <div style="margin-top:2rem;">
-              <a href="about.html" class="btn btn--outline" data-i18n="discover_heritage">Discover Our Heritage</a>
+              <a href="shop" class="btn btn--primary" data-i18n="hero_explore">Shop All Furniture</a>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 7. Customer Testimonials -->
+    <!-- 6. Category Grid #1: Almirah, Wardrobe & Chester -->
+    <section class="section section--ivory-warm home-collection-block" aria-labelledby="col-almirah-heading">
+      <div class="container">
+        <div class="section-header" data-reveal>
+          <h2 class="section-title" id="col-almirah-heading" data-i18n="col_almirah_title">Almirah, Wardrobe &amp; Chester</h2>
+          <a href="category?slug=almirah-wardrobe" class="link-arrow" data-i18n="view_all">View all</a>
+        </div>
+        <div class="grid grid--4" id="home-almirah-grid"></div>
+      </div>
+    </section>
+
+    <!-- 7. Category Grid #2: Steel, Iron & Box Beds -->
+    <section class="section home-collection-block" aria-labelledby="col-beds-heading">
+      <div class="container">
+        <div class="section-header" data-reveal>
+          <h2 class="section-title" id="col-beds-heading" data-i18n="col_beds_title">Steel, Iron, Box Beds &amp; Mattresses</h2>
+          <a href="category?slug=beds-mattresses" class="link-arrow" data-i18n="view_all">View all</a>
+        </div>
+        <div class="grid grid--4" id="home-beds-grid"></div>
+      </div>
+    </section>
+
+    <!-- 8. Category Grid #3: Mandir, Sofa, Dining & Fibre -->
+    <section class="section section--ivory-warm home-collection-block" aria-labelledby="col-living-heading">
+      <div class="container">
+        <div class="section-header" data-reveal>
+          <h2 class="section-title" id="col-living-heading" data-i18n="col_living_title">Mandir, Sofa, Dining &amp; Daily Utility</h2>
+          <a href="shop" class="link-arrow" data-i18n="view_all">View all</a>
+        </div>
+        <div class="grid grid--4" id="home-living-grid"></div>
+      </div>
+    </section>
+
+    <!-- 9. Customer Testimonials -->
     <section class="section section--charcoal" aria-labelledby="testimonials-heading">
       <div class="container">
         <div class="section-header" data-reveal>
           <div>
-            <span class="eyebrow eyebrow--light" data-i18n="sec_testimonials_eyebrow">Patrons &amp; Architects</span>
-            <h2 class="section-title" id="testimonials-heading" data-i18n="sec_testimonials_title">Words from Private Residences</h2>
+            <span class="eyebrow eyebrow--light" data-i18n="sec_testimonials_eyebrow">Patrons &amp; Families</span>
+            <h2 class="section-title" id="testimonials-heading" data-i18n="sec_testimonials_title">Trusted Across Baguihati &amp; Kolkata</h2>
           </div>
         </div>
         <div class="testimonial-grid" id="home-testimonials-grid"></div>
-      </div>
-    </section>
-
-    <!-- 8. Showroom Visit Section -->
-    <section class="section" aria-labelledby="showroom-heading">
-      <div class="container">
-        <div class="showroom-band">
-          <div class="showroom-band__media" data-reveal>
-            <img id="home-showroom-img" src="assets/images/prod-steel-almirah.jpg" alt="Mahabir Furniture Baguihati showroom" class="showroom-band__img" loading="lazy">
-          </div>
-          <div data-reveal data-reveal-delay="2">
-            <span class="eyebrow" id="home-showroom-eyebrow">Baguihati Showroom</span>
-            <h2 class="section-title" id="showroom-heading">Visit Our Baguihati Showroom</h2>
-            <p class="section-lead" id="home-showroom-lead" style="margin-top:1rem;">
-              All types of steel furniture available with 0% Interest &amp; Down Payment with EMI Facility on Purchase. Visit our Baguihati showroom or speak with Bapi Dey.
-            </p>
-            <dl class="showroom-details">
-              <div>
-                <dt>Address</dt>
-                <dd id="home-showroom-address">Baguihati, Jagatpur Roy's Market, Kol - 59</dd>
-              </div>
-              <div>
-                <dt>Contact &amp; Hours</dt>
-                <dd id="home-showroom-hours">Monday – Sunday<br>10:00 AM – 9:00 PM</dd>
-              </div>
-            </dl>
-            <div class="hero__actions" style="margin-top:2rem;">
-              <a href="contact.html" class="btn btn--primary" data-i18n="visit_showroom">Visit Showroom</a>
-              <a id="home-maps-link" href="https://maps.app.goo.gl/2VNaWuBj8tJ5LJQ98?g_st=aw" target="_blank" rel="noopener noreferrer" class="btn btn--outline" data-i18n="get_directions">Get Directions</a>
-              <a href="shop.html" class="btn btn--outline" data-i18n="browse_catalog">Browse Catalog</a>
-            </div>
-          </div>
-        </div>
       </div>
     </section>
   </main>

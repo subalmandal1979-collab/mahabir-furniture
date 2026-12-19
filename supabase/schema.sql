@@ -37,6 +37,7 @@ CREATE TABLE IF NOT EXISTS public.products (
   room TEXT NOT NULL DEFAULT 'Living Room',
   collection_name TEXT DEFAULT 'Signature Atelier',
   price NUMERIC(12, 2) NOT NULL CHECK (price >= 0),
+  mrp_price NUMERIC(12, 2) CHECK (mrp_price IS NULL OR mrp_price >= 0),
   short_description TEXT,
   description TEXT,
   dimensions TEXT,
@@ -57,6 +58,7 @@ CREATE TABLE IF NOT EXISTS public.products (
 CREATE INDEX IF NOT EXISTS idx_products_category_slug ON public.products(category_slug);
 CREATE INDEX IF NOT EXISTS idx_products_room ON public.products(room);
 CREATE INDEX IF NOT EXISTS idx_products_active ON public.products(is_active);
+ALTER TABLE public.products ADD COLUMN IF NOT EXISTS mrp_price NUMERIC(12, 2);
 
 -- 4. Homepage Banners Table
 CREATE TABLE IF NOT EXISTS public.homepage_banners (

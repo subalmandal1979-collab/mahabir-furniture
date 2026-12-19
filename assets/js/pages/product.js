@@ -33,7 +33,7 @@ async function initProductPage() {
         <div class="state-panel">
           <h1 class="state-panel__title">Product Not Found</h1>
           <p class="state-panel__desc">This item may have been removed or updated in our showroom catalog.</p>
-          <a href="shop.html" class="btn btn--primary">Return to Shop All</a>
+          <a href="shop" class="btn btn--primary">Return to Shop All</a>
         </div>
       `;
       return;
@@ -55,7 +55,7 @@ async function initProductPage() {
       <div class="state-panel">
         <h1 class="state-panel__title">Unable to Load Specification</h1>
         <p class="state-panel__desc">Please refresh or return to the catalog.</p>
-        <a href="shop.html" class="btn btn--outline">Back to Catalog</a>
+        <a href="shop" class="btn btn--outline">Back to Catalog</a>
       </div>
     `;
   }
@@ -70,9 +70,9 @@ function renderProductDetail(root, product) {
 
   root.innerHTML = `
     <nav class="breadcrumbs" aria-label="Breadcrumb">
-      <a href="index.html">Home</a>
+      <a href="/">Home</a>
       <span aria-hidden="true">/</span>
-      <a href="category.html?slug=${encodeURIComponent(product.category_slug)}">${escapeHtml(product.category_name)}</a>
+      <a href="category?slug=${encodeURIComponent(product.category_slug)}">${escapeHtml(product.category_name)}</a>
       <span aria-hidden="true">/</span>
       <span>${escapeHtml(product.name)}</span>
     </nav>
@@ -102,7 +102,12 @@ function renderProductDetail(root, product) {
         <h1 class="pdp-title">${escapeHtml(product.name)}</h1>
 
         <div class="pdp-price-row">
-          <span class="pdp-price">${formatPrice(product.price)}</span>
+          <div style="display:flex;align-items:baseline;flex-wrap:wrap;gap:0.65rem;">
+            <span class="pdp-price">${formatPrice(product.price)}</span>
+            ${Number(product.mrp_price || 0) > Number(product.price || 0)
+              ? `<del class="product-card__mrp" style="font-size:1rem;">${formatPrice(product.mrp_price)}</del><span class="product-card__discount" style="font-size:0.9rem;">${Math.round(((product.mrp_price - product.price) / product.mrp_price) * 100)}% OFF</span>`
+              : ''}
+          </div>
           <span class="status-pill ${stockClass}">${escapeHtml(formatStockLabel(product.stock_status))}</span>
         </div>
 

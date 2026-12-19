@@ -22,7 +22,12 @@ export function renderProductCard(product, index = 0) {
   const fallbackImg = 'assets/images/prod-steel-almirah.jpg';
   const primaryImg = sanitizeImageUrl(product.images?.[0], fallbackImg);
   const wished = isInWishlist(product.id);
-  const href = `product.html?slug=${encodeURIComponent(product.slug)}`;
+  const href = `product?slug=${encodeURIComponent(product.slug)}`;
+
+  const hasSale = Number(product.mrp_price || 0) > Number(product.price || 0);
+  const discountPct = hasSale
+    ? Math.round(((Number(product.mrp_price) - Number(product.price)) / Number(product.mrp_price)) * 100)
+    : 0;
 
   const swatchesHtml = (product.variants || [])
     .slice(0, 4)
@@ -39,6 +44,7 @@ export function renderProductCard(product, index = 0) {
       <a href="${href}" aria-label="View ${escapeHtml(product.name)}">
         <img class="product-card__img product-card__img--primary" src="${escapeHtml(primaryImg)}" alt="${escapeHtml(product.name)}" loading="lazy" decoding="async" data-fallback="${fallbackImg}">
       </a>
+      ${hasSale ? `<span class="product-card__sale-badge">Sale</span>` : ''}
       ${product.is_bestseller ? `<span class="product-card__tag">${escapeHtml(t('card_popular', 'Popular'))}</span>` : ''}
       <button type="button" class="product-card__wishlist ${wished ? 'is-active' : ''}" data-wish-btn aria-label="${wished ? 'Remove from wishlist' : 'Save to wishlist'}" aria-pressed="${wished}">
         ${wished ? ICONS.heartFilled : ICONS.heart}
@@ -56,7 +62,10 @@ export function renderProductCard(product, index = 0) {
       </div>
       <a href="${href}" class="product-card__title">${escapeHtml(product.name)}</a>
       <div class="product-card__footer">
-        <span class="product-card__price">${formatPrice(product.price)}</span>
+        <div class="product-card__price-wrap">
+          <span class="product-card__price">${formatPrice(product.price)}</span>
+          ${hasSale ? `<del class="product-card__mrp">${formatPrice(product.mrp_price)}</del><span class="product-card__discount">${discountPct}% OFF</span>` : ''}
+        </div>
         <div class="swatch-row">${swatchesHtml}</div>
       </div>
     </div>

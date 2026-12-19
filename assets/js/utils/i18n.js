@@ -6,7 +6,11 @@ const LANG_STORAGE_KEY = 'mahabir_lang_v1';
 
 const DICT = {
   en: {
-    nav_shop_all: 'Shop All',
+    nav_shop_all: 'Catalog',
+    nav_almirah: 'Almirah',
+    nav_beds: 'Beds',
+    nav_mandir: 'Mandir',
+    nav_sofa: 'Sofas',
     nav_categories: 'Categories',
     nav_about: 'About Us',
     nav_showroom: 'Showroom',
@@ -20,7 +24,8 @@ const DICT = {
     nav_explore: 'Explore',
     search_placeholder: 'Search almirah, steel/iron bed, wardrobe, mandir, alna, sofa, mattress...',
 
-    hero_explore: 'Explore Collection',
+    hero_explore: 'Shop All Furniture',
+    hero_bn_title: 'আপনার সাধ্য, আমাদের দায়িত্ব — স্টিল ও হোম ফার্নিচার হোক সবার নাগালে।',
     visit_showroom: 'Visit Showroom',
     get_directions: 'Get Directions',
     get_directions_maps: 'Get Directions on Google Maps',
@@ -29,6 +34,12 @@ const DICT = {
     map_eyebrow: 'Showroom Location',
     map_title: 'Find Mahabir Furniture on Google Maps',
     open_google_maps: 'Open in Google Maps',
+    store_location: 'Store Location',
+    direct_contact: 'Direct Contact',
+    col_almirah_title: 'Almirah, Wardrobe & Chester',
+    col_beds_title: 'Steel, Iron, Box Beds & Mattresses',
+    col_living_title: 'Mandir, Sofa, Dining & Daily Utility',
+    view_all: 'View all',
 
     sec_collections_eyebrow: 'Showroom Showcase',
     sec_collections_title: 'Curated Furniture Categories',
@@ -114,6 +125,10 @@ const DICT = {
   },
   bn: {
     nav_shop_all: 'সব পণ্য',
+    nav_almirah: 'আলমারি',
+    nav_beds: 'খাট / বেড',
+    nav_mandir: 'মন্দির',
+    nav_sofa: 'সোফা',
     nav_categories: 'ক্যাটাগরি',
     nav_about: 'আমাদের কথা',
     nav_showroom: 'শোরুম',
@@ -127,7 +142,8 @@ const DICT = {
     nav_explore: 'দেখুন',
     search_placeholder: 'আলমারি, স্টিল/লোহার খাট, ওয়ার্ড্রোব, মন্দির, আলনা, সোফা খুঁজুন...',
 
-    hero_explore: 'কালেকশন দেখুন',
+    hero_explore: 'সব ফার্নিচার দেখুন',
+    hero_bn_title: 'আপনার সাধ্য, আমাদের দায়িত্ব — স্টিল ও হোম ফার্নিচার হোক সবার নাগালে।',
     visit_showroom: 'শোরুমে আসুন',
     get_directions: 'রাস্তা দেখুন (Maps)',
     get_directions_maps: 'Google Maps-এ রাস্তা দেখুন',
@@ -136,6 +152,12 @@ const DICT = {
     map_eyebrow: 'শোরুমের লোকেশন',
     map_title: 'Google Maps-এ মহাবীর ফার্নিচার খুঁজুন',
     open_google_maps: 'Google Maps-এ খুলুন',
+    store_location: 'শোরুমের ঠিকানা',
+    direct_contact: 'সরাসরি যোগাযোগ',
+    col_almirah_title: 'আলমারি, ওয়ার্ড্রোব ও চেস্টার',
+    col_beds_title: 'স্টিল, লোহা, বক্স খাট ও ম্যাট্রেস',
+    col_living_title: 'মন্দির, সোফা, ডাইনিং ও আলনা',
+    view_all: 'সব দেখুন',
 
     sec_collections_eyebrow: 'শোরুম শোকেস',
     sec_collections_title: 'সেরা ফার্নিচার কালেকশন',

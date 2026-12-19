@@ -166,7 +166,7 @@ h1, h2, h3, h4,
 }
 
 .section {
-  padding-block: clamp(4rem, 7vw, 7.5rem);
+  padding-block: clamp(2.75rem, 5vw, 4.75rem);
 }
 
 .section--ivory-warm {
@@ -221,6 +221,7 @@ h1, h2, h3, h4,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }

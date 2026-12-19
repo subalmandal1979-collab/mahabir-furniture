@@ -232,7 +232,7 @@ function renderDashboard(root, session) {
         <p style="font-size:0.85rem;color:var(--color-stone);">Signed in as ${escapeHtml(session.user?.email || 'Owner')}</p>
       </div>
       <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
-        <a href="index.html" target="_blank" rel="noopener noreferrer" class="btn btn--outline btn--sm">View Live Site</a>
+        <a href="/" target="_blank" rel="noopener noreferrer" class="btn btn--outline btn--sm">View Live Site</a>
         <button type="button" class="btn btn--outline btn--sm" id="admin-sb-btn">Supabase Config</button>
         <button type="button" class="btn btn--charcoal btn--sm" id="admin-logout-btn">Sign Out</button>
       </div>
@@ -521,8 +521,12 @@ function openProductEditorModal(existing, root, session) {
           <input class="form-input" id="pe-collection" name="collection_name" value="${escapeHtml(existing?.collection_name || 'Heavy-Gauge Steel Series')}">
         </div>
         <div class="form-field">
-          <label class="form-label" for="pe-price">Price (INR) *</label>
+          <label class="form-label" for="pe-price">Sale Price (INR) *</label>
           <input class="form-input" id="pe-price" name="price" type="number" min="0" required value="${existing?.price ?? 18500}">
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="pe-mrp">MRP / Original Price (INR, optional for Sale % OFF)</label>
+          <input class="form-input" id="pe-mrp" name="mrp_price" type="number" min="0" value="${existing?.mrp_price ?? ''}" placeholder="e.g. 22900">
         </div>
         <div class="form-field">
           <label class="form-label" for="pe-status">Availability Status</label>
@@ -825,6 +829,7 @@ function openProductEditorModal(existing, root, session) {
             collection_name: fd.get('collection_name'),
             lead_time: fd.get('lead_time'),
             price: Number(fd.get('price')),
+            mrp_price: fd.get('mrp_price') ? Number(fd.get('mrp_price')) : null,
             stock_status: fd.get('stock_status'),
             stock_quantity: Number(fd.get('stock_quantity')),
             dimensions: fd.get('dimensions'),
@@ -1070,7 +1075,7 @@ function openBannerModal(banner, root, session) {
         </div>
         <div class="form-field">
           <label class="form-label" for="bf-href">Destination URL</label>
-          <input class="form-input" id="bf-href" name="cta_href" value="${escapeHtml(banner?.cta_href || 'shop.html')}">
+          <input class="form-input" id="bf-href" name="cta_href" value="${escapeHtml(banner?.cta_href || 'shop')}">
         </div>
         <div class="form-field">
           <label class="form-label" for="bf-img-url">Banner Image URL or Upload</label>
@@ -1238,7 +1243,7 @@ function openRoomModal(editIdx, root, session) {
         </div>
         <div class="form-field">
           <label class="form-label" for="rm-href">Destination Link (auto if blank)</label>
-          <input class="form-input" id="rm-href" name="href" value="${escapeHtml(existing?.href || '')}" placeholder="shop.html?room=Living+Room">
+          <input class="form-input" id="rm-href" name="href" value="${escapeHtml(existing?.href || '')}" placeholder="shop?room=Living+Room">
         </div>
         <div class="form-field">
           <label class="form-label" for="rm-img-url">Room Image URL or Upload</label>
@@ -1259,7 +1264,7 @@ function openRoomModal(editIdx, root, session) {
           name,
           eyebrow: String(fd.get('eyebrow') || '').trim(),
           subtitle: String(fd.get('subtitle') || '').trim(),
-          href: String(fd.get('href') || '').trim() || `shop.html?room=${encodeURIComponent(name)}`,
+          href: String(fd.get('href') || '').trim() || `shop?room=${encodeURIComponent(name)}`,
           image_url: String(fd.get('image_url') || '').trim() || initialImg,
         };
         if (editIdx !== null) rooms[editIdx] = item;

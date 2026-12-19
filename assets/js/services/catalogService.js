@@ -8,6 +8,7 @@ import { SEED_BANNERS, SEED_CATEGORIES, SEED_PRODUCTS } from '../data/seedData.j
 const LOCAL_PRODUCTS_KEY = 'mahabir_local_products_v4';
 const LOCAL_CATEGORIES_KEY = 'mahabir_local_categories_v4';
 const LOCAL_BANNERS_KEY = 'mahabir_local_banners_v4';
+const LOCAL_MRP_KEY = 'mahabir_mrp_map_v1';
 
 const catalogCache = {
   categories: null,
@@ -42,11 +43,46 @@ export function slugify(text) {
     .replace(/(^-|-$)/g, '');
 }
 
+function readMrpMap() {
+  try {
+    return JSON.parse(localStorage.getItem(LOCAL_MRP_KEY) || '{}');
+  } catch {
+    return {};
+  }
+}
+
+function saveMrpEntry(id, slug, mrp) {
+  try {
+    const map = readMrpMap();
+    if (id) map[id] = mrp;
+    if (slug) map[slug] = mrp;
+    localStorage.setItem(LOCAL_MRP_KEY, JSON.stringify(map));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
 function normalizeProduct(row, categories = []) {
   const cat = categories.find((c) => c.slug === row.category_slug || c.id === row.category_id);
+  const price = Number(row.price || 0);
+  const mrpMap = readMrpMap();
+  const seedMatch = SEED_PRODUCTS.find((s) => s.slug === row.slug);
+  let rawMrp = row.mrp_price;
+  if (rawMrp === undefined) {
+    if (row.id && Object.prototype.hasOwnProperty.call(mrpMap, row.id)) {
+      rawMrp = mrpMap[row.id];
+    } else if (row.slug && Object.prototype.hasOwnProperty.call(mrpMap, row.slug)) {
+      rawMrp = mrpMap[row.slug];
+    } else {
+      rawMrp = seedMatch?.mrp_price ?? null;
+    }
+  }
+  const mrpPrice = rawMrp && Number(rawMrp) > price ? Number(rawMrp) : null;
+
   return {
     ...row,
-    price: Number(row.price || 0),
+    price,
+    mrp_price: mrpPrice,
     stock_quantity: Number(row.stock_quantity ?? 0),
     category_name: row.category_name || cat?.name || row.category_slug || 'Collection',
     variants: Array.isArray(row.variants) ? row.variants : [],
@@ -160,6 +196,7 @@ export async function upsertProduct(payload) {
     room: payload.room || 'Living Room',
     collection_name: payload.collection_name || 'Heavy-Gauge Steel Series',
     price: Number(payload.price || 0),
+    mrp_price: payload.mrp_price ? Number(payload.mrp_price) : null,
     short_description: payload.short_description || '',
     description: payload.description || '',
     dimensions: payload.dimensions || '',
@@ -173,21 +210,32 @@ export async function upsertProduct(payload) {
     variants: Array.isArray(payload.variants) ? payload.variants : [],
     images: Array.isArray(payload.images) && payload.images.length
       ? payload.images
-      : ['assets/images/cat-seating.jpg'],
+      : ['assets/images/prod-steel-almirah.jpg'],
   };
+
+  saveMrpEntry(record.id, record.slug, record.mrp_price);
 
   if (isSupabaseConfigured()) {
     const supabase = await getSupabaseClient();
     if (supabase) {
       const dbPayload = { ...record };
       if (!payload.id) delete dbPayload.id;
-      const { data, error } = await supabase
+      let { data, error } = await supabase
         .from('products')
         .upsert(dbPayload, { onConflict: 'id' })
         .select()
         .single();
+      if (error && String(error.message || '').includes('mrp_price')) {
+        delete dbPayload.mrp_price;
+        ({ data, error } = await supabase
+          .from('products')
+          .upsert(dbPayload, { onConflict: 'id' })
+          .select()
+          .single());
+      }
       if (error) throw error;
-      return normalizeProduct(data, categories);
+      if (data?.id) saveMrpEntry(data.id, data.slug, record.mrp_price);
+      return normalizeProduct({ ...data, mrp_price: data?.mrp_price ?? record.mrp_price }, categories);
     }
   }
 
@@ -276,7 +324,7 @@ export async function upsertBanner(payload) {
     title: payload.title.trim(),
     subtitle: payload.subtitle || '',
     cta_label: payload.cta_label || 'Explore Collection',
-    cta_href: payload.cta_href || 'shop.html',
+    cta_href: payload.cta_href || 'shop',
     image_url: payload.image_url || 'assets/images/hero-steel-showroom.jpg',
     is_active: payload.is_active !== false,
   };

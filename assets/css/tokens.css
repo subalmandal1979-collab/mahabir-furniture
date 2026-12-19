@@ -1,48 +1,49 @@
 /* ==========================================================================
-   Mahabir Furniture — Design System Tokens
-   Luxury Editorial Showroom Palette & Typographic Scale
+   Mahabir Furniture — Design System Tokens (Warm Cream & Walnut Brown)
    ========================================================================== */
 
 :root {
-  /* Core Palette */
-  --color-ivory: #F7F4EE;
-  --color-ivory-warm: #F1ECE1;
-  --color-ivory-deep: #E8E0D1;
-  --color-alabaster: #FBF9F5;
-  --color-walnut: #5B3A29;
-  --color-walnut-deep: #442A1D;
-  --color-walnut-soft: #7A5440;
-  --color-charcoal: #242424;
-  --color-charcoal-soft: #3D3D3D;
-  --color-stone: #57524C;
+  /* Core Palette (Warm Cream & Walnut Brown Showcase) */
+  --color-ivory: #F6F1EA;
+  --color-ivory-warm: #EDE4D6;
+  --color-ivory-deep: #E4D5BF;
+  --color-alabaster: #FFFFFF;
+  --color-walnut: #6F4526;
+  --color-walnut-deep: #82512D;
+  --color-walnut-dark: #56341B;
+  --color-walnut-soft: #8A5D3B;
+  --color-charcoal: #2B2420;
+  --color-charcoal-soft: rgba(43, 36, 32, 0.8);
+  --color-stone: #6B6058;
   --color-muted-gold: #D2B27A;
-  --color-muted-gold-dark: #755B31;
+  --color-muted-gold-dark: #6F4526;
   --color-white: #FFFFFF;
+  --color-whatsapp: #25D366;
 
   /* Borders & Hairlines */
-  --border-hairline: rgba(36, 36, 36, 0.11);
-  --border-hairline-strong: rgba(36, 36, 36, 0.24);
-  --border-gold: rgba(182, 154, 104, 0.45);
-  --border-ivory: rgba(247, 244, 238, 0.24);
+  --border-hairline: #E4D5BF;
+  --border-hairline-strong: rgba(43, 36, 32, 0.24);
+  --border-gold: rgba(111, 69, 38, 0.35);
+  --border-ivory: rgba(246, 241, 234, 0.26);
 
-  /* Semantic Status Colors (restrained luxury tones) */
-  --color-success: #3E5C45;
+  /* Semantic Status Colors */
+  --color-success: #006400;
   --color-warning: #8C6A2E;
-  --color-danger: #8A332D;
+  --color-danger: #8B0000;
 
   /* Typography */
-  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
-  --font-body: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Inter', 'Noto Sans Bengali', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'Inter', 'Noto Sans Bengali', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
   /* Fluid Typographic Scale */
   --text-xs: 0.75rem;      /* 12px */
   --text-sm: 0.875rem;     /* 14px */
-  --text-base: 1rem;       /* 16px */
+  --text-base: 0.95rem;    /* ~15px */
   --text-md: 1.125rem;     /* 18px */
   --text-lg: 1.375rem;     /* 22px */
-  --text-xl: clamp(1.625rem, 2.2vw, 2.125rem);
-  --text-2xl: clamp(2.125rem, 3.2vw, 3.125rem);
-  --text-hero: clamp(2.65rem, 5.2vw, 4.75rem);
+  --text-xl: clamp(1.5rem, 2.5vw, 2rem);
+  --text-2xl: clamp(2rem, 3.8vw, 2.85rem);
+  --text-hero: clamp(2rem, 4.6vw, 3.35rem);
 
   /* Spacing & Layout */
   --space-1: 0.25rem;
@@ -52,24 +53,26 @@
   --space-5: 1.5rem;
   --space-6: 2rem;
   --space-7: 3rem;
-  --space-8: 4.5rem;
-  --space-9: 6.5rem;
-  --space-10: 8.5rem;
+  --space-8: 4rem;
+  --space-9: 5.5rem;
+  --space-10: 7.5rem;
 
   --container-max: 1400px;
   --container-narrow: 1080px;
-  --gutter: clamp(1.25rem, 4vw, 3.5rem);
-  --header-height: 84px;
+  --gutter: clamp(1.1rem, 3.5vw, 3rem);
+  --header-height: 82px;
 
-  /* Radius (architectural sharp edges) */
+  /* Radius */
   --radius-none: 0px;
-  --radius-subtle: 2px;
+  --radius-subtle: 4px;
+  --radius-btn: 14px;
+  --radius-pill: 40px;
 
   /* Motion */
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
-  --duration-fast: 240ms;
-  --duration-medium: 480ms;
-  --duration-slow: 820ms;
+  --duration-fast: 220ms;
+  --duration-medium: 420ms;
+  --duration-slow: 760ms;
 
   /* Z-Index Layers */
   --z-base: 1;

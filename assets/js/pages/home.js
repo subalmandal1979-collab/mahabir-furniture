@@ -1,7 +1,8 @@
 /* ==========================================================================
-   Mahabir Furniture — Homepage Entry Module
+   Mahabir Furniture — Homepage Entry Module (Warm Cream & Walnut Showcase)
    ========================================================================== */
 
+import { ICONS } from '../components/icons.js';
 import { initFooter } from '../components/footer.js';
 import { escapeHtml, sanitizeImageUrl, sanitizeUrl } from '../components/modal.js';
 import { initNavbar } from '../components/navbar.js';
@@ -9,11 +10,22 @@ import { renderProductCard, renderSkeletonGrid } from '../components/productCard
 import { initScrollReveal } from '../components/scrollReveal.js';
 import { getBanners, getCategories, getProducts } from '../services/catalogService.js';
 import { getSiteSettings } from '../services/siteSettingsService.js';
-import { onLangChange } from '../utils/i18n.js';
+import { getLang, onLangChange, t } from '../utils/i18n.js';
+
+const CIRCLE_CATEGORIES = [
+  { label: 'Best Seller', href: 'shop?sort=featured', icon: 'catStar' },
+  { label: 'Steel Almirah & Wardrobe', href: 'category?slug=almirah-wardrobe', icon: 'catAlmirah' },
+  { label: 'Steel, Iron & Box Beds', href: 'category?slug=beds-mattresses', icon: 'catBed' },
+  { label: 'Puja Mandir', href: 'category?slug=mandir-pooja', icon: 'catMandir' },
+  { label: 'Alna & Shoe Rack', href: 'category?slug=alna-shoerack', icon: 'catAlna' },
+  { label: 'Sofa & Cum Bed', href: 'category?slug=sofa-seating', icon: 'catSofa' },
+  { label: 'Dining & Fibre Chair', href: 'category?slug=dining-chairs', icon: 'catDining' },
+];
 
 async function initHomePage() {
-  initNavbar({ transparent: true });
+  initNavbar();
   initFooter();
+  renderCircleCategories();
   initScrollReveal();
 
   const bestsellersGrid = document.getElementById('home-bestsellers-grid');
@@ -27,131 +39,124 @@ async function initHomePage() {
       getSiteSettings(),
     ]);
 
-    applyHeroAndCollections(banners);
-    renderCategories(categories);
-    renderBestsellers(products, bestsellersGrid);
-    onLangChange(() => {
-      renderBestsellers(products, bestsellersGrid);
-      initScrollReveal();
-    });
-    renderRooms(siteSettings.rooms);
+    applyHero(banners);
+    renderCircleCategories(categories);
+    renderHomeProductGrids(products, bestsellersGrid);
     applyCraftStory(siteSettings.craft_story);
     renderTestimonials(siteSettings.testimonials);
-    applyShowroomSection(siteSettings.showroom);
+
+    onLangChange(() => {
+      applyHero(banners);
+      renderHomeProductGrids(products, bestsellersGrid);
+      initScrollReveal();
+    });
     initScrollReveal();
   } catch (err) {
     console.error('Homepage load error:', err);
-    bestsellersGrid.innerHTML = `
-      <div class="state-panel" style="grid-column:1/-1;">
-        <h3 class="state-panel__title">Unable to load showroom pieces</h3>
-        <p class="state-panel__desc">Please refresh the page or inspect your catalog connection.</p>
-      </div>
-    `;
-  }
-}
-
-function applyHeroAndCollections(banners) {
-  const hero = banners.find((b) => b.slot === 'hero');
-  if (hero) {
-    document.getElementById('hero-eyebrow').textContent = hero.eyebrow || 'Signature Collection';
-    document.getElementById('hero-title').textContent = hero.title;
-    document.getElementById('hero-subtitle').textContent = hero.subtitle;
-    const cta = document.getElementById('hero-cta');
-    cta.textContent = hero.cta_label || 'Explore Collection';
-    cta.href = sanitizeUrl(hero.cta_href, 'shop.html');
-    if (hero.image_url) {
-      const heroImg = document.getElementById('hero-bg-img');
-      const safeHeroImg = sanitizeImageUrl(hero.image_url, 'assets/images/hero-steel-showroom.jpg');
-      if (heroImg && heroImg.getAttribute('src') !== safeHeroImg) {
-        heroImg.src = safeHeroImg;
-      }
+    if (bestsellersGrid) {
+      bestsellersGrid.innerHTML = `
+        <div class="state-panel" style="grid-column:1/-1;">
+          <h3 class="state-panel__title">Unable to load showroom pieces</h3>
+          <p class="state-panel__desc">Please refresh the page or inspect your catalog connection.</p>
+        </div>
+      `;
     }
   }
-
-  const primary = banners.find((b) => b.slot === 'collection_primary');
-  const sec1 = banners.find((b) => b.slot === 'collection_secondary_1');
-  const sec2 = banners.find((b) => b.slot === 'collection_secondary_2');
-
-  const container = document.getElementById('featured-collections-grid');
-  if (!container) return;
-
-  const renderCard = (item, tall = false) =>
-    item
-      ? `
-    <a href="${escapeHtml(sanitizeUrl(item.cta_href, 'shop.html'))}" class="collection-feature ${tall ? 'collection-feature--tall' : ''}" data-reveal>
-      <img src="${escapeHtml(sanitizeImageUrl(item.image_url))}" alt="${escapeHtml(item.title)}" class="collection-feature__img" loading="lazy">
-      <div class="collection-feature__overlay">
-        <span class="editorial-card__eyebrow">${escapeHtml(item.eyebrow || 'Collection')}</span>
-        <h3 class="collection-feature__title">${escapeHtml(item.title)}</h3>
-        <p class="collection-feature__desc">${escapeHtml(item.subtitle || '')}</p>
-      </div>
-    </a>
-  `
-      : '';
-
-  container.innerHTML = `
-    ${renderCard(primary, true)}
-    <div class="collections-mosaic__stack">
-      ${renderCard(sec1, false)}
-      ${renderCard(sec2, false)}
-    </div>
-  `;
 }
 
-function renderCategories(categories) {
-  const grid = document.getElementById('home-categories-grid');
-  if (!grid) return;
+function applyHero(banners) {
+  const hero = banners.find((b) => b.slot === 'hero');
+  if (!hero) return;
+  const eyebrow = document.getElementById('hero-eyebrow');
+  const title = document.getElementById('hero-title');
+  const subtitle = document.getElementById('hero-subtitle');
+  const cta = document.getElementById('hero-cta');
 
-  grid.innerHTML = categories
-    .slice(0, 6)
+  if (eyebrow) eyebrow.textContent = hero.eyebrow || 'All Types of Steel Furniture Supplier';
+  if (title) {
+    title.textContent = getLang() === 'bn'
+      ? t('hero_bn_title')
+      : (hero.title || t('hero_bn_title'));
+  }
+  if (subtitle) subtitle.textContent = hero.subtitle;
+  if (cta) {
+    cta.textContent = getLang() === 'bn' ? t('hero_explore') : (hero.cta_label || t('hero_explore'));
+    cta.href = sanitizeUrl(hero.cta_href, 'shop');
+  }
+  if (hero.image_url) {
+    const heroImg = document.getElementById('hero-bg-img');
+    const safeHeroImg = sanitizeImageUrl(hero.image_url, 'assets/images/hero-steel-showroom.jpg');
+    if (heroImg && heroImg.getAttribute('src') !== safeHeroImg) {
+      heroImg.src = safeHeroImg;
+    }
+  }
+}
+
+function renderCircleCategories(categories = []) {
+  const wrap = document.getElementById('home-circle-categories');
+  if (!wrap) return;
+
+  const iconForSlug = (slug) => {
+    if (slug.includes('almirah')) return 'catAlmirah';
+    if (slug.includes('bed')) return 'catBed';
+    if (slug.includes('mandir')) return 'catMandir';
+    if (slug.includes('alna')) return 'catAlna';
+    if (slug.includes('sofa')) return 'catSofa';
+    if (slug.includes('dining')) return 'catDining';
+    return 'catStar';
+  };
+
+  const items = Array.isArray(categories) && categories.length
+    ? [
+        CIRCLE_CATEGORIES[0],
+        ...categories.slice(0, 6).map((c) => ({
+          label: c.name,
+          href: `category?slug=${encodeURIComponent(c.slug)}`,
+          icon: iconForSlug(c.slug || ''),
+        })),
+      ]
+    : CIRCLE_CATEGORIES;
+
+  wrap.innerHTML = items
     .map(
-      (cat, idx) => `
-    <a href="category.html?slug=${encodeURIComponent(cat.slug)}" class="editorial-card" data-reveal data-reveal-delay="${(idx % 3) + 1}">
-      <div class="editorial-card__media">
-        <img src="${escapeHtml(sanitizeImageUrl(cat.image_url))}" alt="${escapeHtml(cat.name)}" class="editorial-card__img" loading="lazy">
-      </div>
-      <div class="editorial-card__scrim"></div>
-      <div class="editorial-card__content">
-        <span class="editorial-card__eyebrow">${escapeHtml(cat.eyebrow || 'Collection')}</span>
-        <h3 class="editorial-card__title">${escapeHtml(cat.name)}</h3>
-      </div>
-    </a>
-  `
+      (item) => `
+      <a href="${escapeHtml(sanitizeUrl(item.href, 'shop'))}" class="circle-category-card">
+        <div class="circle-category-card__ring">${ICONS[item.icon] || ICONS.catStar}</div>
+        <span class="circle-category-card__label">${escapeHtml(item.label)}</span>
+      </a>
+    `
     )
     .join('');
 }
 
-function renderBestsellers(products, grid) {
+function renderProductSlice(containerId, list, limit = 4) {
+  const grid = document.getElementById(containerId);
   if (!grid) return;
-  const bestsellers = products.filter((p) => p.is_bestseller);
-  const display = (bestsellers.length >= 4 ? bestsellers : products).slice(0, 4);
-
   grid.innerHTML = '';
-  display.forEach((product, idx) => {
+  list.slice(0, limit).forEach((product, idx) => {
     grid.appendChild(renderProductCard(product, idx));
   });
 }
 
-function renderRooms(rooms = []) {
-  const grid = document.getElementById('home-rooms-grid');
-  if (!grid) return;
+function renderHomeProductGrids(products, bestsellersGrid) {
+  if (bestsellersGrid) {
+    const bestsellers = products.filter((p) => p.is_bestseller || p.is_featured);
+    const display = (bestsellers.length >= 4 ? bestsellers : products).slice(0, 8);
+    bestsellersGrid.innerHTML = '';
+    display.forEach((product, idx) => {
+      bestsellersGrid.appendChild(renderProductCard(product, idx));
+    });
+  }
 
-  grid.innerHTML = rooms
-    .map(
-      (room, idx) => `
-    <a href="${escapeHtml(sanitizeUrl(room.href, `shop.html?room=${encodeURIComponent(room.name)}`))}" class="editorial-card" data-reveal data-reveal-delay="${(idx % 4) + 1}">
-      <div class="editorial-card__media">
-        <img src="${escapeHtml(sanitizeImageUrl(room.image_url))}" alt="${escapeHtml(room.name)}" class="editorial-card__img" loading="lazy">
-      </div>
-      <div class="editorial-card__scrim"></div>
-      <div class="editorial-card__content">
-        <span class="editorial-card__eyebrow">${escapeHtml(room.eyebrow || '')}</span>
-        <h3 class="editorial-card__title">${escapeHtml(room.name)}</h3>
-      </div>
-    </a>
-  `
-    )
-    .join('');
+  const almirahs = products.filter((p) => p.category_slug === 'almirah-wardrobe');
+  const beds = products.filter((p) => p.category_slug === 'beds-mattresses');
+  const living = products.filter((p) =>
+    ['mandir-pooja', 'sofa-seating', 'dining-chairs', 'alna-shoerack'].includes(p.category_slug)
+  );
+
+  renderProductSlice('home-almirah-grid', almirahs.length ? almirahs : products, 4);
+  renderProductSlice('home-beds-grid', beds.length ? beds : products, 4);
+  renderProductSlice('home-living-grid', living.length ? living : products, 8);
 }
 
 function applyCraftStory(story) {
@@ -162,7 +167,7 @@ function applyCraftStory(story) {
   const lead = document.getElementById('craft-lead');
   const pillarsEl = document.getElementById('craft-pillars-list');
 
-  if (img && story.image_url) img.src = sanitizeImageUrl(story.image_url, 'assets/images/craftsmanship-atelier.jpg');
+  if (img && story.image_url) img.src = sanitizeImageUrl(story.image_url, 'assets/images/prod-steel-almirah.jpg');
   if (eyebrow) eyebrow.textContent = story.eyebrow || '';
   if (heading) heading.textContent = story.title || '';
   if (lead) lead.textContent = story.lead || '';
@@ -201,42 +206,6 @@ function renderTestimonials(testimonials = []) {
   `
     )
     .join('');
-}
-
-function applyShowroomSection(showroom) {
-  if (!showroom) return;
-  const img = document.getElementById('home-showroom-img');
-  const eyebrow = document.getElementById('home-showroom-eyebrow');
-  const heading = document.getElementById('showroom-heading');
-  const lead = document.getElementById('home-showroom-lead');
-  const addr = document.getElementById('home-showroom-address');
-  const hours = document.getElementById('home-showroom-hours');
-
-  if (img && showroom.showroomImageUrl) img.src = sanitizeImageUrl(showroom.showroomImageUrl, 'assets/images/hero-steel-showroom.jpg');
-  if (eyebrow) eyebrow.textContent = showroom.showroomQuarter || 'Baguihati Showroom';
-  if (heading) heading.textContent = showroom.showroomHeadline || 'Visit Our Baguihati Showroom';
-  if (lead) lead.textContent = showroom.showroomLead || '';
-  if (addr) {
-    const ownerLine = showroom.proprietorName
-      ? `<br><span style="color:var(--color-stone);font-size:0.86rem;">Proprietor: ${escapeHtml(showroom.proprietorName)}</span>`
-      : '';
-    addr.innerHTML = `${escapeHtml(showroom.showroomAddress || '')}${ownerLine}`;
-  }
-  if (hours) {
-    const phones = [showroom.showroomPhone, showroom.showroomSecondaryPhone]
-      .filter(Boolean)
-      .map((n) => `<a href="tel:${escapeHtml(String(n).replace(/[^\d+]/g, ''))}">${escapeHtml(n)}</a>`)
-      .join(' / ');
-    const emerg = showroom.showroomEmergencyPhone
-      ? `<br><span style="font-size:0.84rem;color:var(--color-stone);">Emergency: <a href="tel:${escapeHtml(String(showroom.showroomEmergencyPhone).replace(/[^\d+]/g, ''))}">${escapeHtml(showroom.showroomEmergencyPhone)}</a></span>`
-      : '';
-    const hoursText = escapeHtml(showroom.showroomHours || '').replace(/\n/g, '<br>');
-    hours.innerHTML = `${hoursText}${phones ? `<br>${phones}` : ''}${emerg}`;
-  }
-  const mapsLink = document.getElementById('home-maps-link');
-  if (mapsLink && showroom.googleMapsUrl) {
-    mapsLink.href = sanitizeUrl(showroom.googleMapsUrl, 'https://maps.app.goo.gl/2VNaWuBj8tJ5LJQ98?g_st=aw');
-  }
 }
 
 initHomePage();

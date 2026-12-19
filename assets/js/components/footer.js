@@ -1,53 +1,99 @@
 /* ==========================================================================
-   Mahabir Furniture — Editorial Footer Component
+   Mahabir Furniture — Warm Sand Footer, Store Location Map & Floating WhatsApp
    ========================================================================== */
 
-import { getLiveShowroomConfig } from '../config.js';
+import { buildWhatsAppUrl, getLiveShowroomConfig } from '../config.js';
 import { getCategories } from '../services/catalogService.js';
 import { getSiteSettings } from '../services/siteSettingsService.js';
-import { escapeHtml, sanitizeImageUrl, sanitizeUrl } from './modal.js';
 import { onLangChange, t } from '../utils/i18n.js';
+import { ICONS } from './icons.js';
+import { escapeHtml, sanitizeImageUrl, sanitizeUrl } from './modal.js';
 
 export function initFooter() {
   const mount = document.getElementById('site-footer-mount');
   if (!mount) return;
+  const isAdminPage = window.location.pathname.includes('admin');
+
+  const mountWhatsAppFloat = (cfg) => {
+    if (isAdminPage) return;
+    let waFloat = document.getElementById('whatsapp-float-btn');
+    if (!waFloat) {
+      waFloat = document.createElement('a');
+      waFloat.id = 'whatsapp-float-btn';
+      waFloat.className = 'whatsapp-float';
+      waFloat.target = '_blank';
+      waFloat.rel = 'noopener noreferrer';
+      waFloat.setAttribute('aria-label', 'Chat with Mahabir Furniture on WhatsApp');
+      waFloat.innerHTML = ICONS.whatsapp;
+      document.body.appendChild(waFloat);
+    }
+    waFloat.href = sanitizeUrl(
+      buildWhatsAppUrl(`Hello ${cfg.brandName || 'Mahabir Furniture'}, I am interested in your steel & home furniture.`),
+      '#'
+    );
+  };
 
   const renderFooter = (cfg, categories = null) => {
     const year = new Date().getFullYear();
     const hoursOneLine = String(cfg.showroomHours || 'Mon – Sun · 10:00 AM – 9:00 PM').replace(/\n+/g, ' · ');
     const telHref = (num) => escapeHtml(String(num || '').replace(/[^\d+]/g, ''));
     const catLinks = Array.isArray(categories) && categories.length
-      ? categories.slice(0, 5).map(
-          (c) => `<li><a href="category.html?slug=${encodeURIComponent(c.slug)}">${escapeHtml(c.name)}</a></li>`
+      ? categories.slice(0, 6).map(
+          (c) => `<li><a href="category?slug=${encodeURIComponent(c.slug)}">${escapeHtml(c.name)}</a></li>`
         ).join('')
       : `
-        <li><a href="category.html?slug=seating">Seating &amp; Sofas</a></li>
-        <li><a href="category.html?slug=dining-tables">Dining &amp; Tables</a></li>
-        <li><a href="category.html?slug=bedroom">Bedroom Suites</a></li>
-        <li><a href="category.html?slug=storage">Storage &amp; Credenzas</a></li>
-        <li><a href="category.html?slug=lighting">Lighting &amp; Accents</a></li>
+        <li><a href="category?slug=almirah-wardrobe">Almirah, Wardrobe &amp; Chester</a></li>
+        <li><a href="category?slug=beds-mattresses">Steel, Iron &amp; Box Beds</a></li>
+        <li><a href="category?slug=sofa-seating">Sofa &amp; Sofa Cum Bed</a></li>
+        <li><a href="category?slug=mandir-pooja">Mandir &amp; Pooja Units</a></li>
       `;
 
     const mapsHref = sanitizeUrl(
       cfg.googleMapsUrl || 'https://maps.app.goo.gl/2VNaWuBj8tJ5LJQ98?g_st=aw',
       'https://maps.app.goo.gl/2VNaWuBj8tJ5LJQ98?g_st=aw'
     );
+    const mapsEmbed = sanitizeUrl(
+      cfg.googleMapsEmbedUrl || 'https://www.google.com/maps?q=Mahabir+Furniture,+Jagatpur+Main+Rd,+Hatiara,+Kestopur,+Kolkata,+West+Bengal+700159&output=embed',
+      ''
+    );
 
     mount.innerHTML = `
       <footer class="site-footer">
         <div class="container">
+          <div class="footer-location-band">
+            <div>
+              <h2 style="font-size:1.5rem;font-weight:700;">${escapeHtml(t('store_location', 'Store Location'))}</h2>
+              <p style="font-size:0.84rem;color:var(--color-stone);margin-top:0.35rem;">Prop: ${escapeHtml(cfg.proprietorName || 'Bapi Dey')}</p>
+            </div>
+            <div>
+              <a href="${escapeHtml(mapsHref)}" target="_blank" rel="noopener noreferrer" style="font-weight:600;text-decoration:underline;text-underline-offset:3px;">
+                ${escapeHtml(cfg.showroomAddress || "Baguihati, Jagatpur Roy's Market, Kol - 59")}
+              </a>
+              <p style="font-size:0.84rem;color:var(--color-stone);margin-top:0.45rem;">${escapeHtml(hoursOneLine)}</p>
+              <div style="margin-top:0.85rem;">
+                <a href="${escapeHtml(mapsHref)}" target="_blank" rel="noopener noreferrer" class="btn btn--primary btn--pill btn--sm">
+                  ${escapeHtml(t('get_directions', 'Get directions'))}
+                </a>
+              </div>
+            </div>
+            <div class="footer-location-map">
+              ${mapsEmbed ? `<iframe title="Mahabir Furniture Baguihati Location" src="${escapeHtml(mapsEmbed)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>` : ''}
+            </div>
+            <div style="justify-self:end;">
+              <img src="${escapeHtml(sanitizeImageUrl(cfg.logoUrl, 'assets/images/logo-mahabir.jpg'))}" alt="${escapeHtml(cfg.brandName)} logo" style="width:76px;height:76px;object-fit:cover;border-radius:10px;border:1px solid var(--border-hairline);">
+            </div>
+          </div>
+
           <div class="footer-grid">
             <div>
-              <img src="${escapeHtml(sanitizeImageUrl(cfg.logoUrl, 'assets/images/logo-mahabir.jpg'))}" alt="${escapeHtml(cfg.brandName)} logo" style="width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid rgba(182,154,104,0.35);margin-bottom:1rem;">
               <div class="footer-brand__title">${escapeHtml(cfg.brandName)}</div>
               <p class="footer-brand__desc">${escapeHtml(cfg.footerDescription || '')}</p>
-              ${cfg.proprietorName ? `<p style="font-size:0.82rem;color:var(--color-muted-gold);margin-top:0.75rem;">Proprietor: ${escapeHtml(cfg.proprietorName)}</p>` : ''}
             </div>
 
             <div>
               <h3 class="footer-col__title">${escapeHtml(t('footer_collections'))}</h3>
               <ul class="footer-links">
-                <li><a href="shop.html">${escapeHtml(t('sec_collections_cta'))}</a></li>
+                <li><a href="shop">${escapeHtml(t('sec_collections_cta'))}</a></li>
                 ${catLinks}
               </ul>
             </div>
@@ -55,29 +101,29 @@ export function initFooter() {
             <div>
               <h3 class="footer-col__title">${escapeHtml(t('footer_services'))}</h3>
               <ul class="footer-links">
-                <li><a href="about.html">${escapeHtml(t('footer_craft'))}</a></li>
-                <li><a href="contact.html">${escapeHtml(t('footer_visit'))}</a></li>
-                <li><a href="wishlist.html">${escapeHtml(t('footer_wishlist'))}</a></li>
-                <li><a href="cart.html">${escapeHtml(t('footer_cart'))}</a></li>
-                <li><a href="admin.html">${escapeHtml(t('footer_admin'))}</a></li>
+                <li><a href="about">${escapeHtml(t('footer_craft'))}</a></li>
+                <li><a href="contact">${escapeHtml(t('footer_visit'))}</a></li>
+                <li><a href="wishlist">${escapeHtml(t('footer_wishlist'))}</a></li>
+                <li><a href="cart">${escapeHtml(t('footer_cart'))}</a></li>
+                <li><a href="admin">${escapeHtml(t('footer_admin'))}</a></li>
               </ul>
             </div>
 
             <div>
-              <h3 class="footer-col__title">Baguihati Showroom</h3>
+              <h3 class="footer-col__title">${escapeHtml(t('direct_contact', 'Direct Contact'))}</h3>
               <ul class="footer-links">
-                <li><span>${escapeHtml(cfg.showroomAddress)}</span></li>
                 ${cfg.showroomPhone ? `<li><a href="tel:${telHref(cfg.showroomPhone)}">${escapeHtml(cfg.showroomPhone)}</a></li>` : ''}
                 ${cfg.showroomSecondaryPhone ? `<li><a href="tel:${telHref(cfg.showroomSecondaryPhone)}">${escapeHtml(cfg.showroomSecondaryPhone)}</a></li>` : ''}
-                ${cfg.showroomEmergencyPhone ? `<li><a href="tel:${telHref(cfg.showroomEmergencyPhone)}">Emergency (${escapeHtml(cfg.proprietorName || 'Bapi Dey')}): ${escapeHtml(cfg.showroomEmergencyPhone)}</a></li>` : ''}
+                ${cfg.showroomEmergencyPhone ? `<li><a href="tel:${telHref(cfg.showroomEmergencyPhone)}">Emergency: ${escapeHtml(cfg.showroomEmergencyPhone)}</a></li>` : ''}
                 ${cfg.showroomEmail ? `<li><a href="mailto:${escapeHtml(cfg.showroomEmail)}">${escapeHtml(cfg.showroomEmail)}</a></li>` : ''}
-                <li><span>${escapeHtml(hoursOneLine)}</span></li>
-                <li><a href="${escapeHtml(mapsHref)}" target="_blank" rel="noopener noreferrer" style="color:var(--color-muted-gold);">${escapeHtml(t('open_google_maps'))} ↗</a></li>
+                <li><a href="${escapeHtml(mapsHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t('open_google_maps'))} ↗</a></li>
               </ul>
             </div>
           </div>
+        </div>
 
-          <div class="footer-bottom">
+        <div class="footer-utilities-bar">
+          <div class="container footer-bottom">
             <span>&copy; ${year} ${escapeHtml(cfg.brandName)}. ${escapeHtml(t('footer_rights'))}</span>
             <span>${escapeHtml(cfg.emiOffer || '0% Interest & Down Payment with EMI Facility on Purchase')}</span>
             <span class="footer-credit">${escapeHtml(t('footer_developed_by'))} <a href="https://www.linkedin.com/in/palas-das-04b435395" target="_blank" rel="noopener noreferrer"><strong>Palas</strong></a></span>
@@ -85,6 +131,7 @@ export function initFooter() {
         </div>
       </footer>
     `;
+    mountWhatsAppFloat(cfg);
   };
 
   let latestCfg = getLiveShowroomConfig();

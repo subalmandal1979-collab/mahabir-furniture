@@ -37,9 +37,9 @@ async function initCategoryPage() {
 
     const switcher = document.getElementById('category-switcher');
     switcher.innerHTML = `
-      <a href="category.html" class="admin-tab ${!currentCat ? 'is-active' : ''}">All Categories</a>
+      <a href="category" class="admin-tab ${!currentCat ? 'is-active' : ''}">All Categories</a>
       ${categories.map((c) => `
-        <a href="category.html?slug=${encodeURIComponent(c.slug)}" class="admin-tab ${currentCat?.slug === c.slug ? 'is-active' : ''}">
+        <a href="category?slug=${encodeURIComponent(c.slug)}" class="admin-tab ${currentCat?.slug === c.slug ? 'is-active' : ''}">
           ${escapeHtml(c.name)}
         </a>
       `).join('')}
@@ -62,7 +62,7 @@ async function initCategoryPage() {
           <div class="state-panel" style="grid-column:1/-1;">
             <h2 class="state-panel__title">No Pieces in This Filter</h2>
             <p class="state-panel__desc">Adjust the price filter above or explore our full atelier archive.</p>
-            <a href="shop.html" class="btn btn--outline btn--sm">Explore Shop All</a>
+            <a href="shop" class="btn btn--outline btn--sm">Explore Shop All</a>
           </div>
         `;
         return;

@@ -109,7 +109,11 @@ export function sanitizeUrl(url, fallback = '#') {
   if (!raw) return fallback;
   const compact = raw.replace(/[\u0000-\u0020]+/g, '');
   if (compact.startsWith('//')) return fallback;
-  if (!/^[a-z][a-z0-9+.-]*:/i.test(compact)) return raw;
+  const cleanHtmlUrl = (val) =>
+    val
+      .replace(/^index\.html([?#].*)?$/i, (_, q) => (q ? `/${q}` : '/'))
+      .replace(/^(shop|category|product|about|contact|cart|wishlist|admin)\.html([?#].*)?$/i, '$1$2');
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(compact)) return cleanHtmlUrl(raw);
   if (/^(https?:|mailto:|tel:)/i.test(compact)) return raw;
   return fallback;
 }

@@ -28,7 +28,7 @@ function renderCart() {
       <div class="state-panel">
         <h2 class="state-panel__title">${escapeHtml(t('cart_empty_title'))}</h2>
         <p class="state-panel__desc">${escapeHtml(t('cart_empty_desc'))}</p>
-        <a href="shop.html" class="btn btn--primary">${escapeHtml(t('cart_explore'))}</a>
+        <a href="shop" class="btn btn--primary">${escapeHtml(t('cart_explore'))}</a>
       </div>
     `;
     return;
@@ -46,11 +46,11 @@ function renderCart() {
       <div>
         ${cart.map((item, idx) => `
           <div class="cart-item" data-idx="${idx}">
-            <a href="product.html?slug=${encodeURIComponent(item.slug)}">
+            <a href="product?slug=${encodeURIComponent(item.slug)}">
               <img src="${escapeHtml(sanitizeImageUrl(item.image))}" alt="${escapeHtml(item.name)}" class="cart-item__img" data-fallback="assets/images/prod-steel-almirah.jpg">
             </a>
             <div>
-              <a href="product.html?slug=${encodeURIComponent(item.slug)}" class="product-card__title">${escapeHtml(item.name)}</a>
+              <a href="product?slug=${encodeURIComponent(item.slug)}" class="product-card__title">${escapeHtml(item.name)}</a>
               <p style="font-size:0.82rem;color:var(--color-stone);margin-top:0.25rem;">Finish: ${escapeHtml(item.variant)}</p>
               ${item.dimensions ? `<p style="font-size:0.78rem;color:var(--color-stone);">${escapeHtml(item.dimensions)}</p>` : ''}
               <div style="display:flex;align-items:center;gap:1rem;margin-top:1rem;">

@@ -31,6 +31,7 @@ async function initShopPage() {
   state.query = params.get('q') || '';
   state.category = params.get('category') || '';
   state.room = params.get('room') || '';
+  state.sort = params.get('sort') || 'featured';
 
   const searchEl = document.getElementById('shop-search');
   searchEl.value = state.query;

@@ -26,7 +26,7 @@ function renderWishlist() {
       <div class="state-panel">
         <h2 class="state-panel__title">${escapeHtml(t('wish_empty_title'))}</h2>
         <p class="state-panel__desc">${escapeHtml(t('wish_empty_desc'))}</p>
-        <a href="shop.html" class="btn btn--primary">${escapeHtml(t('wish_explore'))}</a>
+        <a href="shop" class="btn btn--primary">${escapeHtml(t('wish_explore'))}</a>
       </div>
     `;
     return;
@@ -37,7 +37,7 @@ function renderWishlist() {
       ${items.map((item) => `
         <article class="product-card">
           <div class="product-card__media">
-            <a href="product.html?slug=${encodeURIComponent(item.slug)}">
+            <a href="product?slug=${encodeURIComponent(item.slug)}">
               <img src="${escapeHtml(sanitizeImageUrl(item.image))}" alt="${escapeHtml(item.name)}" class="product-card__img" loading="lazy" data-fallback="assets/images/prod-steel-almirah.jpg">
             </a>
             <button type="button" class="product-card__wishlist is-active" data-remove-wish="${escapeHtml(item.id)}" aria-label="Remove ${escapeHtml(item.name)} from wishlist">
@@ -49,7 +49,7 @@ function renderWishlist() {
               <span>${escapeHtml(item.category_name || 'Showroom')}</span>
               <span>${formatPrice(item.price)}</span>
             </div>
-            <a href="product.html?slug=${encodeURIComponent(item.slug)}" class="product-card__title">${escapeHtml(item.name)}</a>
+            <a href="product?slug=${encodeURIComponent(item.slug)}" class="product-card__title">${escapeHtml(item.name)}</a>
             <p style="font-size:0.82rem;color:var(--color-stone);margin-bottom:0.75rem;">${escapeHtml(item.dimensions || '')}</p>
             <button type="button" class="btn btn--outline btn--sm btn--block" data-move-cart="${escapeHtml(item.id)}">${escapeHtml(t('wish_move_cart'))}</button>
           </div>
