@@ -25,10 +25,12 @@
 
 .site-header--solid,
 .site-header.is-scrolled {
-  background-color: rgba(247, 244, 238, 0.96);
+  background-color: rgba(247, 244, 238, 0.97);
+  background-image: none;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   color: var(--color-charcoal);
+  text-shadow: none;
   border-bottom-color: var(--border-hairline);
 }
 
