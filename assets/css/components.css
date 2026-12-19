@@ -298,7 +298,7 @@
 .editorial-card__scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(20, 18, 16, 0.04) 40%, rgba(20, 18, 16, 0.72) 100%);
+  background: linear-gradient(180deg, rgba(14, 12, 10, 0.08) 25%, rgba(14, 12, 10, 0.58) 64%, rgba(14, 12, 10, 0.92) 100%);
   pointer-events: none;
 }
 
@@ -309,13 +309,15 @@
   bottom: 0;
   padding: clamp(1.25rem, 2.5vw, 2rem);
   color: var(--color-ivory);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
 }
 
 .editorial-card__eyebrow {
-  font-size: 0.66rem;
-  letter-spacing: 0.2em;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--color-muted-gold);
+  color: #E4C892;
 }
 
 .editorial-card__title {

@@ -18,8 +18,9 @@
 }
 
 .site-header--transparent {
-  background: linear-gradient(180deg, rgba(20, 18, 16, 0.54) 0%, rgba(20, 18, 16, 0) 100%);
+  background: linear-gradient(180deg, rgba(16, 14, 12, 0.78) 0%, rgba(16, 14, 12, 0.34) 70%, rgba(16, 14, 12, 0) 100%);
   color: var(--color-ivory);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
 }
 
 .site-header--solid,
@@ -414,7 +415,7 @@
 .footer-brand__desc {
   margin-top: var(--space-4);
   font-size: var(--text-sm);
-  color: rgba(247, 244, 238, 0.72);
+  color: rgba(247, 244, 238, 0.84);
   max-width: 34ch;
   line-height: 1.75;
 }
@@ -435,9 +436,10 @@
   gap: 0.72rem;
 }
 
-.footer-links a {
+.footer-links a,
+.footer-links span {
   font-size: var(--text-sm);
-  color: rgba(247, 244, 238, 0.8);
+  color: rgba(247, 244, 238, 0.88);
   transition: color var(--duration-fast) ease;
 }
 
@@ -453,7 +455,7 @@
   justify-content: space-between;
   gap: var(--space-4);
   font-size: var(--text-xs);
-  color: rgba(247, 244, 238, 0.56);
+  color: rgba(247, 244, 238, 0.78);
 }
 
 /* Modal */
