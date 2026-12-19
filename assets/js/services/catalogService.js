@@ -276,3 +276,50 @@ export async function deleteBanner(bannerId) {
   const existing = readLocal(LOCAL_BANNERS_KEY, SEED_BANNERS);
   writeLocal(LOCAL_BANNERS_KEY, existing.filter((b) => b.id !== bannerId));
 }
+
+export async function syncSeedCatalogToBackend() {
+  if (isSupabaseConfigured()) {
+    const supabase = await getSupabaseClient();
+    if (supabase) {
+      // Remove legacy demo SKUs/categories cleanly so the steel showroom catalog replaces them
+      const { error: delProdErr } = await supabase.from('products').delete().like('sku', 'MF-%');
+      if (delProdErr) throw delProdErr;
+
+      const { error: delCatErr } = await supabase
+        .from('categories')
+        .delete()
+        .in('slug', ['seating', 'bedroom', 'storage', 'study', 'lighting', 'steel-almirahs', 'steel-beds', 'dining-tables', 'office-study', 'racks-utility']);
+      if (delCatErr) throw delCatErr;
+
+      const catRows = SEED_CATEGORIES.map(({ id, ...rest }) => rest);
+      const { data: savedCats, error: catErr } = await supabase
+        .from('categories')
+        .upsert(catRows, { onConflict: 'slug' })
+        .select();
+      if (catErr) throw catErr;
+
+      const catIdBySlug = new Map((savedCats || []).map((c) => [c.slug, c.id]));
+
+      const bannerRows = SEED_BANNERS.map(({ id, ...rest }) => rest);
+      const { error: banErr } = await supabase
+        .from('homepage_banners')
+        .upsert(bannerRows, { onConflict: 'slot' });
+      if (banErr) throw banErr;
+
+      const prodRows = SEED_PRODUCTS.map(({ id, category_name, ...rest }) => ({
+        ...rest,
+        category_id: catIdBySlug.get(rest.category_slug) || null,
+      }));
+      const { error: prodErr } = await supabase
+        .from('products')
+        .upsert(prodRows, { onConflict: 'slug' });
+      if (prodErr) throw prodErr;
+
+      return;
+    }
+  }
+
+  writeLocal(LOCAL_CATEGORIES_KEY, structuredClone(SEED_CATEGORIES));
+  writeLocal(LOCAL_BANNERS_KEY, structuredClone(SEED_BANNERS));
+  writeLocal(LOCAL_PRODUCTS_KEY, structuredClone(SEED_PRODUCTS));
+}

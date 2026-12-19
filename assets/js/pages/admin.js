@@ -17,6 +17,7 @@ import {
   getCategories,
   getProducts,
   slugify,
+  syncSeedCatalogToBackend,
   upsertBanner,
   upsertCategory,
   upsertProduct,
@@ -1406,6 +1407,7 @@ function renderSettingsTab(panel, root, session) {
             Download a complete JSON snapshot of your products, categories, banners, editorial content, and enquiries, or restore default editorial copy.
           </p>
         </div>
+        <button type="button" class="btn btn--primary" id="sync-steel-catalog-btn">Sync Steel Furniture Catalog &amp; Photos</button>
         <button type="button" class="btn btn--outline" id="export-json-btn">Download Full JSON Backup</button>
         <button type="button" class="btn btn--outline" id="reset-settings-btn" style="color:var(--color-danger);border-color:var(--color-danger);">
           Reset Editorial Settings to Defaults
@@ -1454,6 +1456,23 @@ function renderSettingsTab(panel, root, session) {
       showToast('Showroom & Brand settings saved.');
     } catch (err) {
       showToast(err.message || 'Failed to save settings.', 'error');
+    }
+  });
+
+  document.getElementById('sync-steel-catalog-btn').addEventListener('click', async () => {
+    if (!confirm('Replace legacy demo items in Supabase with the 14 Steel & Home Furniture products, 6 categories, and new showroom photos?')) return;
+    const btn = document.getElementById('sync-steel-catalog-btn');
+    btn.disabled = true;
+    btn.textContent = 'Syncing Catalog...';
+    try {
+      await syncSeedCatalogToBackend();
+      await loadAllAdminData();
+      renderDashboard(root, session);
+      showToast('Steel Furniture catalog & photos synced to database!');
+    } catch (err) {
+      showToast(err.message || 'Catalog sync failed.', 'error');
+      btn.disabled = false;
+      btn.textContent = 'Sync Steel Furniture Catalog & Photos';
     }
   });
 

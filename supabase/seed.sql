@@ -3,24 +3,20 @@
 -- Baguihati, Jagatpur Roy's Market, Kol - 59
 -- ============================================================================
 
--- Remove any legacy/conflicting seed products first so re-running is always safe
+-- Remove any legacy/conflicting demo seed products first so re-running is always safe
 DELETE FROM public.products
-WHERE sku IN (
-  'MF-SOF-01', 'MF-CHR-02', 'MF-DIN-03', 'MF-BED-04', 'MF-STG-05', 'MF-STD-06', 'MF-LGT-07', 'MF-TBL-08',
-  'MF-ALM-01', 'MF-ALM-02', 'MF-ALM-03', 'MF-BED-05', 'MF-SOF-06', 'MF-SOF-07', 'MF-DIN-08', 'MF-OFC-09', 'MF-UTL-10',
-  'MF-WRD-02', 'MF-CHS-03', 'MF-SBD-04', 'MF-IBD-05', 'MF-PBD-06', 'MF-MAT-07',
-  'MF-SOF-08', 'MF-SCB-09', 'MF-DIN-10', 'MF-CHR-11', 'MF-MND-12', 'MF-ALN-13', 'MF-SHR-14'
-) OR slug IN (
-  'aurelia-curved-boucle-sofa', 'surya-walnut-lounge-chair', 'kashi-architectural-dining-table',
-  'veda-low-profile-platform-bed', 'monolith-fluted-walnut-credenza', 'atelier-architect-writing-desk',
-  'alabaster-brass-pillar-lamp', 'nalanda-walnut-brass-side-table',
-  'maharaja-3-door-mirror-steel-almirah', 'classic-2-door-locker-steel-almirah', 'baguihati-sliding-door-steel-wardrobe',
-  'royal-hydraulic-box-steel-double-bed', 'compact-folding-steel-diwan-single-bed', 'convertible-steel-sofa-cum-bed',
-  'steel-frame-311-living-room-sofa-set', 'stainless-steel-glass-4-seater-dining-set',
-  'heavy-duty-steel-office-table-with-locker', '4-door-lockable-steel-shoe-rack',
-  'steel-almirah', 'wardrobe', 'chester', 'steel-bed', 'iron-bed', 'particle-board-box-bed', 'mattress',
-  'sofa-set', 'sofa-cum-bed', 'dining-set', 'fibre-chair', 'mandir', 'hanging-bars-alna', 'fibre-shoe-rack'
-);
+WHERE sku LIKE 'MF-%'
+   OR slug IN (
+    'aurelia-curved-boucle-sofa', 'surya-walnut-lounge-chair', 'kashi-architectural-dining-table',
+    'veda-low-profile-platform-bed', 'monolith-fluted-walnut-credenza', 'meera-fluted-walnut-credenza',
+    'atelier-architect-writing-desk', 'alabaster-brass-pillar-lamp', 'nalanda-walnut-brass-side-table',
+    'maharaja-3-door-mirror-steel-almirah', 'classic-2-door-locker-steel-almirah', 'baguihati-sliding-door-steel-wardrobe',
+    'royal-hydraulic-box-steel-double-bed', 'compact-folding-steel-diwan-single-bed', 'convertible-steel-sofa-cum-bed',
+    'steel-frame-311-living-room-sofa-set', 'stainless-steel-glass-4-seater-dining-set',
+    'heavy-duty-steel-office-table-with-locker', '4-door-lockable-steel-shoe-rack',
+    'steel-almirah', 'wardrobe', 'chester', 'steel-bed', 'iron-bed', 'particle-board-box-bed', 'mattress',
+    'sofa-set', 'sofa-cum-bed', 'dining-set', 'fibre-chair', 'mandir', 'hanging-bars-alna', 'fibre-shoe-rack'
+  );
 
 DELETE FROM public.categories
 WHERE slug IN ('seating', 'bedroom', 'storage', 'study', 'lighting', 'steel-almirahs', 'steel-beds', 'dining-tables', 'office-study', 'racks-utility');
