@@ -6,7 +6,7 @@ import { buildWhatsAppUrl, formatPrice, getLiveShowroomConfig } from '../config.
 import { getProducts } from '../services/catalogService.js';
 import { getSiteSettings } from '../services/siteSettingsService.js';
 import { getStoreState, removeFromCart, subscribeStore, updateCartQuantity } from '../state/store.js';
-import { applyDomTranslations, getLang, onLangChange, t, toggleLang } from '../utils/i18n.js';
+import { applyDomTranslations, getLang, getLocalizedProduct, onLangChange, t, toggleLang } from '../utils/i18n.js';
 import { ICONS } from './icons.js';
 import { bindImageFallbacks, escapeHtml, sanitizeImageUrl, sanitizeUrl } from './modal.js';
 import { initInteractiveMotion } from './scrollReveal.js';
@@ -47,7 +47,7 @@ export function initNavbar() {
             <img class="header-brand__logo" id="nav-brand-logo" src="${escapeHtml(sanitizeImageUrl(liveCfg.logoUrl, 'assets/images/logo-mahabir.jpg'))}" alt="${escapeHtml(liveCfg.brandName)} logo">
             <span class="header-brand__text">
               <span class="header-brand__name" id="nav-brand-title">${escapeHtml(liveCfg.brandHeaderTitle || 'Mahabir')}</span>
-              <span class="header-brand__sub" id="nav-brand-sub">${escapeHtml(liveCfg.brandHeaderSub || 'Steel Furniture Supplier')}</span>
+              <span class="header-brand__sub" id="nav-brand-sub">${escapeHtml(getLang() === 'bn' && (!liveCfg.brandHeaderSub || liveCfg.brandHeaderSub === 'Steel Furniture Supplier') ? t('nav_brand_sub') : (liveCfg.brandHeaderSub || t('nav_brand_sub')))}</span>
             </span>
           </a>
         </div>
@@ -131,15 +131,31 @@ export function initNavbar() {
     </div>
   `;
 
+  let latestShowroom = liveCfg;
+
   // Language toggle handlers (EN | বাংলা)
   const syncLangButtons = () => {
     const isBn = getLang() === 'bn';
     const hdrBtn = document.getElementById('lang-toggle-btn');
     const drwBtn = document.getElementById('drawer-lang-toggle-btn');
+    const subEl = document.getElementById('nav-brand-sub');
+    const drawerAddr = document.getElementById('drawer-address');
     if (hdrBtn) {
       hdrBtn.innerHTML = `<span class="lang-opt ${!isBn ? 'is-active' : ''}">EN</span><span class="lang-opt ${isBn ? 'is-active' : ''}">বাং</span>`;
     }
     if (drwBtn) drwBtn.textContent = isBn ? 'Switch to English (EN)' : 'বাংলায় দেখুন (বাংলা)';
+    if (subEl) {
+      const customSub = latestShowroom?.brandHeaderSub;
+      subEl.textContent = isBn && (!customSub || customSub === 'Steel Furniture Supplier')
+        ? t('nav_brand_sub')
+        : (customSub || 'Steel Furniture Supplier');
+    }
+    if (drawerAddr) {
+      const customAddr = latestShowroom?.showroomAddress;
+      drawerAddr.textContent = isBn && (!customAddr || customAddr.includes('Baguihati'))
+        ? t('footer_address')
+        : (customAddr || t('footer_address'));
+    }
   };
   document.getElementById('lang-toggle-btn')?.addEventListener('click', () => {
     toggleLang();
@@ -199,22 +215,25 @@ export function initNavbar() {
       return;
     }
 
-    bodyEl.innerHTML = cart.map((item, idx) => `
+    bodyEl.innerHTML = cart.map((item, idx) => {
+      const locName = getLocalizedProduct(item).name;
+      return `
       <div class="cart-drawer__item" data-cd-idx="${idx}">
-        <img src="${escapeHtml(sanitizeImageUrl(item.image))}" alt="${escapeHtml(item.name)}" data-fallback="assets/images/prod-steel-almirah.jpg">
+        <img src="${escapeHtml(sanitizeImageUrl(item.image))}" alt="${escapeHtml(locName)}" data-fallback="assets/images/prod-steel-almirah.jpg">
         <div>
-          <a href="product?slug=${encodeURIComponent(item.slug)}" style="font-weight:600;font-size:0.9rem;">${escapeHtml(item.name)}</a>
+          <a href="product?slug=${encodeURIComponent(item.slug)}" style="font-weight:600;font-size:0.9rem;">${escapeHtml(locName)}</a>
           <div style="font-size:0.76rem;color:var(--color-stone);margin-top:0.15rem;">${escapeHtml(item.variant)}</div>
           <div style="display:flex;align-items:center;gap:0.5rem;margin-top:0.45rem;">
             <button type="button" class="btn btn--outline btn--sm" data-cd-step="-1" style="padding:0.2rem 0.55rem;">-</button>
             <span style="font-size:0.82rem;font-weight:600;">${item.quantity}</span>
             <button type="button" class="btn btn--outline btn--sm" data-cd-step="1" style="padding:0.2rem 0.55rem;">+</button>
-            <button type="button" data-cd-rm style="margin-left:auto;font-size:0.74rem;color:var(--color-danger);">Remove</button>
+            <button type="button" data-cd-rm style="margin-left:auto;font-size:0.74rem;color:var(--color-danger);">${escapeHtml(t('cart_remove'))}</button>
           </div>
         </div>
         <div style="font-weight:700;font-size:0.88rem;">${formatPrice(item.price * item.quantity)}</div>
       </div>
-    `).join('');
+    `;
+    }).join('');
     bindImageFallbacks(bodyEl);
 
     bodyEl.querySelectorAll('.cart-drawer__item').forEach((row) => {
@@ -237,7 +256,7 @@ export function initNavbar() {
         <span>${escapeHtml(t('cart_est_total'))}</span>
         <span>${formatPrice(cartSubtotal)}</span>
       </div>
-      <a href="cart" class="btn btn--primary btn--block">View Full Cart &amp; PDF Quote</a>
+      <a href="cart" class="btn btn--primary btn--block">${escapeHtml(t('cart_view_full'))}</a>
       <a href="${escapeHtml(sanitizeUrl(waUrl))}" target="_blank" rel="noopener noreferrer" class="btn btn--outline btn--block">${escapeHtml(t('cart_send_wa'))}</a>
     `;
   };
@@ -253,6 +272,7 @@ export function initNavbar() {
     });
     renderCartDrawer();
   });
+  onLangChange(() => renderCartDrawer());
 
   openBtn?.addEventListener('click', () => setDrawer(true));
   closeBtn?.addEventListener('click', () => setDrawer(false));
@@ -305,18 +325,21 @@ export function initNavbar() {
       return;
     }
 
-    searchResults.innerHTML = matches.map((p) => `
+    searchResults.innerHTML = matches.map((p) => {
+      const loc = getLocalizedProduct(p);
+      return `
       <a href="product?slug=${encodeURIComponent(p.slug)}" class="product-card" style="gap:0.65rem;">
         <div class="product-card__media" style="aspect-ratio:4/4;">
-          <img src="${escapeHtml(sanitizeImageUrl(p.images?.[0]))}" alt="${escapeHtml(p.name)}" class="product-card__img" loading="lazy">
+          <img src="${escapeHtml(sanitizeImageUrl(p.images?.[0]))}" alt="${escapeHtml(loc.name)}" class="product-card__img" loading="lazy">
         </div>
         <div>
-          <div class="product-card__meta"><span>${escapeHtml(p.category_name)}</span></div>
-          <div class="product-card__title" style="font-size:1.05rem;">${escapeHtml(p.name)}</div>
+          <div class="product-card__meta"><span>${escapeHtml(t(`cat_${p.category_slug}`, p.category_name))}</span></div>
+          <div class="product-card__title" style="font-size:1.05rem;">${escapeHtml(loc.name)}</div>
           <div class="product-card__price">${formatPrice(p.price)}</div>
         </div>
       </a>
-    `).join('');
+    `;
+    }).join('');
   };
 
   searchOpenBtn?.addEventListener('click', () => setSearch(true));
@@ -339,18 +362,16 @@ export function initNavbar() {
   getSiteSettings()
     .then(({ showroom }) => {
       if (!showroom) return;
+      latestShowroom = { ...liveCfg, ...showroom };
       const logoEl = document.getElementById('nav-brand-logo');
       const titleEl = document.getElementById('nav-brand-title');
-      const subEl = document.getElementById('nav-brand-sub');
       const drawerBrand = document.getElementById('drawer-brand-eyebrow');
-      const drawerAddr = document.getElementById('drawer-address');
       const drawerPhone = document.getElementById('drawer-phone');
       if (logoEl && showroom.logoUrl) logoEl.src = sanitizeImageUrl(showroom.logoUrl, 'assets/images/logo-mahabir.jpg');
       if (titleEl) titleEl.textContent = showroom.brandHeaderTitle || 'Mahabir';
-      if (subEl) subEl.textContent = showroom.brandHeaderSub || 'Steel Furniture Supplier';
       if (drawerBrand) drawerBrand.textContent = showroom.brandName || 'Mahabir Furniture';
-      if (drawerAddr) drawerAddr.textContent = showroom.showroomAddress || '';
       if (drawerPhone) drawerPhone.textContent = showroom.showroomPhone || '';
+      syncLangButtons();
     })
     .catch(() => {});
 }

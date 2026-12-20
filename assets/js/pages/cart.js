@@ -10,7 +10,7 @@ import { initNavbar } from '../components/navbar.js';
 import { openBrandedQuotationModal } from '../components/quotationPrint.js';
 import { submitEnquiry } from '../services/enquiryService.js';
 import { clearCart, getStoreState, removeFromCart, subscribeStore, updateCartQuantity } from '../state/store.js';
-import { onLangChange, t } from '../utils/i18n.js';
+import { getLocalizedProduct, onLangChange, t } from '../utils/i18n.js';
 
 function initCartPage() {
   initNavbar();
@@ -44,14 +44,16 @@ function renderCart() {
   root.innerHTML = `
     <div class="cart-layout">
       <div>
-        ${cart.map((item, idx) => `
+        ${cart.map((item, idx) => {
+          const locName = getLocalizedProduct(item).name;
+          return `
           <div class="cart-item" data-idx="${idx}">
             <a href="product?slug=${encodeURIComponent(item.slug)}">
-              <img src="${escapeHtml(sanitizeImageUrl(item.image))}" alt="${escapeHtml(item.name)}" class="cart-item__img" data-fallback="assets/images/prod-steel-almirah.jpg">
+              <img src="${escapeHtml(sanitizeImageUrl(item.image))}" alt="${escapeHtml(locName)}" class="cart-item__img" data-fallback="assets/images/prod-steel-almirah.jpg">
             </a>
             <div>
-              <a href="product?slug=${encodeURIComponent(item.slug)}" class="product-card__title">${escapeHtml(item.name)}</a>
-              <p style="font-size:0.82rem;color:var(--color-stone);margin-top:0.25rem;">Finish: ${escapeHtml(item.variant)}</p>
+              <a href="product?slug=${encodeURIComponent(item.slug)}" class="product-card__title">${escapeHtml(locName)}</a>
+              <p style="font-size:0.82rem;color:var(--color-stone);margin-top:0.25rem;">${escapeHtml(t('cart_finish'))}: ${escapeHtml(item.variant)}</p>
               ${item.dimensions ? `<p style="font-size:0.78rem;color:var(--color-stone);">${escapeHtml(item.dimensions)}</p>` : ''}
               <div style="display:flex;align-items:center;gap:1rem;margin-top:1rem;">
                 <div class="qty-stepper" style="width:110px;height:38px;">
@@ -59,15 +61,16 @@ function renderCart() {
                   <span>${item.quantity}</span>
                   <button type="button" data-qty-step="1" aria-label="Increase quantity">+</button>
                 </div>
-                <button type="button" class="header-action-btn" data-remove-item aria-label="Remove ${escapeHtml(item.name)}" style="font-size:0.7rem;color:var(--color-stone);">
+                <button type="button" class="header-action-btn" data-remove-item aria-label="Remove ${escapeHtml(locName)}" style="font-size:0.7rem;color:var(--color-stone);">
                   ${ICONS.trash}
-                  <span>Remove</span>
+                  <span>${escapeHtml(t('cart_remove'))}</span>
                 </button>
               </div>
             </div>
             <div style="font-weight:600;">${formatPrice(item.price * item.quantity)}</div>
           </div>
-        `).join('')}
+        `;
+        }).join('')}
       </div>
 
       <aside class="cart-summary">
@@ -78,8 +81,8 @@ function renderCart() {
           <span>${formatPrice(cartSubtotal)}</span>
         </div>
         <div class="cart-summary__row">
-          <span>Local Delivery &amp; Fitting</span>
-          <span>Confirmed on Call</span>
+          <span>${escapeHtml(t('cart_delivery_label'))}</span>
+          <span>${escapeHtml(t('cart_delivery_val'))}</span>
         </div>
         <div class="cart-summary__row cart-summary__total">
           <span>${escapeHtml(t('cart_est_total'))}</span>

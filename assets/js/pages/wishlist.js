@@ -8,7 +8,7 @@ import { ICONS } from '../components/icons.js';
 import { bindImageFallbacks, escapeHtml, sanitizeImageUrl, showToast } from '../components/modal.js';
 import { initNavbar } from '../components/navbar.js';
 import { addToCart, getWishlist, removeFromWishlist, subscribeStore } from '../state/store.js';
-import { onLangChange, t } from '../utils/i18n.js';
+import { getLocalizedProduct, onLangChange, t } from '../utils/i18n.js';
 
 function initWishlistPage() {
   initNavbar();
@@ -34,27 +34,31 @@ function renderWishlist() {
 
   root.innerHTML = `
     <div class="grid grid--3">
-      ${items.map((item) => `
+      ${items.map((item) => {
+        const locName = getLocalizedProduct(item).name;
+        const catLabel = item.category_slug ? t(`cat_${item.category_slug}`, item.category_name || 'Showroom') : (item.category_name || 'Showroom');
+        return `
         <article class="product-card">
           <div class="product-card__media">
             <a href="product?slug=${encodeURIComponent(item.slug)}">
-              <img src="${escapeHtml(sanitizeImageUrl(item.image))}" alt="${escapeHtml(item.name)}" class="product-card__img" loading="lazy" data-fallback="assets/images/prod-steel-almirah.jpg">
+              <img src="${escapeHtml(sanitizeImageUrl(item.image))}" alt="${escapeHtml(locName)}" class="product-card__img" loading="lazy" data-fallback="assets/images/prod-steel-almirah.jpg">
             </a>
-            <button type="button" class="product-card__wishlist is-active" data-remove-wish="${escapeHtml(item.id)}" aria-label="Remove ${escapeHtml(item.name)} from wishlist">
+            <button type="button" class="product-card__wishlist is-active" data-remove-wish="${escapeHtml(item.id)}" aria-label="Remove ${escapeHtml(locName)} from wishlist">
               ${ICONS.close}
             </button>
           </div>
           <div class="product-card__body">
             <div class="product-card__meta">
-              <span>${escapeHtml(item.category_name || 'Showroom')}</span>
+              <span>${escapeHtml(catLabel)}</span>
               <span>${formatPrice(item.price)}</span>
             </div>
-            <a href="product?slug=${encodeURIComponent(item.slug)}" class="product-card__title">${escapeHtml(item.name)}</a>
+            <a href="product?slug=${encodeURIComponent(item.slug)}" class="product-card__title">${escapeHtml(locName)}</a>
             <p style="font-size:0.82rem;color:var(--color-stone);margin-bottom:0.75rem;">${escapeHtml(item.dimensions || '')}</p>
             <button type="button" class="btn btn--outline btn--sm btn--block" data-move-cart="${escapeHtml(item.id)}">${escapeHtml(t('wish_move_cart'))}</button>
           </div>
         </article>
-      `).join('')}
+      `;
+      }).join('')}
     </div>
   `;
   bindImageFallbacks(root);

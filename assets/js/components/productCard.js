@@ -6,7 +6,7 @@ import { formatPrice } from '../config.js';
 import { addToCart, isInWishlist, toggleWishlist } from '../state/store.js';
 import { ICONS } from './icons.js';
 import { bindImageFallbacks, escapeHtml, sanitizeImageUrl, showToast } from './modal.js';
-import { t } from '../utils/i18n.js';
+import { getLocalizedCategoryLabel, getLocalizedProduct, t } from '../utils/i18n.js';
 
 export function formatStockLabel(status) {
   switch (status) {
@@ -19,10 +19,12 @@ export function formatStockLabel(status) {
 }
 
 export function renderProductCard(product, index = 0) {
+  const loc = getLocalizedProduct(product);
   const fallbackImg = 'assets/images/prod-steel-almirah.jpg';
   const primaryImg = sanitizeImageUrl(product.images?.[0], fallbackImg);
   const wished = isInWishlist(product.id);
   const href = `product?slug=${encodeURIComponent(product.slug)}`;
+  const catLabel = getLocalizedCategoryLabel(product.category_slug, product.category_name);
 
   const hasSale = Number(product.mrp_price || 0) > Number(product.price || 0);
   const discountPct = hasSale
@@ -41,10 +43,10 @@ export function renderProductCard(product, index = 0) {
 
   card.innerHTML = `
     <div class="product-card__media">
-      <a href="${href}" aria-label="View ${escapeHtml(product.name)}">
-        <img class="product-card__img product-card__img--primary" src="${escapeHtml(primaryImg)}" alt="${escapeHtml(product.name)}" loading="lazy" decoding="async" data-fallback="${fallbackImg}">
+      <a href="${href}" aria-label="View ${escapeHtml(loc.name)}">
+        <img class="product-card__img product-card__img--primary" src="${escapeHtml(primaryImg)}" alt="${escapeHtml(loc.name)}" loading="lazy" decoding="async" data-fallback="${fallbackImg}">
       </a>
-      ${hasSale ? `<span class="product-card__sale-badge">Sale</span>` : ''}
+      ${hasSale ? `<span class="product-card__sale-badge">${escapeHtml(t('card_sale', 'Sale'))}</span>` : ''}
       ${product.is_bestseller ? `<span class="product-card__tag">${escapeHtml(t('card_popular', 'Popular'))}</span>` : ''}
       <button type="button" class="product-card__wishlist ${wished ? 'is-active' : ''}" data-wish-btn aria-label="${wished ? 'Remove from wishlist' : 'Save to wishlist'}" aria-pressed="${wished}">
         ${wished ? ICONS.heartFilled : ICONS.heart}
@@ -57,14 +59,14 @@ export function renderProductCard(product, index = 0) {
     </div>
     <div class="product-card__body">
       <div class="product-card__meta">
-        <span>${escapeHtml(product.category_name || product.category_slug)}</span>
+        <span>${escapeHtml(catLabel)}</span>
         <span>${escapeHtml(formatStockLabel(product.stock_status))}</span>
       </div>
-      <a href="${href}" class="product-card__title">${escapeHtml(product.name)}</a>
+      <a href="${href}" class="product-card__title">${escapeHtml(loc.name)}</a>
       <div class="product-card__footer">
         <div class="product-card__price-wrap">
           <span class="product-card__price">${formatPrice(product.price)}</span>
-          ${hasSale ? `<del class="product-card__mrp">${formatPrice(product.mrp_price)}</del><span class="product-card__discount">${discountPct}% OFF</span>` : ''}
+          ${hasSale ? `<del class="product-card__mrp">${formatPrice(product.mrp_price)}</del><span class="product-card__discount">${discountPct}% ${escapeHtml(t('card_off', 'OFF'))}</span>` : ''}
         </div>
         <div class="swatch-row">${swatchesHtml}</div>
       </div>

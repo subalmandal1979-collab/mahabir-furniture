@@ -50,17 +50,24 @@ export function initFooter() {
 
   const renderFooter = (cfg, categories = null) => {
     const year = new Date().getFullYear();
-    const hoursOneLine = String(cfg.showroomHours || 'Mon – Sun · 10:00 AM – 9:00 PM').replace(/\n+/g, ' · ');
+    const isBn = getLang() === 'bn';
+    const rawHours = String(cfg.showroomHours || 'Mon – Sun · 10:00 AM – 9:00 PM').replace(/\n+/g, ' · ');
+    const hoursOneLine = isBn && rawHours.includes('10:00 AM') ? t('footer_hours') : rawHours;
+    const isDefaultAddr = !cfg.showroomAddress || cfg.showroomAddress.includes('Baguihati');
+    const displayAddress = isBn && isDefaultAddr ? t('footer_address') : (cfg.showroomAddress || t('footer_address'));
+    const isDefaultDesc = !cfg.footerDescription || cfg.footerDescription.includes('All Types of Steel Furniture Supplier');
+    const displayDesc = isBn && isDefaultDesc ? t('footer_desc') : (cfg.footerDescription || '');
+    const propName = isBn && (!cfg.proprietorName || cfg.proprietorName === 'Bapi Dey') ? 'বাপি দে' : (cfg.proprietorName || 'Bapi Dey');
     const telHref = (num) => escapeHtml(String(num || '').replace(/[^\d+]/g, ''));
     const catLinks = Array.isArray(categories) && categories.length
       ? categories.slice(0, 6).map(
-          (c) => `<li><a href="category?slug=${encodeURIComponent(c.slug)}">${escapeHtml(c.name)}</a></li>`
+          (c) => `<li><a href="category?slug=${encodeURIComponent(c.slug)}">${escapeHtml(t(`cat_${c.slug}`, c.name))}</a></li>`
         ).join('')
       : `
-        <li><a href="category?slug=almirah-wardrobe">Almirah, Wardrobe &amp; Chester</a></li>
-        <li><a href="category?slug=beds-mattresses">Steel, Iron &amp; Box Beds</a></li>
-        <li><a href="category?slug=sofa-seating">Sofa &amp; Sofa Cum Bed</a></li>
-        <li><a href="category?slug=mandir-pooja">Mandir &amp; Pooja Units</a></li>
+        <li><a href="category?slug=almirah-wardrobe">${escapeHtml(t('cat_almirah-wardrobe'))}</a></li>
+        <li><a href="category?slug=beds-mattresses">${escapeHtml(t('cat_beds-mattresses'))}</a></li>
+        <li><a href="category?slug=sofa-seating">${escapeHtml(t('cat_sofa-seating'))}</a></li>
+        <li><a href="category?slug=mandir-pooja">${escapeHtml(t('cat_mandir-pooja'))}</a></li>
       `;
 
     const mapsHref = sanitizeUrl(
@@ -78,11 +85,11 @@ export function initFooter() {
           <div class="footer-location-band">
             <div>
               <h2 style="font-size:1.5rem;font-weight:700;">${escapeHtml(t('store_location', 'Store Location'))}</h2>
-              <p style="font-size:0.84rem;color:var(--color-stone);margin-top:0.35rem;">${escapeHtml(t('footer_prop_label', 'Prop'))}: ${escapeHtml(cfg.proprietorName || 'Bapi Dey')}</p>
+              <p style="font-size:0.84rem;color:var(--color-stone);margin-top:0.35rem;">${escapeHtml(t('footer_prop_label', 'Prop'))}: ${escapeHtml(propName)}</p>
             </div>
             <div>
               <a href="${escapeHtml(mapsHref)}" target="_blank" rel="noopener noreferrer" style="font-weight:600;text-decoration:underline;text-underline-offset:3px;">
-                ${escapeHtml(cfg.showroomAddress || "Baguihati, Jagatpur Roy's Market, Kol - 59")}
+                ${escapeHtml(displayAddress)}
               </a>
               <p style="font-size:0.84rem;color:var(--color-stone);margin-top:0.45rem;">${escapeHtml(hoursOneLine)}</p>
               <div style="margin-top:0.85rem;">
@@ -102,7 +109,7 @@ export function initFooter() {
           <div class="footer-grid">
             <div>
               <div class="footer-brand__title">${escapeHtml(cfg.brandName)}</div>
-              <p class="footer-brand__desc">${escapeHtml(cfg.footerDescription || '')}</p>
+              <p class="footer-brand__desc">${escapeHtml(displayDesc)}</p>
             </div>
 
             <div>
@@ -129,7 +136,7 @@ export function initFooter() {
               <ul class="footer-links">
                 ${cfg.showroomPhone ? `<li><a href="tel:${telHref(cfg.showroomPhone)}">${escapeHtml(cfg.showroomPhone)}</a></li>` : ''}
                 ${cfg.showroomSecondaryPhone ? `<li><a href="tel:${telHref(cfg.showroomSecondaryPhone)}">${escapeHtml(cfg.showroomSecondaryPhone)}</a></li>` : ''}
-                ${cfg.showroomEmergencyPhone ? `<li><a href="tel:${telHref(cfg.showroomEmergencyPhone)}">Emergency: ${escapeHtml(cfg.showroomEmergencyPhone)}</a></li>` : ''}
+                ${cfg.showroomEmergencyPhone ? `<li><a href="tel:${telHref(cfg.showroomEmergencyPhone)}">${escapeHtml(t('footer_emergency', 'Emergency'))}: ${escapeHtml(cfg.showroomEmergencyPhone)}</a></li>` : ''}
                 ${cfg.showroomEmail ? `<li><a href="mailto:${escapeHtml(cfg.showroomEmail)}">${escapeHtml(cfg.showroomEmail)}</a></li>` : ''}
                 <li><a href="${escapeHtml(mapsHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t('open_google_maps'))} ↗</a></li>
               </ul>

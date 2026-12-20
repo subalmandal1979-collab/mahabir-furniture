@@ -22,6 +22,7 @@ const DICT = {
     nav_menu: 'Menu',
     nav_close: 'Close',
     nav_explore: 'Explore',
+    nav_brand_sub: 'Steel Furniture Supplier',
     search_placeholder: 'Search almirah, steel/iron bed, wardrobe, mandir, alna, sofa, mattress...',
 
     hero_eyebrow: 'Baguihati Showroom · 0% Interest EMI',
@@ -82,6 +83,8 @@ const DICT = {
     discover_heritage: 'Discover Our Craftsmanship',
 
     card_popular: 'Popular',
+    card_sale: 'Sale',
+    card_off: 'OFF',
     card_add_selection: 'Add to Selection',
     card_reserved: 'Reserved',
     stock_in_stock: 'In Showroom',
@@ -101,6 +104,10 @@ const DICT = {
     footer_developed_by: 'Developed by',
     footer_prop_label: 'Prop',
     footer_emi: '0% Interest & Down Payment with EMI Facility on Purchase',
+    footer_desc: "All Types of Steel Furniture Supplier. 0% Interest & Down Payment with EMI Facility on Purchase. Showroom: Baguihati, Jagatpur Roy's Market, Kol - 59.",
+    footer_hours: 'Monday – Sunday · 10:00 AM – 9:00 PM',
+    footer_address: "Baguihati, Jagatpur Roy's Market, Kol - 59",
+    footer_emergency: 'Emergency',
 
     cart_banner_eyebrow: 'Showroom Selection',
     cart_banner_title: 'Your Selection',
@@ -118,6 +125,9 @@ const DICT = {
     cart_print_pdf: 'Print / Save Branded PDF Estimate',
     cart_remove: 'Remove',
     cart_finish: 'Finish',
+    cart_delivery_label: 'Local Delivery & Fitting',
+    cart_delivery_val: 'Confirmed on Call',
+    cart_view_full: 'View Full Cart & PDF Quote',
 
     wish_banner_eyebrow: 'Saved Items',
     wish_banner_title: 'Your Saved Wishlist',
@@ -132,6 +142,16 @@ const DICT = {
     cat_banner_lead: 'Select a category below to explore almirahs, wardrobes, chesters, steel/iron/box beds, mattresses, sofas, dining sets, mandirs, alnas, fibre chairs, and shoe racks.',
     cat_max_budget: 'Max Budget',
     cat_any_price: 'Any Price',
+    cat_all_cats: 'All Categories',
+    cat_up_to_5k: 'Up to ₹5,000',
+    cat_up_to_10k: 'Up to ₹10,000',
+    cat_up_to_20k: 'Up to ₹20,000',
+    cat_up_to_30k: 'Up to ₹30,000',
+    cat_up_to_50k: 'Up to ₹50,000',
+    cat_pieces_avail: 'Pieces Available',
+    cat_piece_avail: 'Piece Available',
+    cat_empty_title: 'No Pieces in This Filter',
+    cat_empty_desc: 'Adjust the price filter above or explore our full showroom catalog.',
 
     pdp_add_cart: 'Add to Selection',
     pdp_save_wish: 'Save to Wishlist',
@@ -144,6 +164,13 @@ const DICT = {
     pdp_room: 'Room',
     pdp_share: 'Share Product',
     pdp_share_copied: 'Product link copied! Share with family or friends.',
+    pdp_finish_label: 'Finish / Colour',
+    pdp_avail_unit: 'available',
+    pdp_related_eyebrow: 'More from Showroom',
+    pdp_related_title: 'Similar & Related Items',
+    pdp_explore_all: 'Explore All',
+    pdp_recent_eyebrow: 'Your History',
+    pdp_recent_title: 'Recently Viewed',
     room_Bedroom: 'Bedroom',
     'room_Living Room': 'Living Room',
     'room_Dining Room': 'Dining Room',
@@ -155,6 +182,7 @@ const DICT = {
     about_banner_lead: 'Every Mahabir steel almirah, box bed, and sofa is designed for decades of daily Kolkata family living.',
     about_story_eyebrow: 'Mahabir Furniture Atelier',
     about_story_title: 'Heavy-Gauge Steel & Trusted Craft Since Day One.',
+    about_story_p2: 'Every piece is inspected for gauge strength, smooth lock action, and clean powder-coated finishing. Plus, our 0% Interest & Down Payment EMI facility makes upgrading your home furniture simple and affordable.',
     about_prov_eyebrow: 'Materials & Quality',
     about_prov_title: 'Built for Generations',
     about_cta_eyebrow: 'Visit or Enquire Today',
@@ -164,6 +192,10 @@ const DICT = {
 
     admin_portal: 'Owner Portal',
     admin_signin_title: 'Owner & Admin Sign In',
+    admin_login_subtitle: 'Sign in with your Supabase administrator credentials verified by Row Level Security.',
+    admin_backend: 'Backend',
+    admin_connected: 'Supabase Connected',
+    admin_local_mode: 'Local Showcase Mode',
     admin_signin_btn: 'Access Dashboard',
     admin_email: 'Email',
     admin_password: 'Password',
@@ -255,6 +287,7 @@ const DICT = {
     nav_menu: 'মেনু',
     nav_close: 'বন্ধ করুন',
     nav_explore: 'দেখুন',
+    nav_brand_sub: 'স্টিল ফার্নিচার সাপ্লায়ার',
     search_placeholder: 'আলমারি, স্টিল/লোহার খাট, ওয়ার্ড্রোব, মন্দির, আলনা, সোফা খুঁজুন...',
 
     hero_eyebrow: 'বাগুইহাটি শোরুম · ০% সুদে EMI সুবিধা',
@@ -315,6 +348,8 @@ const DICT = {
     discover_heritage: 'আমাদের গুণমান জানুন',
 
     card_popular: 'জনপ্রিয়',
+    card_sale: 'ছাড়',
+    card_off: 'ছাড়',
     card_add_selection: 'কার্টে যোগ করুন',
     card_reserved: 'স্টক শেষ',
     stock_in_stock: 'শোরুমে আছে',
@@ -334,6 +369,10 @@ const DICT = {
     footer_developed_by: 'ডেভেলপড বাই',
     footer_prop_label: 'কর্ণধার',
     footer_emi: 'কেনাকাটায় ০% সুদে EMI ও সহজ ডাউন পেমেন্ট সুবিধা',
+    footer_desc: 'সব ধরনের স্টিল ফার্নিচার সাপ্লায়ার। কেনাকাটায় ০% সুদে ও সহজ ডাউন পেমেন্টে EMI সুবিধা। শোরুম: বাগুইহাটি, জগৎপুর রায় মার্কেট, কলকাতা - ৫৯।',
+    footer_hours: 'সোম – রবি · সকাল ১০:০০ – রাত ৯:০০',
+    footer_address: 'বাগুইহাটি, জগৎপুর রায় মার্কেট, কলকাতা - ৫৯',
+    footer_emergency: 'জরুরি নম্বর',
 
     cart_banner_eyebrow: 'নির্বাচিত পণ্য',
     cart_banner_title: 'আপনার কার্ট',
@@ -351,6 +390,9 @@ const DICT = {
     cart_print_pdf: 'ব্র্যান্ডেড PDF / প্রিন্ট কোটেশন',
     cart_remove: 'বাদ দিন',
     cart_finish: 'কালার/ফিনিশ',
+    cart_delivery_label: 'লোকাল ডেলিভারি ও ফিটিং',
+    cart_delivery_val: 'ফোনে নিশ্চিত করা হবে',
+    cart_view_full: 'কার্ট ও PDF কোটেশন দেখুন',
 
     wish_banner_eyebrow: 'সেভ করা আইটেম',
     wish_banner_title: 'পছন্দের তালিকা',
@@ -365,6 +407,16 @@ const DICT = {
     cat_banner_lead: 'নিচের যেকোনো ক্যাটাগরি বেছে আলমারি, ওয়ার্ড্রোব, খাট, ম্যাট্রেস, সোফা, ডাইনিং, মন্দির ও আলনা দেখুন।',
     cat_max_budget: 'সর্বোচ্চ বাজেট',
     cat_any_price: 'যেকোনো দাম',
+    cat_all_cats: 'সব ক্যাটাগরি',
+    cat_up_to_5k: '₹৫,০০০ পর্যন্ত',
+    cat_up_to_10k: '₹১০,০০০ পর্যন্ত',
+    cat_up_to_20k: '₹২০,০০০ পর্যন্ত',
+    cat_up_to_30k: '₹৩০,০০০ পর্যন্ত',
+    cat_up_to_50k: '₹৫০,০০০ পর্যন্ত',
+    cat_pieces_avail: 'টি পণ্য পাওয়া যাচ্ছে',
+    cat_piece_avail: 'টি পণ্য পাওয়া যাচ্ছে',
+    cat_empty_title: 'এই বাজেটে কোনো পণ্য পাওয়া যায়নি',
+    cat_empty_desc: 'উপরের বাজেট পরিবর্তন করুন অথবা সব ফার্নিচার দেখুন।',
 
     pdp_add_cart: 'কার্টে যোগ করুন',
     pdp_save_wish: 'পছন্দে সেভ করুন',
@@ -377,6 +429,13 @@ const DICT = {
     pdp_room: 'ঘরের ধরন',
     pdp_share: 'শেয়ার করুন',
     pdp_share_copied: 'প্রোডাক্ট লিংক কপি হয়েছে! WhatsApp-এ শেয়ার করুন।',
+    pdp_finish_label: 'কালার / ফিনিশ',
+    pdp_avail_unit: 'টি স্টকে আছে',
+    pdp_related_eyebrow: 'শোরুমের আরও পণ্য',
+    pdp_related_title: 'একই ধরনের আরও ফার্নিচার',
+    pdp_explore_all: 'সব দেখুন',
+    pdp_recent_eyebrow: 'আপনার দেখা',
+    pdp_recent_title: 'সম্প্রতি দেখা পণ্য',
     room_Bedroom: 'বেডরুম',
     'room_Living Room': 'লিভিং রুম',
     'room_Dining Room': 'ডাইনিং রুম',
@@ -388,6 +447,7 @@ const DICT = {
     about_banner_lead: 'মহাবীরের প্রতিটি স্টিল আলমারি, বক্স বেড ও সোফা বছরের পর বছর টেকসই ব্যবহারের জন্য তৈরি।',
     about_story_eyebrow: 'মহাবীর ফার্নিচার শোরুম',
     about_story_title: 'হেভি-গেজ স্টিল ও নিখুঁত ফিনিশিংয়ের প্রতিশ্রুতি।',
+    about_story_p2: 'প্রতিটি ফার্নিচার শোরুম থেকে দেওয়ার আগে গেজের মজবুতি, মসৃণ লক এবং পাউডার কোটিং যাচাই করা হয়। এছাড়াও ০% সুদে EMI ও সহজ ডাউন পেমেন্ট সুবিধায় যেকোনো ফার্নিচার কেনা আরও সহজ।',
     about_prov_eyebrow: 'উপাদান ও মান নিয়ন্ত্রণ',
     about_prov_title: 'প্রজন্মের পর প্রজন্মের জন্য তৈরি',
     about_cta_eyebrow: 'আজই ভিজিট বা ইনকোয়ারি করুন',
@@ -397,6 +457,10 @@ const DICT = {
 
     admin_portal: 'ওনার পোর্টাল',
     admin_signin_title: 'ওনার ও অ্যাডমিন লগইন',
+    admin_login_subtitle: 'নিরাপদ Row Level Security-সহ আপনার Supabase অ্যাডমিন অ্যাকাউন্ট দিয়ে লগইন করুন।',
+    admin_backend: 'সার্ভার',
+    admin_connected: 'Supabase সংযুক্ত আছে',
+    admin_local_mode: 'লোকাল শোকেস মোড',
     admin_signin_btn: 'ড্যাশবোর্ড খুলুন',
     admin_email: 'ইমেইল',
     admin_password: 'পাসওয়ার্ড',
@@ -531,4 +595,175 @@ export function onLangChange(handler) {
   const listener = (e) => handler(e.detail || getLang());
   window.addEventListener('mahabir:langchange', listener);
   return () => window.removeEventListener('mahabir:langchange', listener);
+}
+
+const BN_CATEGORIES = {
+  'almirah-wardrobe': {
+    eyebrow: 'স্টোরেজ ও আলমারি',
+    description: 'প্রতিদিনের পারিবারিক ব্যবহারের জন্য মজবুত হেভি-গেজ স্টিল আলমারি, মাল্টি-ডোর ওয়ার্ড্রোব এবং কম্প্যাক্ট চেস্টার।',
+  },
+  'beds-mattresses': {
+    eyebrow: 'বেডরুম ও ঘুম',
+    description: 'মজবুত স্টিল খাট, রট আয়রন খাট, স্টোরেজ সহ পার্টিকল বোর্ড বক্স বেড এবং আরামদায়ক ম্যাট্রেস।',
+  },
+  'sofa-seating': {
+    eyebrow: 'লিভিং ও বসার ঘর',
+    description: 'আরামদায়ক লিভিং রুম সোফা সেট এবং জায়গা বাঁচানো কনভার্টিবল সোফা-কাম-বেড — ০% EMI সুবিধায়।',
+  },
+  'dining-chairs': {
+    eyebrow: 'ডাইনিং ও চেয়ার',
+    description: '৪-সিটার ও ৬-সিটার ডাইনিং সেট এবং ঘর, বারান্দা ও অনুষ্ঠানের জন্য টেকসই মোল্ডেড ফাইবার চেয়ার।',
+  },
+  'mandir-pooja': {
+    eyebrow: 'ঠাকুর ঘর',
+    description: 'প্রতিদিনের পূজার জন্য ড্রয়ার স্টোরেজ সহ ঐতিহ্যবাহী ও আধুনিক ডিজাইনের হোম মন্দির।',
+  },
+  'alna-shoerack': {
+    eyebrow: 'দৈনন্দিন ব্যবহার',
+    description: 'জামাকাপড় রাখার মজবুত স্টিল আলনা এবং ভেন্টিলেটেড ফাইবার শ্যু-র‍্যাক।',
+  },
+};
+
+const BN_PRODUCTS = {
+  'steel-almirah': {
+    name: 'স্টিল আলমারি (২-ডোর ও ৩-ডোর আয়না সহ)',
+    description: 'জং-প্রতিরোধী হেভি CRCA স্টিল শিট ও মসৃণ পাউডার কোটিংয়ে তৈরি, ভেতরে গোপন লকার, শাড়ির তাক ও মজবুত লক সহ। ২-ডোর ও ৩-ডোর সাইজে ০% সুদে EMI সুবিধায় পাওয়া যায়।',
+  },
+  wardrobe: {
+    name: 'মাল্টি-ডোর ও স্লাইডিং ওয়ার্ড্রোব',
+    description: 'কোট হ্যাঙ্গার, ভাঁজ করা কাপড়ের তাক ও নিচের স্টোরেজ ড্রয়ার সহ প্রশস্ত ওয়ার্ড্রোব — আধুনিক কলকাতা বেডরুমের উপযোগী স্লাইডিং ও হিঞ্জড ডোর অপশনে।',
+  },
+  chester: {
+    name: '৪-ড্রয়ার ও ৫-ড্রয়ার চেস্টার',
+    description: 'জামাকাপড় ও দৈনন্দিন জিনিস গুছিয়ে রাখার জন্য মসৃণ চ্যানেল ও উপরের লক-সুবিধাসহ মজবুত মাল্টি-ড্রয়ার চেস্টার।',
+  },
+  'steel-bed': {
+    name: 'হেভি-ডিউটি স্টিল খাট (সিঙ্গল ও ডাবল)',
+    description: '১০০% উইপোকা-প্রতিরোধী পাউডার-কোটেড টিউবুলার স্টিল খাট। বাড়ি, হোস্টেল বা পরিবারের জন্য অত্যন্ত টেকসই এবং জয়েন্টে কোনো শব্দ হয় না।',
+  },
+  'iron-bed': {
+    name: 'রট আয়রন খাট (ডিজাইনার হেডবোর্ড)',
+    description: 'হাতে ঝালাই করা শক্ত রট আয়রন ফ্রেম, উইপোকার ভয় নেই এবং সহজে খোলা ও সরানো যায়।',
+  },
+  'particle-board-box-bed': {
+    name: 'পার্টিকল বোর্ড বক্স বেড (স্টোরেজ সহ)',
+    description: 'বড় আন্ডার-বেড স্টোরেজ বক্স ও হেডবোর্ড তাক সহ কিং ও কুইন সাইজ বক্স বেড — কম্বল ও ট্রাভেল ব্যাগ রাখার আদর্শ এবং ০% EMI সুবিধায় লভ্য।',
+  },
+  mattress: {
+    name: 'অর্থোপেডিক ও কয়ার-ফোম ম্যাট্রেস',
+    description: 'পিঠের আরামদায়ক সাপোর্টের জন্য হাই-ডেনসিটি বন্ডেড ফোম ও সফট কাপড়ে তৈরি ম্যাট্রেস — ৪, ৫ ও ৬ ইঞ্চি পুরুত্বে।',
+  },
+  'sofa-set': {
+    name: 'লিভিং রুম সোফা সেট (৩+১+১)',
+    description: 'বড় পরিবারের বসার ঘরের জন্য আরামদায়ক ৫-সিটার সোফা সেট — সুয়েড বা লেদারেট ফিনিশে ০% ডাউন পেমেন্ট EMI সুবিধায়।',
+  },
+  'sofa-cum-bed': {
+    name: 'কনভার্টিবল স্টিল সোফা-কাম-বেড',
+    description: 'হেভি-ডিউটি স্টিল ফ্রেমের ৩-সিটার সোফা যা কয়েক সেকেন্ডেই আরামদায়ক ডাবল বেডে রূপান্তরিত হয় — ফ্ল্যাট ও গেস্ট রুমের জন্য দারুণ।',
+  },
+  'dining-set': {
+    name: '৪-সিটার ও ৬-সিটার ডাইনিং সেট',
+    description: 'জং-মুক্ত স্টেইনলেস স্টিল ফ্রেম, ১০মিমি টাফেন্ড গ্লাস টপ এবং গদি-দেওয়া আরামদায়ক চেয়ার সহ ডাইনিং সেট।',
+  },
+  'fibre-chair': {
+    name: 'হেভি-ডিউটি ফাইবার চেয়ার (মোল্ডেড)',
+    description: 'রোদ-বৃষ্টি সহনশীল মজবুত ভার্জিন পলিমার ফাইবার চেয়ার — বাড়ি, বারান্দা বা যেকোনো অনুষ্ঠানে সিঙ্গল বা বাল্ক সেটে পাওয়া যায়।',
+  },
+  mandir: {
+    name: 'হোম পূজা মন্দির (ড্রয়ার সহ)',
+    description: 'কারুকার্যময় গম্বুজ, প্রদীপ/প্রসাদ ট্রে এবং পূজার সামগ্রী রাখার ড্রয়ার সহ দেয়ালে ঝোলানো বা মেঝেতে রাখার উপযোগী মন্দির।',
+  },
+  'hanging-bars-alna': {
+    name: 'স্টিল হ্যাঙ্গিং বার (আলনা / কাপড় রাখার স্ট্যান্ড)',
+    description: 'শাড়ি, জামা ও তোয়ালে গুছিয়ে রাখার মোটা স্টেইনলেস বা পাউডার-কোটেড স্টিলের আলনা ও নিচে শ্যু-র‍্যাক সুবিধা সহ।',
+  },
+  'fibre-shoe-rack': {
+    name: 'ফাইবার শ্যু-র‍্যাক (মাল্টি-টিয়ার ক্যাবিনেট)',
+    description: 'জং ও জল-প্রতিরোধী হালকা কিন্তু মজবুত ফাইবার শ্যু-ক্যাবিনেট — ১২ থেকে ১৬ জোড়া জুতো ধুলোমুক্ত ও হাওয়া-চলাচল অবস্থায় রাখে।',
+  },
+};
+
+const BN_TESTIMONIALS = [
+  {
+    match: 'Subrata',
+    quote: '“বাগুইহাটি রায় মার্কেটের শোরুম থেকে ০% EMI-তে স্টিল আলমারি, বক্স বেড ও ম্যাট্রেস কিনেছি। গুণমান খুব ভালো এবং ডেলিভারিও খুব দ্রুত পেয়েছি।”',
+    author: 'সুব্রত ও মৌসুমী ঘোষ',
+    role: 'বাগুইহাটি, কলকাতা - ৫৯',
+  },
+  {
+    match: 'Anirban',
+    quote: '“এক ভিজিটেই সোফা-কাম-বেড, মন্দির, স্টিল আলনা আর ফাইবার শ্যু-র‍্যাক নিয়েছি। বাপি দে সঠিক দাম ও খুব ভালো পরামর্শ দিয়েছেন।”',
+    author: 'অনির্বাণ চ্যাটার্জি',
+    role: 'সল্টলেক, কলকাতা',
+  },
+  {
+    match: 'Rituparna',
+    quote: '“লোহার খাট, চেস্টার ও ফাইবার চেয়ারগুলো ভীষণ মজবুত — উইপোকার কোনো চিন্তা নেই এবং সময়মতো রাজারহাটের ফ্ল্যাটে পৌঁছে দিয়েছেন।”',
+    author: 'ঋতুপর্ণা সেন',
+    role: 'রাজারহাট / নিউটাউন',
+  },
+];
+
+export function getLocalizedCategory(cat) {
+  if (!cat) return cat;
+  const bnName = t(`cat_${cat.slug}`, cat.name);
+  if (getLang() !== 'bn') return cat;
+  const mapped = BN_CATEGORIES[cat.slug] || {};
+  return {
+    ...cat,
+    name: bnName,
+    eyebrow: mapped.eyebrow || cat.eyebrow,
+    description: mapped.description || cat.description,
+  };
+}
+
+const BN_PRODUCT_BY_NAME = {
+  almirah: 'স্টিল আলমারি',
+  mandir: 'হোম পূজা মন্দির',
+};
+
+const CAT_SLUG_BY_EN_NAME = {
+  'almirah, wardrobe & chester': 'almirah-wardrobe',
+  'steel, iron & box beds': 'beds-mattresses',
+  'sofa & sofa cum bed': 'sofa-seating',
+  'dining set & fibre chairs': 'dining-chairs',
+  'mandir & pooja units': 'mandir-pooja',
+  'alna & fibre shoe rack': 'alna-shoerack',
+};
+
+export function getLocalizedCategoryLabel(slug, name = '') {
+  if (slug) return t(`cat_${slug}`, name || slug);
+  const matchedSlug = CAT_SLUG_BY_EN_NAME[String(name || '').trim().toLowerCase()];
+  return matchedSlug ? t(`cat_${matchedSlug}`, name) : name;
+}
+
+export function getLocalizedProduct(product) {
+  if (!product) return product;
+  if (getLang() !== 'bn') return product;
+  const mapped = BN_PRODUCTS[product.slug];
+  if (!mapped) {
+    const fallbackBn = BN_PRODUCT_BY_NAME[String(product.name || '').trim().toLowerCase()];
+    return fallbackBn ? { ...product, name: fallbackBn } : product;
+  }
+  return {
+    ...product,
+    name: mapped.name,
+    short_description: mapped.description,
+    description: mapped.description,
+  };
+}
+
+export function getLocalizedTestimonials(list = []) {
+  if (getLang() !== 'bn' || !Array.isArray(list)) return list;
+  return list.map((item) => {
+    const matched = BN_TESTIMONIALS.find((b) => String(item.author || '').includes(b.match));
+    return matched ? { quote: matched.quote, author: matched.author, role: matched.role } : item;
+  });
+}
+
+export function getLocalizedLeadTime(text) {
+  if (getLang() !== 'bn') return text;
+  const raw = String(text || '');
+  if (!raw || raw.includes('In Showroom')) return 'শোরুমে আছে — দ্রুত ডেলিভারি';
+  return raw;
 }

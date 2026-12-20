@@ -78,7 +78,7 @@ function renderLoginView(root, session) {
       <h1 style="font-size:2rem;margin-top:0.4rem;">${escapeHtml(t('admin_signin_title'))}</h1>
       <p style="font-size:0.88rem;color:var(--color-stone);margin-top:0.6rem;margin-bottom:1.5rem;">
         ${configured
-          ? 'Sign in with your Supabase administrator credentials verified by Row Level Security.'
+          ? escapeHtml(t('admin_login_subtitle'))
           : 'Supabase keys are not configured yet. Sign in with any email &amp; 4+ char passphrase to manage everything in Local Showcase Mode, or connect Supabase below.'}
       </p>
       ${session.error ? `<p style="color:var(--color-danger);font-size:0.85rem;margin-bottom:1rem;">${escapeHtml(session.error)}</p>` : ''}
@@ -100,7 +100,7 @@ function renderLoginView(root, session) {
       </form>
       <div style="margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid var(--border-hairline);display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;">
         <span style="font-size:0.76rem;color:var(--color-stone);">
-          Backend: <strong>${configured ? 'Supabase Connected' : 'Local Showcase Mode'}</strong>
+          ${escapeHtml(t('admin_backend'))}: <strong>${configured ? escapeHtml(t('admin_connected')) : escapeHtml(t('admin_local_mode'))}</strong>
         </span>
         <button type="button" class="btn btn--outline btn--sm" id="connect-supabase-btn">
           ${configured ? escapeHtml(t('admin_update_keys')) : escapeHtml(t('admin_connect_sb'))}

@@ -12,7 +12,7 @@ import { initScrollReveal } from '../components/scrollReveal.js';
 import { getProductBySlugOrId, getProducts } from '../services/catalogService.js';
 import { submitEnquiry } from '../services/enquiryService.js';
 import { addRecentlyViewed, addToCart, getRecentlyViewed, isInWishlist, toggleWishlist } from '../state/store.js';
-import { onLangChange, t } from '../utils/i18n.js';
+import { getLocalizedLeadTime, getLocalizedProduct, onLangChange, t } from '../utils/i18n.js';
 
 async function initProductPage() {
   initNavbar();
@@ -46,6 +46,7 @@ async function initProductPage() {
     onLangChange(() => {
       renderProductDetail(root, product);
       renderRelated(allProducts, product);
+      renderRecentlyViewed(product.id);
     });
     renderRecentlyViewed(product.id);
     initScrollReveal();
@@ -62,6 +63,8 @@ async function initProductPage() {
 }
 
 function renderProductDetail(root, product) {
+  const loc = getLocalizedProduct(product);
+  const locCatName = t(`cat_${product.category_slug}`, product.category_name);
   let selectedImageIdx = 0;
   let selectedVariant = product.variants?.[0]?.name || 'Signature Finish';
   let quantity = 1;
@@ -70,11 +73,11 @@ function renderProductDetail(root, product) {
 
   root.innerHTML = `
     <nav class="breadcrumbs" aria-label="Breadcrumb">
-      <a href="/">Home</a>
+      <a href="/">${escapeHtml(t('nav_home'))}</a>
       <span aria-hidden="true">/</span>
-      <a href="category?slug=${encodeURIComponent(product.category_slug)}">${escapeHtml(product.category_name)}</a>
+      <a href="category?slug=${encodeURIComponent(product.category_slug)}">${escapeHtml(locCatName)}</a>
       <span aria-hidden="true">/</span>
-      <span>${escapeHtml(product.name)}</span>
+      <span>${escapeHtml(loc.name)}</span>
     </nav>
 
     <div class="pdp-grid">
@@ -98,24 +101,24 @@ function renderProductDetail(root, product) {
       </div>
 
       <div class="pdp-info">
-        <span class="eyebrow">${escapeHtml(product.collection_name || product.category_name)}</span>
-        <h1 class="pdp-title">${escapeHtml(product.name)}</h1>
+        <span class="eyebrow">${escapeHtml(locCatName)}</span>
+        <h1 class="pdp-title">${escapeHtml(loc.name)}</h1>
 
         <div class="pdp-price-row">
           <div style="display:flex;align-items:baseline;flex-wrap:wrap;gap:0.65rem;">
             <span class="pdp-price">${formatPrice(product.price)}</span>
             ${Number(product.mrp_price || 0) > Number(product.price || 0)
-              ? `<del class="product-card__mrp" style="font-size:1rem;">${formatPrice(product.mrp_price)}</del><span class="product-card__discount" style="font-size:0.9rem;">${Math.round(((product.mrp_price - product.price) / product.mrp_price) * 100)}% OFF</span>`
+              ? `<del class="product-card__mrp" style="font-size:1rem;">${formatPrice(product.mrp_price)}</del><span class="product-card__discount" style="font-size:0.9rem;">${Math.round(((product.mrp_price - product.price) / product.mrp_price) * 100)}% ${escapeHtml(t('card_off', 'OFF'))}</span>`
               : ''}
           </div>
           <span class="status-pill ${stockClass}">${escapeHtml(formatStockLabel(product.stock_status))}</span>
         </div>
 
-        <p class="pdp-desc">${escapeHtml(product.description || product.short_description)}</p>
+        <p class="pdp-desc">${escapeHtml(loc.description || loc.short_description)}</p>
 
         ${product.variants?.length ? `
           <div class="pdp-variants">
-            <span class="form-label">Finish / Upholstery: <strong id="pdp-variant-label">${escapeHtml(selectedVariant)}</strong></span>
+            <span class="form-label">${escapeHtml(t('pdp_finish_label', 'Finish / Colour'))}: <strong id="pdp-variant-label">${escapeHtml(selectedVariant)}</strong></span>
             <div class="variant-pills" id="pdp-variant-pills">
               ${product.variants.map((v, idx) => `
                 <button type="button" class="variant-pill ${idx === 0 ? 'is-active' : ''}" data-variant="${escapeHtml(v.name)}">
@@ -170,7 +173,7 @@ function renderProductDetail(root, product) {
           </div>
           <div class="pdp-spec-row">
             <dt>${escapeHtml(t('pdp_availability'))}</dt>
-            <dd>${escapeHtml(product.lead_time || 'In Showroom')} (${product.stock_quantity} available)</dd>
+            <dd>${escapeHtml(getLocalizedLeadTime(product.lead_time || 'In Showroom'))} (${product.stock_quantity} ${escapeHtml(t('pdp_avail_unit', 'available'))})</dd>
           </div>
           <div class="pdp-spec-row">
             <dt>${escapeHtml(t('pdp_room'))}</dt>

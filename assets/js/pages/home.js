@@ -10,7 +10,7 @@ import { renderProductCard, renderSkeletonGrid } from '../components/productCard
 import { initScrollReveal } from '../components/scrollReveal.js';
 import { getBanners, getCategories, getProducts } from '../services/catalogService.js';
 import { getSiteSettings } from '../services/siteSettingsService.js';
-import { getLang, onLangChange, t } from '../utils/i18n.js';
+import { getLang, getLocalizedTestimonials, onLangChange, t } from '../utils/i18n.js';
 
 const CIRCLE_CATEGORIES = [
   { label: 'Best Seller', href: 'shop?sort=featured', icon: 'catStar' },
@@ -50,6 +50,7 @@ async function initHomePage() {
       renderCircleCategories(categories);
       renderHomeProductGrids(products, bestsellersGrid);
       applyCraftStory(siteSettings.craft_story);
+      renderTestimonials(siteSettings.testimonials);
       initScrollReveal();
     });
     initScrollReveal();
@@ -193,7 +194,10 @@ function applyCraftStory(story) {
   const pillarsEl = document.getElementById('craft-pillars-list');
 
   const isBn = getLang() === 'bn';
-  const isDefaultStory = !story.title || story.title === 'Heavy-Gauge CRCA Steel. Zero Termite Risk.';
+  const isDefaultStory =
+    !story.title ||
+    story.title.includes('CRCA') ||
+    story.title.includes('Termite');
 
   if (img && story.image_url) img.src = sanitizeImageUrl(story.image_url, 'assets/images/prod-steel-almirah.jpg');
   if (eyebrow) eyebrow.textContent = isBn && isDefaultStory ? t('craft_eyebrow') : (story.eyebrow || '');
@@ -228,8 +232,9 @@ function applyCraftStory(story) {
 function renderTestimonials(testimonials = []) {
   const grid = document.getElementById('home-testimonials-grid');
   if (!grid) return;
+  const localized = getLocalizedTestimonials(testimonials);
 
-  grid.innerHTML = testimonials
+  grid.innerHTML = localized
     .map(
       (item, idx) => `
     <article class="testimonial-card" data-reveal data-reveal-delay="${(idx % 3) + 1}">

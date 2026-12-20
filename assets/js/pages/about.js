@@ -32,7 +32,7 @@ async function initAboutPage() {
     setText('about-story-eyebrow', isBn ? t('about_story_eyebrow') : about.storyEyebrow);
     setText('about-story-title', isBn ? t('about_story_title') : about.storyTitle);
     setText('about-story-p1', isBn ? t('craft_lead') : about.storyParagraph1);
-    setText('about-story-p2', about.storyParagraph2);
+    setText('about-story-p2', isBn ? t('about_story_p2') : about.storyParagraph2);
 
     setText('about-prov-eyebrow', isBn ? t('about_prov_eyebrow') : about.provenanceEyebrow);
     setText('about-prov-title', isBn ? t('about_prov_title') : about.provenanceTitle);
