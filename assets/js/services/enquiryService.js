@@ -78,6 +78,22 @@ export async function submitEnquiry(payload) {
   return saved;
 }
 
+export function buildEnquiryNotificationText(enq = {}) {
+  const lines = ['Mahabir Furniture — New Enquiry'];
+  if (enq.customer_name) lines.push(`Name: ${enq.customer_name}`);
+  if (enq.customer_phone) lines.push(`Phone: ${enq.customer_phone}`);
+  if (enq.product_name) {
+    lines.push(`Product: ${enq.product_name}${enq.selected_variant ? ` (${enq.selected_variant})` : ''}`);
+  }
+  if (Array.isArray(enq.cart_snapshot) && enq.cart_snapshot.length) {
+    const items = enq.cart_snapshot.map((i) => `${i.name} x${i.quantity || 1}`).join(', ');
+    lines.push(`Items: ${items}`);
+  }
+  if (enq.preferred_date) lines.push(`Visit Date: ${enq.preferred_date}`);
+  if (enq.message) lines.push(`Note: ${enq.message}`);
+  return lines.join('\n');
+}
+
 export async function getEnquiries() {
   if (isSupabaseConfigured()) {
     const supabase = await getSupabaseClient();

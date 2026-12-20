@@ -2,6 +2,9 @@
    Mahabir Furniture — Accessible Modals & Toast Notifications
    ========================================================================== */
 
+import { buildSmsUrl, buildWhatsAppUrl } from '../config.js';
+import { buildEnquiryNotificationText } from '../services/enquiryService.js';
+import { t } from '../utils/i18n.js';
 import { ICONS } from './icons.js';
 
 function ensureToastRegion() {
@@ -114,7 +117,7 @@ export function sanitizeUrl(url, fallback = '#') {
       .replace(/^index\.html([?#].*)?$/i, (_, q) => (q ? `/${q}` : '/'))
       .replace(/^(shop|category|product|about|contact|cart|wishlist|admin)\.html([?#].*)?$/i, '$1$2');
   if (!/^[a-z][a-z0-9+.-]*:/i.test(compact)) return cleanHtmlUrl(raw);
-  if (/^(https?:|mailto:|tel:)/i.test(compact)) return raw;
+  if (/^(https?:|mailto:|tel:|sms:)/i.test(compact)) return raw;
   return fallback;
 }
 
@@ -138,5 +141,33 @@ export function bindImageFallbacks(root = document, fallback = 'assets/images/pr
       },
       { once: true }
     );
+  });
+}
+
+export function showEnquirySuccessModal(enquiry = {}) {
+  const alertText = buildEnquiryNotificationText(enquiry);
+  const waUrl = sanitizeUrl(buildWhatsAppUrl(alertText));
+  const smsUrl = sanitizeUrl(buildSmsUrl(alertText));
+
+  openModal({
+    title: t('enq_sent_title'),
+    eyebrow: t('enq_sent_eyebrow'),
+    bodyHtml: `
+      <div style="display:flex;flex-direction:column;gap:0.9rem;">
+        <p style="margin:0;color:var(--color-charcoal);line-height:1.6;">${escapeHtml(t('enq_sent_desc'))}</p>
+        <a id="enq-instant-whatsapp" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn--primary btn--block" style="display:inline-flex;align-items:center;justify-content:center;gap:0.55rem;">
+          <span style="display:inline-flex;width:18px;height:18px;align-items:center;justify-content:center;">${ICONS.whatsapp}</span>
+          <span>${escapeHtml(t('enq_btn_whatsapp'))}</span>
+        </a>
+        <a id="enq-instant-sms" href="${escapeHtml(smsUrl)}" class="btn btn--outline btn--block" style="display:inline-flex;align-items:center;justify-content:center;gap:0.55rem;">
+          ${ICONS.sms}
+          <span>${escapeHtml(t('enq_btn_sms'))}</span>
+        </a>
+        <button type="button" id="enq-instant-done" class="btn btn--sm btn--block" style="background:transparent;border:1px solid transparent;color:var(--color-stone);">${escapeHtml(t('enq_btn_done'))}</button>
+      </div>
+    `,
+    onMount: (backdrop, close) => {
+      backdrop.querySelector('#enq-instant-done')?.addEventListener('click', close);
+    },
   });
 }

@@ -61,3 +61,10 @@ export function buildWhatsAppUrl(message) {
   const cleanPhone = String(live.whatsappNumber || CONFIG.whatsappNumber).replace(/\D/g, '');
   return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
 }
+
+export function buildSmsUrl(message) {
+  const live = getLiveShowroomConfig();
+  const digits = String(live.showroomPhone || live.whatsappNumber || CONFIG.showroomPhone).replace(/\D/g, '');
+  const e164 = digits.length === 10 ? `91${digits}` : digits;
+  return `sms:+${e164}?body=${encodeURIComponent(message)}`;
+}

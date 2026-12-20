@@ -96,7 +96,7 @@ function renderFilterSidebar() {
     </button>
     ${rooms.map((room) => `
       <button type="button" class="filter-chip-btn ${state.room === room ? 'is-active' : ''}" data-room="${escapeHtml(room)}">
-        <span>${escapeHtml(room)}</span>
+        <span>${escapeHtml(t(`room_${room}`, room))}</span>
         <span>${allProducts.filter((p) => p.room === room).length}</span>
       </button>
     `).join('')}

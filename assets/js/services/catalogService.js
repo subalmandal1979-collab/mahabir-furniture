@@ -79,6 +79,19 @@ function normalizeProduct(row, categories = []) {
   }
   const mrpPrice = rawMrp && Number(rawMrp) > price ? Number(rawMrp) : null;
 
+  const LEGACY_SHARED_PHOTO_MAP = {
+    wardrobe: { old: 'assets/images/prod-steel-almirah.jpg', next: 'assets/images/prod-wardrobe.jpg' },
+    'steel-bed': { old: 'assets/images/prod-steel-iron-bed.jpg', next: 'assets/images/prod-steel-bed.jpg' },
+    mattress: { old: 'assets/images/prod-box-bed.jpg', next: 'assets/images/prod-mattress.jpg' },
+  };
+  let normalizedImages = Array.isArray(row.images) && row.images.length
+    ? [...row.images]
+    : [seedMatch?.images?.[0] || 'assets/images/prod-steel-almirah.jpg'];
+  const upgrade = LEGACY_SHARED_PHOTO_MAP[row.slug];
+  if (upgrade && normalizedImages[0] === upgrade.old) {
+    normalizedImages[0] = upgrade.next;
+  }
+
   return {
     ...row,
     price,
@@ -86,9 +99,7 @@ function normalizeProduct(row, categories = []) {
     stock_quantity: Number(row.stock_quantity ?? 0),
     category_name: row.category_name || cat?.name || row.category_slug || 'Collection',
     variants: Array.isArray(row.variants) ? row.variants : [],
-    images: Array.isArray(row.images) && row.images.length
-      ? row.images
-      : ['assets/images/prod-steel-almirah.jpg'],
+    images: normalizedImages,
   };
 }
 

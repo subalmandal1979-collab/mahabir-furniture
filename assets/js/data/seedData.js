@@ -167,7 +167,7 @@ export const SEED_PRODUCTS = [
       { name: 'Walnut Wood Finish', hex: '#5B3A29' },
       { name: 'Ivory & Teak', hex: '#D8CEBE' },
     ],
-    images: ['assets/images/prod-steel-almirah.jpg'],
+    images: ['assets/images/prod-wardrobe.jpg'],
   },
   {
     id: 'prod-chester',
@@ -221,7 +221,7 @@ export const SEED_PRODUCTS = [
       { name: 'Espresso Brown', hex: '#3F2A1D' },
       { name: 'Matte Black', hex: '#242424' },
     ],
-    images: ['assets/images/prod-steel-iron-bed.jpg'],
+    images: ['assets/images/prod-steel-bed.jpg'],
   },
   {
     id: 'prod-iron-bed',
@@ -302,7 +302,7 @@ export const SEED_PRODUCTS = [
       { name: 'Ivory Quilted Knit', hex: '#EDE8DD' },
       { name: 'Maroon & Cream', hex: '#7A2E36' },
     ],
-    images: ['assets/images/prod-box-bed.jpg'],
+    images: ['assets/images/prod-mattress.jpg'],
   },
   {
     id: 'prod-sofa-set',

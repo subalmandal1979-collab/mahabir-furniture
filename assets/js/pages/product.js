@@ -5,7 +5,7 @@
 import { buildWhatsAppUrl, formatPrice } from '../config.js';
 import { initFooter } from '../components/footer.js';
 import { ICONS } from '../components/icons.js';
-import { bindImageFallbacks, escapeHtml, openModal, sanitizeImageUrl, showToast } from '../components/modal.js';
+import { bindImageFallbacks, escapeHtml, openModal, sanitizeImageUrl, showEnquirySuccessModal, showToast } from '../components/modal.js';
 import { initNavbar } from '../components/navbar.js';
 import { formatStockLabel, renderProductCard } from '../components/productCard.js';
 import { initScrollReveal } from '../components/scrollReveal.js';
@@ -149,6 +149,10 @@ function renderProductDetail(root, product) {
             </a>
             <button type="button" class="btn btn--outline" id="pdp-quote-btn">${escapeHtml(t('pdp_req_quote'))}</button>
           </div>
+          <button type="button" class="btn btn--outline btn--sm" id="pdp-share-btn" style="align-self:flex-start;">
+            ${ICONS.share}
+            <span>${escapeHtml(t('pdp_share'))}</span>
+          </button>
         </div>
 
         <dl class="pdp-specs">
@@ -170,7 +174,7 @@ function renderProductDetail(root, product) {
           </div>
           <div class="pdp-spec-row">
             <dt>${escapeHtml(t('pdp_room'))}</dt>
-            <dd>${escapeHtml(product.room)}</dd>
+            <dd>${escapeHtml(t(`room_${product.room}`, product.room))}</dd>
           </div>
         </dl>
       </div>
@@ -235,6 +239,25 @@ function renderProductDetail(root, product) {
   document.getElementById('pdp-quote-btn').addEventListener('click', () => {
     openQuotationModal(product, selectedVariant);
   });
+
+  document.getElementById('pdp-share-btn')?.addEventListener('click', async () => {
+    const shareUrl = window.location.href;
+    const shareText = `${product.name} — ${formatPrice(product.price)} at Mahabir Furniture, Baguihati`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: product.name, text: shareText, url: shareUrl });
+        return;
+      } catch {
+        // user cancelled or unsupported; fallback cleanly
+      }
+    }
+    try {
+      await navigator.clipboard?.writeText(shareUrl);
+      showToast(t('pdp_share_copied'));
+    } catch {
+      window.open(buildWhatsAppUrl(`${shareText}\n${shareUrl}`), '_blank', 'noopener,noreferrer');
+    }
+  });
 }
 
 function buildWhatsAppMessage(product, variant) {
@@ -289,7 +312,7 @@ function openQuotationModal(product, selectedVariant) {
           const fd = new FormData(form);
           const mode = fd.get('order_mode');
           const rawMsg = String(fd.get('message') || '').trim();
-          await submitEnquiry({
+          const saved = await submitEnquiry({
             enquiry_type: 'product_quote',
             customer_name: fd.get('customer_name'),
             customer_email: fd.get('customer_email'),
@@ -300,7 +323,7 @@ function openQuotationModal(product, selectedVariant) {
             message: mode ? `[${mode}] ${rawMsg}`.trim() : rawMsg,
           });
           showToast('Quotation request submitted. Our Baguihati showroom team will contact you shortly.');
-          close();
+          showEnquirySuccessModal(saved);
         } catch (err) {
           showToast(err.message || 'Could not submit quotation.', 'error');
           submitBtn.disabled = false;

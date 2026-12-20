@@ -93,7 +93,7 @@ INSERT INTO public.products (
     FALSE,
     TRUE,
     '[{"name":"Walnut Wood Finish","hex":"#5B3A29"},{"name":"Ivory & Teak","hex":"#D8CEBE"}]'::jsonb,
-    '["assets/images/prod-steel-almirah.jpg"]'::jsonb
+    '["assets/images/prod-wardrobe.jpg"]'::jsonb
   ),
   (
     'MF-CHS-03',
@@ -135,7 +135,7 @@ INSERT INTO public.products (
     TRUE,
     TRUE,
     '[{"name":"Espresso Brown","hex":"#3F2A1D"},{"name":"Matte Black","hex":"#242424"}]'::jsonb,
-    '["assets/images/prod-steel-iron-bed.jpg"]'::jsonb
+    '["assets/images/prod-steel-bed.jpg"]'::jsonb
   ),
   (
     'MF-IBD-05',
@@ -198,7 +198,7 @@ INSERT INTO public.products (
     FALSE,
     FALSE,
     '[{"name":"Ivory Quilted Knit","hex":"#EDE8DD"},{"name":"Maroon & Cream","hex":"#7A2E36"}]'::jsonb,
-    '["assets/images/prod-box-bed.jpg"]'::jsonb
+    '["assets/images/prod-mattress.jpg"]'::jsonb
   ),
   (
     'MF-SOF-08',

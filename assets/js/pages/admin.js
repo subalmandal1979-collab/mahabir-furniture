@@ -33,6 +33,7 @@ import {
 } from '../services/siteSettingsService.js';
 import { formatBytes, uploadProductImages } from '../services/storageService.js';
 import { clearRuntimeSupabaseConfig, isSupabaseConfigured, saveRuntimeSupabaseConfig } from '../supabaseClient.js';
+import { onLangChange, t } from '../utils/i18n.js';
 
 let activeTab = 'products';
 let products = [];
@@ -50,6 +51,9 @@ async function initAdminPage() {
   initNavbar();
   initFooter();
   await renderAdminGate();
+  onLangChange(() => {
+    renderAdminGate();
+  });
 }
 
 async function renderAdminGate() {
@@ -70,8 +74,8 @@ function renderLoginView(root, session) {
 
   root.innerHTML = `
     <div class="admin-login-box">
-      <span class="eyebrow">Atelier Portal</span>
-      <h1 style="font-size:2rem;margin-top:0.4rem;">Owner &amp; Admin Sign In</h1>
+      <span class="eyebrow">${escapeHtml(t('admin_portal'))}</span>
+      <h1 style="font-size:2rem;margin-top:0.4rem;">${escapeHtml(t('admin_signin_title'))}</h1>
       <p style="font-size:0.88rem;color:var(--color-stone);margin-top:0.6rem;margin-bottom:1.5rem;">
         ${configured
           ? 'Sign in with your Supabase administrator credentials verified by Row Level Security.'
@@ -80,11 +84,11 @@ function renderLoginView(root, session) {
       ${session.error ? `<p style="color:var(--color-danger);font-size:0.85rem;margin-bottom:1rem;">${escapeHtml(session.error)}</p>` : ''}
       <form id="admin-login-form" class="form-grid" style="grid-template-columns:1fr;">
         <div class="form-field">
-          <label class="form-label" for="admin-email">Email</label>
+          <label class="form-label" for="admin-email">${escapeHtml(t('admin_email'))}</label>
           <input class="form-input" id="admin-email" name="email" type="email" required placeholder="curator@mahabirfurniture.com">
         </div>
         <div class="form-field">
-          <label class="form-label" for="admin-password">Password</label>
+          <label class="form-label" for="admin-password">${escapeHtml(t('admin_password'))}</label>
           <div class="password-input-wrap">
             <input class="form-input" id="admin-password" name="password" type="password" required placeholder="Enter password">
             <button type="button" class="password-toggle-btn" id="toggle-admin-password" aria-label="Show password" aria-pressed="false">
@@ -92,14 +96,14 @@ function renderLoginView(root, session) {
             </button>
           </div>
         </div>
-        <button type="submit" class="btn btn--primary btn--block">Access Dashboard</button>
+        <button type="submit" class="btn btn--primary btn--block">${escapeHtml(t('admin_signin_btn'))}</button>
       </form>
       <div style="margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid var(--border-hairline);display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;">
         <span style="font-size:0.76rem;color:var(--color-stone);">
           Backend: <strong>${configured ? 'Supabase Connected' : 'Local Showcase Mode'}</strong>
         </span>
         <button type="button" class="btn btn--outline btn--sm" id="connect-supabase-btn">
-          ${configured ? 'Update Supabase Keys' : 'Connect Supabase'}
+          ${configured ? escapeHtml(t('admin_update_keys')) : escapeHtml(t('admin_connect_sb'))}
         </button>
       </div>
     </div>
@@ -228,43 +232,43 @@ function renderDashboard(root, session) {
     <div class="admin-topbar">
       <div>
         <span class="eyebrow">${session.mode === 'supabase' ? 'Supabase RLS Authenticated' : 'Local Showcase Preview'}</span>
-        <h1 style="font-size:clamp(1.75rem,3vw,2.4rem);margin-top:0.25rem;">Showroom Administration</h1>
+        <h1 style="font-size:clamp(1.75rem,3vw,2.4rem);margin-top:0.25rem;">${escapeHtml(t('admin_title'))}</h1>
         <p style="font-size:0.85rem;color:var(--color-stone);">Signed in as ${escapeHtml(session.user?.email || 'Owner')}</p>
       </div>
       <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
-        <a href="/" target="_blank" rel="noopener noreferrer" class="btn btn--outline btn--sm">View Live Site</a>
-        <button type="button" class="btn btn--outline btn--sm" id="admin-sb-btn">Supabase Config</button>
-        <button type="button" class="btn btn--charcoal btn--sm" id="admin-logout-btn">Sign Out</button>
+        <a href="/" target="_blank" rel="noopener noreferrer" class="btn btn--outline btn--sm">${escapeHtml(t('admin_view_site'))}</a>
+        <button type="button" class="btn btn--outline btn--sm" id="admin-sb-btn">${escapeHtml(t('admin_sb_config'))}</button>
+        <button type="button" class="btn btn--charcoal btn--sm" id="admin-logout-btn">${escapeHtml(t('admin_signout'))}</button>
       </div>
     </div>
 
     <div class="kpi-grid">
       <div class="kpi-card">
-        <div class="kpi-card__label">Catalog Pieces</div>
+        <div class="kpi-card__label">${escapeHtml(t('admin_kpi_pieces'))}</div>
         <div class="kpi-card__value">${products.length}</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-card__label">Low / Reserved Stock</div>
+        <div class="kpi-card__label">${escapeHtml(t('admin_kpi_low'))}</div>
         <div class="kpi-card__value" style="${lowOrReservedCount ? 'color:var(--color-warning);' : ''}">${lowOrReservedCount}</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-card__label">Categories</div>
+        <div class="kpi-card__label">${escapeHtml(t('admin_kpi_cats'))}</div>
         <div class="kpi-card__value">${categories.length}</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-card__label">Open Enquiries</div>
+        <div class="kpi-card__label">${escapeHtml(t('admin_kpi_enq'))}</div>
         <div class="kpi-card__value">${openEnquiries}</div>
       </div>
     </div>
 
     <div class="admin-tabs" role="tablist">
-      <button type="button" class="admin-tab ${activeTab === 'products' ? 'is-active' : ''}" data-tab="products">Products</button>
-      <button type="button" class="admin-tab ${activeTab === 'categories' ? 'is-active' : ''}" data-tab="categories">Categories</button>
-      <button type="button" class="admin-tab ${activeTab === 'banners' ? 'is-active' : ''}" data-tab="banners">Banners</button>
-      <button type="button" class="admin-tab ${activeTab === 'editorial' ? 'is-active' : ''}" data-tab="editorial">Rooms &amp; Testimonials</button>
-      <button type="button" class="admin-tab ${activeTab === 'story' ? 'is-active' : ''}" data-tab="story">Story &amp; About</button>
-      <button type="button" class="admin-tab ${activeTab === 'settings' ? 'is-active' : ''}" data-tab="settings">Showroom &amp; Brand</button>
-      <button type="button" class="admin-tab ${activeTab === 'enquiries' ? 'is-active' : ''}" data-tab="enquiries">Enquiries (${enquiries.length})</button>
+      <button type="button" class="admin-tab ${activeTab === 'products' ? 'is-active' : ''}" data-tab="products">${escapeHtml(t('admin_tab_products'))}</button>
+      <button type="button" class="admin-tab ${activeTab === 'categories' ? 'is-active' : ''}" data-tab="categories">${escapeHtml(t('admin_tab_categories'))}</button>
+      <button type="button" class="admin-tab ${activeTab === 'banners' ? 'is-active' : ''}" data-tab="banners">${escapeHtml(t('admin_tab_banners'))}</button>
+      <button type="button" class="admin-tab ${activeTab === 'editorial' ? 'is-active' : ''}" data-tab="editorial">${escapeHtml(t('admin_tab_editorial'))}</button>
+      <button type="button" class="admin-tab ${activeTab === 'story' ? 'is-active' : ''}" data-tab="story">${escapeHtml(t('admin_tab_story'))}</button>
+      <button type="button" class="admin-tab ${activeTab === 'settings' ? 'is-active' : ''}" data-tab="settings">${escapeHtml(t('admin_tab_settings'))}</button>
+      <button type="button" class="admin-tab ${activeTab === 'enquiries' ? 'is-active' : ''}" data-tab="enquiries">${escapeHtml(t('admin_tab_enquiries'))} (${enquiries.length})</button>
     </div>
 
     <div id="admin-tab-panel"></div>

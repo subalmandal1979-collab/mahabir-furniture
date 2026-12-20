@@ -5,7 +5,7 @@
 import { buildWhatsAppUrl, formatPrice } from '../config.js';
 import { initFooter } from '../components/footer.js';
 import { ICONS } from '../components/icons.js';
-import { bindImageFallbacks, escapeHtml, openModal, sanitizeImageUrl, sanitizeUrl, showToast } from '../components/modal.js';
+import { bindImageFallbacks, escapeHtml, openModal, sanitizeImageUrl, sanitizeUrl, showEnquirySuccessModal, showToast } from '../components/modal.js';
 import { initNavbar } from '../components/navbar.js';
 import { openBrandedQuotationModal } from '../components/quotationPrint.js';
 import { submitEnquiry } from '../services/enquiryService.js';
@@ -165,7 +165,7 @@ function openCartQuoteModal(cart, subtotal) {
         btn.textContent = 'Submitting...';
         try {
           const fd = new FormData(form);
-          await submitEnquiry({
+          const saved = await submitEnquiry({
             enquiry_type: 'cart_quote',
             customer_name: fd.get('customer_name'),
             customer_email: fd.get('customer_email'),
@@ -175,7 +175,7 @@ function openCartQuoteModal(cart, subtotal) {
           });
           clearCart();
           showToast('Quotation request submitted. Our Baguihati showroom team will contact you shortly.');
-          close();
+          showEnquirySuccessModal(saved);
         } catch (err) {
           showToast(err.message || 'Unable to submit request.', 'error');
           btn.disabled = false;
