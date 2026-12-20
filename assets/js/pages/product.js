@@ -270,37 +270,38 @@ function buildWhatsAppMessage(product, variant) {
 }
 
 function openQuotationModal(product, selectedVariant) {
+  const loc = getLocalizedProduct(product);
   openModal({
-    title: 'Request Quotation / Custom Size',
-    eyebrow: product.name,
+    title: t('quote_title'),
+    eyebrow: loc.name,
     bodyHtml: `
       <form id="quote-form" class="form-grid">
         <div class="form-field form-field--full">
-          <label class="form-label" for="q-name">Full Name *</label>
-          <input class="form-input" id="q-name" name="customer_name" required placeholder="Your full name">
+          <label class="form-label" for="q-name">${escapeHtml(t('contact_name'))}</label>
+          <input class="form-input" id="q-name" name="customer_name" required placeholder="${escapeHtml(t('contact_name_ph'))}">
         </div>
         <div class="form-field">
-          <label class="form-label" for="q-phone">Phone / WhatsApp *</label>
+          <label class="form-label" for="q-phone">${escapeHtml(t('contact_phone'))}</label>
           <input class="form-input" id="q-phone" name="customer_phone" type="tel" required placeholder="+91 98...">
         </div>
         <div class="form-field">
-          <label class="form-label" for="q-email">Email Address (Optional)</label>
+          <label class="form-label" for="q-email">${escapeHtml(t('contact_email'))}</label>
           <input class="form-input" id="q-email" name="customer_email" type="email" placeholder="name@example.com">
         </div>
         <div class="form-field form-field--full">
-          <label class="form-label" for="q-order-mode">Order Type</label>
+          <label class="form-label" for="q-order-mode">${escapeHtml(t('quote_order_type'))}</label>
           <select class="form-select" id="q-order-mode" name="order_mode">
-            <option value="Standard Showroom Piece">Standard Showroom Piece</option>
-            <option value="Custom Size / Gauge Request">Custom Size / Gauge Request</option>
-            <option value="Bulk / Hostel / Office Order">Bulk / Hostel / Office Order</option>
+            <option value="Standard Showroom Piece">${escapeHtml(t('quote_opt_standard'))}</option>
+            <option value="Custom Size / Gauge Request">${escapeHtml(t('quote_opt_custom'))}</option>
+            <option value="Bulk / Hostel / Office Order">${escapeHtml(t('quote_opt_bulk'))}</option>
           </select>
         </div>
         <div class="form-field form-field--full">
-          <label class="form-label" for="q-message">Size, Quantity &amp; Delivery Area</label>
-          <textarea class="form-textarea" id="q-message" name="message" placeholder="Selected colour: ${escapeHtml(selectedVariant)}. Share custom dimensions, quantity needed, or delivery location (e.g. Baguihati, Salt Lake, Rajarhat)."></textarea>
+          <label class="form-label" for="q-message">${escapeHtml(t('quote_size_notes'))}</label>
+          <textarea class="form-textarea" id="q-message" name="message" placeholder="${escapeHtml(selectedVariant)}"></textarea>
         </div>
         <div class="form-field form-field--full">
-          <button type="submit" class="btn btn--primary btn--block">Submit Quotation Request</button>
+          <button type="submit" class="btn btn--primary btn--block">${escapeHtml(t('quote_submit'))}</button>
         </div>
       </form>
     `,

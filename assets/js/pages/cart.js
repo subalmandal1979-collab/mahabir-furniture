@@ -134,28 +134,28 @@ function renderCart() {
 
 function openCartQuoteModal(cart, subtotal) {
   openModal({
-    title: 'Submit Selection for Quotation',
-    eyebrow: `${cart.length} ${cart.length === 1 ? 'Piece' : 'Pieces'} · ${formatPrice(subtotal)}`,
+    title: t('quote_cart_title'),
+    eyebrow: `${cart.length} · ${formatPrice(subtotal)}`,
     bodyHtml: `
       <form id="cart-quote-form" class="form-grid">
         <div class="form-field form-field--full">
-          <label class="form-label" for="cq-name">Full Name *</label>
-          <input class="form-input" id="cq-name" name="customer_name" required>
+          <label class="form-label" for="cq-name">${escapeHtml(t('contact_name'))}</label>
+          <input class="form-input" id="cq-name" name="customer_name" required placeholder="${escapeHtml(t('contact_name_ph'))}">
         </div>
         <div class="form-field">
-          <label class="form-label" for="cq-phone">Phone / WhatsApp *</label>
+          <label class="form-label" for="cq-phone">${escapeHtml(t('contact_phone'))}</label>
           <input class="form-input" id="cq-phone" name="customer_phone" type="tel" required placeholder="+91 98...">
         </div>
         <div class="form-field">
-          <label class="form-label" for="cq-email">Email Address (Optional)</label>
+          <label class="form-label" for="cq-email">${escapeHtml(t('contact_email'))}</label>
           <input class="form-input" id="cq-email" name="customer_email" type="email" placeholder="name@example.com">
         </div>
         <div class="form-field form-field--full">
-          <label class="form-label" for="cq-notes">Delivery Address &amp; Project Timeline</label>
-          <textarea class="form-textarea" id="cq-notes" name="message" placeholder="City, preferred delivery window, or architect contact..."></textarea>
+          <label class="form-label" for="cq-notes">${escapeHtml(t('quote_cart_notes'))}</label>
+          <textarea class="form-textarea" id="cq-notes" name="message"></textarea>
         </div>
         <div class="form-field form-field--full">
-          <button type="submit" class="btn btn--primary btn--block">Send Quotation Request</button>
+          <button type="submit" class="btn btn--primary btn--block">${escapeHtml(t('quote_cart_submit'))}</button>
         </div>
       </form>
     `,

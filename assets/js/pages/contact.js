@@ -9,9 +9,10 @@ import { initNavbar } from '../components/navbar.js';
 import { initScrollReveal } from '../components/scrollReveal.js';
 import { submitEnquiry } from '../services/enquiryService.js';
 import { getSiteSettings } from '../services/siteSettingsService.js';
-import { t } from '../utils/i18n.js';
+import { getLang, onLangChange, t } from '../utils/i18n.js';
 
 function applyContactInfo(cfg) {
+  const isBn = getLang() === 'bn';
   const heroImg = document.getElementById('contact-hero-img');
   if (heroImg && cfg.contactHeroImageUrl) heroImg.src = sanitizeImageUrl(cfg.contactHeroImageUrl, 'assets/images/hero-steel-showroom.jpg');
 
@@ -26,33 +27,54 @@ function applyContactInfo(cfg) {
   const mapsBtn2 = document.getElementById('contact-maps-link-secondary');
   const mapsIframe = document.getElementById('contact-maps-iframe');
 
-  if (quarterEl) quarterEl.textContent = cfg.showroomQuarter || 'Baguihati Showroom';
-  if (shortAddrEl) shortAddrEl.textContent = cfg.showroomShortAddress || cfg.showroomAddress || '';
-  if (fullAddrEl) fullAddrEl.textContent = cfg.showroomAddress || '';
+  if (quarterEl) {
+    quarterEl.textContent = isBn && (!cfg.showroomQuarter || cfg.showroomQuarter === 'Baguihati Showroom')
+      ? t('contact_quarter')
+      : (cfg.showroomQuarter || t('contact_quarter'));
+  }
+  if (shortAddrEl) {
+    shortAddrEl.textContent = isBn && (!cfg.showroomShortAddress || cfg.showroomShortAddress.includes('Baguihati'))
+      ? t('contact_short_address')
+      : (cfg.showroomShortAddress || cfg.showroomAddress || '');
+  }
+  if (fullAddrEl) {
+    fullAddrEl.textContent = isBn && (!cfg.showroomAddress || cfg.showroomAddress.includes('Baguihati'))
+      ? t('footer_address')
+      : (cfg.showroomAddress || '');
+  }
   if (propEmiEl) {
+    const propName = isBn && (!cfg.proprietorName || cfg.proprietorName === 'Bapi Dey') ? 'বাপি দে' : cfg.proprietorName;
+    const emiText = isBn && (!cfg.emiOffer || cfg.emiOffer.includes('0%')) ? t('footer_emi') : cfg.emiOffer;
     const parts = [
-      cfg.proprietorName ? `Proprietor: ${cfg.proprietorName}` : '',
-      cfg.emiOffer || '',
+      propName ? `${t('footer_prop_label')}: ${propName}` : '',
+      emiText || '',
     ].filter(Boolean);
     propEmiEl.textContent = parts.join(' · ');
   }
 
   if (hoursEl) {
-    const hoursHtml = escapeHtml(cfg.showroomHours || '').replace(/\n/g, '<br>');
-    const noteHtml = cfg.showroomHoursNote
-      ? `<br><span style="color:var(--color-stone);font-size:0.82rem;">${escapeHtml(cfg.showroomHoursNote)}</span>`
+    const rawHours = String(cfg.showroomHours || '');
+    const hoursHtml = isBn && (!rawHours || rawHours.includes('10:00 AM'))
+      ? escapeHtml(t('footer_hours'))
+      : escapeHtml(rawHours).replace(/\n/g, '<br>');
+    const noteText = isBn && (!cfg.showroomHoursNote || cfg.showroomHoursNote.includes('0%'))
+      ? t('contact_emi_note')
+      : cfg.showroomHoursNote;
+    const noteHtml = noteText
+      ? `<br><span style="color:var(--color-stone);font-size:0.82rem;">${escapeHtml(noteText)}</span>`
       : '';
     hoursEl.innerHTML = `${hoursHtml}${noteHtml}`;
   }
 
   if (directEl) {
     const telHref = (n) => escapeHtml(String(n || '').replace(/[^\d+]/g, ''));
+    const propName = isBn && (!cfg.proprietorName || cfg.proprietorName === 'Bapi Dey') ? 'বাপি দে' : (cfg.proprietorName || 'Bapi Dey');
     const lines = [];
     if (cfg.showroomPhone) lines.push(`<a href="tel:${telHref(cfg.showroomPhone)}">${escapeHtml(cfg.showroomPhone)}</a>`);
     if (cfg.showroomSecondaryPhone) lines.push(`<a href="tel:${telHref(cfg.showroomSecondaryPhone)}">${escapeHtml(cfg.showroomSecondaryPhone)}</a>`);
     if (cfg.showroomEmergencyPhone) {
       lines.push(
-        `<span style="font-size:0.84rem;color:var(--color-stone);">Emergency (${escapeHtml(cfg.proprietorName || 'Bapi Dey')}): <a href="tel:${telHref(cfg.showroomEmergencyPhone)}">${escapeHtml(cfg.showroomEmergencyPhone)}</a></span>`
+        `<span style="font-size:0.84rem;color:var(--color-stone);">${escapeHtml(t('footer_emergency', 'Emergency'))} (${escapeHtml(propName)}): <a href="tel:${telHref(cfg.showroomEmergencyPhone)}">${escapeHtml(cfg.showroomEmergencyPhone)}</a></span>`
       );
     }
     if (cfg.showroomEmail) {
@@ -85,10 +107,15 @@ async function initContactPage() {
   initFooter();
   initScrollReveal();
 
-  applyContactInfo(getLiveShowroomConfig());
+  let latestShowroom = getLiveShowroomConfig();
+  applyContactInfo(latestShowroom);
+  onLangChange(() => applyContactInfo(latestShowroom));
   getSiteSettings()
     .then(({ showroom }) => {
-      if (showroom) applyContactInfo(showroom);
+      if (showroom) {
+        latestShowroom = showroom;
+        applyContactInfo(latestShowroom);
+      }
     })
     .catch(() => {});
 
