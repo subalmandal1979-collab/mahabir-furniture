@@ -598,11 +598,12 @@ function openProductEditorModal(existing, root, session) {
         </div>
         <div class="form-field form-field--full" style="display:flex;gap:1.5rem;flex-wrap:wrap;">
           <label><input type="checkbox" name="is_bestseller" ${existing?.is_bestseller ? 'checked' : ''}> Bestseller</label>
-          <label><input type="checkbox" name="is_featured" ${existing?.is_featured ? 'checked' : ''}> Featured</label>
+          <label><input type="checkbox" name="is_featured" ${existing ? (existing.is_featured ? 'checked' : '') : 'checked'}> Featured (Homepage)</label>
           <label><input type="checkbox" name="is_active" ${existing?.is_active !== false ? 'checked' : ''}> Visible on Storefront</label>
         </div>
+        <div class="form-field form-field--full" id="pe-form-error" style="display:none;padding:0.75rem 0.9rem;border:1px solid var(--color-danger);color:var(--color-danger);background:rgba(164,45,45,0.06);font-size:0.84rem;border-radius:4px;"></div>
         <div class="form-field form-field--full">
-          <button type="submit" class="btn btn--primary btn--block">Save Piece</button>
+          <button type="submit" class="btn btn--primary btn--block" id="pe-save-btn">Save Piece</button>
         </div>
       </form>
     `,
@@ -686,7 +687,7 @@ function openProductEditorModal(existing, root, session) {
                   ${src ? 'Replace / Edit' : '+ Upload Photo'}
                   <input type="file" accept="image/jpeg,image/png,image/webp" data-slot-file="${idx}" hidden>
                 </label>
-                <input class="form-input photo-slot-card__url" type="url" data-slot-url="${idx}" value="${escapeHtml(src)}" placeholder="Or paste URL...">
+                <input class="form-input photo-slot-card__url" type="text" data-slot-url="${idx}" value="${escapeHtml(src)}" placeholder="Or paste URL / image path...">
               </div>
             </div>
           `;
@@ -741,7 +742,10 @@ function openProductEditorModal(existing, root, session) {
                 },
               });
             } catch (err) {
-              showToast(err.message || 'Image upload failed.', 'error');
+              const msg = err.message || 'Image upload failed.';
+              const box = backdrop.querySelector('#pe-form-error');
+              if (box) { box.textContent = msg; box.style.display = 'block'; }
+              showToast(msg, 'error');
             }
           });
         });
@@ -779,6 +783,8 @@ function openProductEditorModal(existing, root, session) {
               defaultAspect: '4:5',
               onUploaded: ({ url }) => {
                 photoList[targetIndices[0]] = url;
+                const box = backdrop.querySelector('#pe-form-error');
+                if (box) box.style.display = 'none';
                 renderSlots();
               },
             });
@@ -803,12 +809,26 @@ function openProductEditorModal(existing, root, session) {
             showToast(`${uploaded.length} image(s) attached.`);
           }
         } catch (err) {
-          showToast(err.message || 'Image upload failed.', 'error');
+          showFormError(err.message || 'Image upload failed.');
         }
       });
 
+      const errorBox = backdrop.querySelector('#pe-form-error');
+      const saveBtn = backdrop.querySelector('#pe-save-btn');
+      const showFormError = (msg) => {
+        if (errorBox) {
+          errorBox.textContent = msg;
+          errorBox.style.display = 'block';
+        }
+        showToast(msg, 'error');
+      };
+
       backdrop.querySelector('#prod-editor-form').addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (errorBox) {
+          errorBox.style.display = 'none';
+          errorBox.textContent = '';
+        }
         const fd = new FormData(e.target);
         const cleanVariants = workingVariants
           .map((v) => ({
@@ -821,6 +841,16 @@ function openProductEditorModal(existing, root, session) {
         const desc = String(fd.get('description') || '').trim();
         const shortDesc = String(fd.get('short_description') || '').trim() || desc.slice(0, 140);
         const finalImages = photoList.map((s) => String(s || '').trim()).filter(Boolean).slice(0, 5);
+
+        if (!existing && !finalImages.length) {
+          showFormError('Please upload at least 1 product photo (or click Apply & Upload in the photo editor) before saving.');
+          return;
+        }
+
+        if (saveBtn) {
+          saveBtn.disabled = true;
+          saveBtn.textContent = 'Saving to Live Storefront...';
+        }
 
         try {
           await upsertProduct({
@@ -848,10 +878,14 @@ function openProductEditorModal(existing, root, session) {
           });
           await loadAllAdminData();
           renderDashboard(root, session);
-          showToast('Product saved successfully.');
+          showToast('Product saved & live on storefront.');
           close();
         } catch (err) {
-          showToast(err.message || 'Failed to save product.', 'error');
+          showFormError(err.message || 'Failed to save product.');
+          if (saveBtn) {
+            saveBtn.disabled = false;
+            saveBtn.textContent = 'Save Piece';
+          }
         }
       });
     },

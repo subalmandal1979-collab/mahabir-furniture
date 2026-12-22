@@ -198,7 +198,11 @@ async function storeOptimizedBlob(optimized, fallbackLabel) {
           cacheControl: '31536000',
           upsert: false,
         });
-      if (uploadError) throw uploadError;
+      if (uploadError) {
+        throw new Error(
+          `Photo upload failed (${uploadError.message}). Make sure Supabase Storage bucket "product-images" & admin upload policies (rls.sql) are active and you are signed in.`
+        );
+      }
 
       const { data } = supabase.storage
         .from(CONFIG.storageBucket)

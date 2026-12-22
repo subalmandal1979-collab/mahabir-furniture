@@ -35,12 +35,17 @@ function writeLocal(key, value) {
   localStorage.setItem(key, JSON.stringify(value));
 }
 
-export function slugify(text) {
-  return String(text || '')
+export function slugify(text, fallbackPrefix = 'item') {
+  const clean = String(text || '')
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '');
+  return clean || `${fallbackPrefix}-${Date.now().toString(36)}`;
+}
+
+function isValidUuid(val) {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(val || '').trim());
 }
 
 function readMrpMap() {
@@ -169,7 +174,9 @@ async function fetchAllProducts() {
             .from('products')
             .select('*')
             .order('created_at', { ascending: false });
-          if (!error && Array.isArray(data) && data.length) {
+          if (error) {
+            console.warn('Supabase products query error (falling back):', error.message || error);
+          } else if (Array.isArray(data) && data.length) {
             return data.map((p) => normalizeProduct(p, categories));
           }
         }
@@ -197,12 +204,14 @@ export async function upsertProduct(payload) {
   invalidateCatalogCache();
   const categories = await getCategories({ includeInactive: true });
   const matchedCat = categories.find((c) => c.slug === payload.category_slug);
+  const existingValidId = isValidUuid(payload.id) ? String(payload.id).trim() : null;
+  const fallbackPrefix = slugify(payload.sku || '', 'item').replace(/-.*$/, '') || 'piece';
   const record = {
-    id: payload.id || crypto.randomUUID(),
+    id: existingValidId || crypto.randomUUID(),
     sku: payload.sku?.trim() || `MF-${Date.now().toString().slice(-5)}`,
     name: payload.name.trim(),
-    slug: payload.slug?.trim() || slugify(payload.name),
-    category_id: matchedCat?.id && /^[0-9a-f-]{36}$/i.test(matchedCat.id) ? matchedCat.id : null,
+    slug: payload.slug?.trim() || slugify(payload.name, fallbackPrefix),
+    category_id: isValidUuid(matchedCat?.id) ? matchedCat.id : null,
     category_slug: payload.category_slug,
     room: payload.room || 'Living Room',
     collection_name: payload.collection_name || 'Heavy-Gauge Steel Series',
@@ -230,7 +239,7 @@ export async function upsertProduct(payload) {
     const supabase = await getSupabaseClient();
     if (supabase) {
       const dbPayload = { ...record };
-      if (!payload.id) delete dbPayload.id;
+      if (!existingValidId) delete dbPayload.id;
       let { data, error } = await supabase
         .from('products')
         .upsert(dbPayload, { onConflict: 'id' })
@@ -238,6 +247,14 @@ export async function upsertProduct(payload) {
         .single();
       if (error && String(error.message || '').includes('mrp_price')) {
         delete dbPayload.mrp_price;
+        ({ data, error } = await supabase
+          .from('products')
+          .upsert(dbPayload, { onConflict: 'id' })
+          .select()
+          .single());
+      }
+      if (error && !existingValidId && String(error.message || '').includes('products_slug_key')) {
+        dbPayload.slug = `${dbPayload.slug}-${Date.now().toString(36).slice(-4)}`;
         ({ data, error } = await supabase
           .from('products')
           .upsert(dbPayload, { onConflict: 'id' })

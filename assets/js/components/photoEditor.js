@@ -138,6 +138,7 @@ export async function openPhotoEditorModal(file, { defaultPreset = 'studio', def
           </div>
         </div>
 
+        <div id="pe-edit-error" style="display:none;margin-top:0.85rem;padding:0.65rem 0.85rem;border:1px solid var(--color-danger);color:var(--color-danger);background:rgba(164,45,45,0.06);font-size:0.82rem;border-radius:4px;"></div>
         <div style="display:flex;gap:0.75rem;margin-top:1.15rem;flex-wrap:wrap;">
           <button type="button" class="btn btn--primary" id="pe-edit-apply" style="flex:2;">Apply &amp; Upload (≤ 1 MB WebP)</button>
           <button type="button" class="btn btn--outline" id="pe-edit-cancel" style="flex:1;">Cancel</button>
@@ -152,6 +153,7 @@ export async function openPhotoEditorModal(file, { defaultPreset = 'studio', def
       const panEl = backdrop.querySelector('#pe-edit-pan');
       const panWrap = backdrop.querySelector('#pe-pan-wrap');
       const applyBtn = backdrop.querySelector('#pe-edit-apply');
+      const errEl = backdrop.querySelector('#pe-edit-error');
 
       const refreshPreview = () => {
         const { canvas: previewSrc, outW, outH } = renderTransformedCanvas(drawable, {
@@ -217,6 +219,10 @@ export async function openPhotoEditorModal(file, { defaultPreset = 'studio', def
       observer.observe(document.body, { childList: true });
 
       applyBtn.addEventListener('click', async () => {
+        if (errEl) {
+          errEl.style.display = 'none';
+          errEl.textContent = '';
+        }
         applyBtn.disabled = true;
         applyBtn.textContent = 'Polishing & Uploading...';
         try {
@@ -232,7 +238,12 @@ export async function openPhotoEditorModal(file, { defaultPreset = 'studio', def
           showToast(`Photo polished & uploaded (${formatBytes(result.originalBytes)} → ${formatBytes(result.optimizedBytes)}).`);
           close();
         } catch (err) {
-          showToast(err.message || 'Photo upload failed.', 'error');
+          const msg = err.message || 'Photo upload failed.';
+          if (errEl) {
+            errEl.textContent = msg;
+            errEl.style.display = 'block';
+          }
+          showToast(msg, 'error');
           applyBtn.disabled = false;
           applyBtn.textContent = 'Apply & Upload (≤ 1 MB WebP)';
         }
