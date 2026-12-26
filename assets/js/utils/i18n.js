@@ -45,7 +45,7 @@ const DICT = {
     view_all: 'View all',
 
     mq_emi: '0% Interest & Down Payment EMI',
-    mq_delivery: 'Free Delivery Across Baguihati & Kolkata',
+    mq_delivery: 'Doorstep Delivery Across Baguihati & Kolkata',
     mq_steel: '18 & 20-Gauge Heavy CRCA Steel',
     mq_warranty: '1-Year Hardware Warranty',
     mq_termite: 'Termite-Proof Steel & Fibre Range',
