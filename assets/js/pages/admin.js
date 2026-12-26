@@ -7,7 +7,7 @@
 import { formatPrice } from '../config.js';
 import { initFooter } from '../components/footer.js';
 import { ICONS } from '../components/icons.js';
-import { escapeHtml, openModal, showToast } from '../components/modal.js';
+import { escapeHtml, openModal, openSaleOfferPopup, showToast } from '../components/modal.js';
 import { openPhotoEditorModal } from '../components/photoEditor.js';
 import { openBrandedQuotationModal } from '../components/quotationPrint.js';
 import { initNavbar } from '../components/navbar.js';
@@ -265,6 +265,7 @@ function renderDashboard(root, session) {
       <button type="button" class="admin-tab ${activeTab === 'products' ? 'is-active' : ''}" data-tab="products">${escapeHtml(t('admin_tab_products'))}</button>
       <button type="button" class="admin-tab ${activeTab === 'categories' ? 'is-active' : ''}" data-tab="categories">${escapeHtml(t('admin_tab_categories'))}</button>
       <button type="button" class="admin-tab ${activeTab === 'banners' ? 'is-active' : ''}" data-tab="banners">${escapeHtml(t('admin_tab_banners'))}</button>
+      <button type="button" class="admin-tab ${activeTab === 'offers' ? 'is-active' : ''}" data-tab="offers">${escapeHtml(t('admin_tab_offers'))}</button>
       <button type="button" class="admin-tab ${activeTab === 'editorial' ? 'is-active' : ''}" data-tab="editorial">${escapeHtml(t('admin_tab_editorial'))}</button>
       <button type="button" class="admin-tab ${activeTab === 'story' ? 'is-active' : ''}" data-tab="story">${escapeHtml(t('admin_tab_story'))}</button>
       <button type="button" class="admin-tab ${activeTab === 'settings' ? 'is-active' : ''}" data-tab="settings">${escapeHtml(t('admin_tab_settings'))}</button>
@@ -292,6 +293,7 @@ function renderDashboard(root, session) {
   if (activeTab === 'products') renderProductsTab(panel, root, session);
   else if (activeTab === 'categories') renderCategoriesTab(panel, root, session);
   else if (activeTab === 'banners') renderBannersTab(panel, root, session);
+  else if (activeTab === 'offers') renderSaleOfferTab(panel, root, session);
   else if (activeTab === 'editorial') renderRoomsAndTestimonialsTab(panel, root, session);
   else if (activeTab === 'story') renderStoryAndAboutTab(panel, root, session);
   else if (activeTab === 'settings') renderSettingsTab(panel, root, session);
@@ -1778,6 +1780,182 @@ function renderSettingsTab(panel, root, session) {
       showToast('Editorial settings reset to defaults.');
     } catch (err) {
       showToast(err.message || 'Reset failed.', 'error');
+    }
+  });
+}
+
+/* --------------------------------------------------------------------------
+   TAB: HOMEPAGE SALE / OFFER POPUP
+   -------------------------------------------------------------------------- */
+function renderSaleOfferTab(panel, root, session) {
+  const offer = siteSettings?.sale_offer || {};
+  const isLive = Boolean(offer.is_active && (offer.title || offer.image_url));
+
+  panel.innerHTML = `
+    <div class="kpi-card" style="max-width:780px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem;">
+        <div>
+          <span class="eyebrow">Homepage Offer &amp; Sale Announcement</span>
+          <h2 style="font-size:1.55rem;margin-top:0.25rem;">অফার ও সেল পপআপ (Homepage Sale Popup)</h2>
+          <p style="font-size:0.85rem;color:var(--color-stone);margin-top:0.35rem;">
+            ডিফল্ট অবস্থায় এটি বন্ধ থাকে (কোনো ডেমো পপআপ দেখায় না)। যখন কোনো সেল বা অফার দিতে চাইবেন, শুধু নিচের সুইচ চালু করে সেভ করলেই হোম পেজে পপআপ দেখাবে।
+          </p>
+        </div>
+        <span class="status-pill ${isLive ? 'status-pill--in-stock' : 'status-pill--out-of-stock'}">
+          ${isLive ? 'LIVE on Homepage' : 'OFF (Hidden)'}
+        </span>
+      </div>
+
+      <form id="sale-offer-form" class="form-grid">
+        <div class="form-field form-field--full" style="padding:0.85rem 1rem;background:var(--color-ivory-warm);border:1px solid var(--border-hairline);border-radius:6px;">
+          <label style="display:flex;align-items:center;gap:0.6rem;font-weight:600;cursor:pointer;">
+            <input type="checkbox" id="so-active" name="is_active" ${offer.is_active ? 'checked' : ''}>
+            <span>Show Offer / Sale Popup on Homepage (হোম পেজে সেল পপআপ চালু করুন)</span>
+          </label>
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="so-badge">Badge / Tag (e.g. Puja Sale, 20% OFF)</label>
+          <input class="form-input" id="so-badge" name="badge" value="${escapeHtml(offer.badge || '')}" placeholder="Festive Sale · Limited Time">
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="so-code">Highlight / Promo Code (Optional)</label>
+          <input class="form-input" id="so-code" name="offer_code" value="${escapeHtml(offer.offer_code || '')}" placeholder="e.g. Extra ₹1,500 OFF or MAHABIR10">
+        </div>
+
+        <div class="form-field form-field--full">
+          <label class="form-label" for="so-title">Offer Headline *</label>
+          <input class="form-input" id="so-title" name="title" value="${escapeHtml(offer.title || '')}" placeholder="e.g. Grand Steel Almirah & Box Bed Sale!">
+        </div>
+
+        <div class="form-field form-field--full">
+          <label class="form-label" for="so-subtitle">Offer Details / Description</label>
+          <textarea class="form-textarea" id="so-subtitle" name="subtitle" placeholder="Share discount details, validity dates, or 0% EMI offer...">${escapeHtml(offer.subtitle || '')}</textarea>
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="so-cta-label">Button Label</label>
+          <input class="form-input" id="so-cta-label" name="cta_label" value="${escapeHtml(offer.cta_label || 'Explore Offer')}">
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="so-cta-href">Button Link (Destination)</label>
+          <input class="form-input" id="so-cta-href" name="cta_href" value="${escapeHtml(offer.cta_href || 'shop')}" placeholder="shop or category?slug=almirah-wardrobe">
+        </div>
+
+        <div class="form-field form-field--full">
+          <label class="form-label" for="so-img-url">Offer Poster / Photo (Optional — Upload or Paste URL)</label>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.5rem;">
+            <input class="form-input" id="so-img-url" name="image_url" type="text" value="${escapeHtml(offer.image_url || '')}" placeholder="Optional offer banner URL..." style="flex:1;min-width:220px;">
+            <button type="button" class="btn btn--outline btn--sm" id="so-clear-img-btn">Remove Photo</button>
+          </div>
+          <input class="form-input" id="so-img-file" type="file" accept="image/jpeg,image/png,image/webp">
+          <img id="so-img-preview" class="admin-inline-preview" src="${escapeHtml(offer.image_url || '')}" alt="Offer preview" style="${offer.image_url ? '' : 'display:none;'}margin-top:0.65rem;">
+        </div>
+
+        <div class="form-field form-field--full" id="so-form-error" style="display:none;padding:0.75rem 0.9rem;border:1px solid var(--color-danger);color:var(--color-danger);background:rgba(164,45,45,0.06);font-size:0.84rem;border-radius:4px;"></div>
+
+        <div class="form-field form-field--full" style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+          <button type="submit" class="btn btn--primary" id="so-save-btn">Save Offer Settings</button>
+          <button type="button" class="btn btn--outline" id="so-preview-btn">Preview Popup</button>
+          ${offer.is_active ? `<button type="button" class="btn btn--outline" id="so-disable-btn" style="color:var(--color-danger);border-color:var(--color-danger);margin-left:auto;">Turn Off Offer Popup</button>` : ''}
+        </div>
+      </form>
+    </div>
+  `;
+
+  const form = panel.querySelector('#sale-offer-form');
+  const errBox = panel.querySelector('#so-form-error');
+  const previewImg = panel.querySelector('#so-img-preview');
+  const imgUrlInput = panel.querySelector('#so-img-url');
+
+  bindSingleImageInput(panel, '#so-img-file', '#so-img-url', '#so-img-preview', { aspect: '16:9' });
+  imgUrlInput?.addEventListener('input', () => {
+    if (previewImg) previewImg.style.display = imgUrlInput.value.trim() ? 'block' : 'none';
+  });
+  panel.querySelector('#so-img-url')?.addEventListener('change', () => {
+    if (previewImg) previewImg.style.display = imgUrlInput.value.trim() ? 'block' : 'none';
+  });
+
+  // Ensure preview img becomes visible right after upload fills #so-img-url
+  const syncImgObserver = new MutationObserver(() => {
+    if (previewImg && previewImg.getAttribute('src')) previewImg.style.display = 'block';
+  });
+  if (previewImg) syncImgObserver.observe(previewImg, { attributes: true, attributeFilter: ['src'] });
+
+  panel.querySelector('#so-clear-img-btn')?.addEventListener('click', () => {
+    if (imgUrlInput) imgUrlInput.value = '';
+    if (previewImg) {
+      previewImg.removeAttribute('src');
+      previewImg.style.display = 'none';
+    }
+  });
+
+  const collectDraft = (activeOverride = null) => {
+    const fd = new FormData(form);
+    return {
+      is_active: activeOverride !== null ? activeOverride : fd.get('is_active') === 'on',
+      badge: String(fd.get('badge') || '').trim(),
+      offer_code: String(fd.get('offer_code') || '').trim(),
+      title: String(fd.get('title') || '').trim(),
+      subtitle: String(fd.get('subtitle') || '').trim(),
+      cta_label: String(fd.get('cta_label') || '').trim() || 'Explore Offer',
+      cta_href: String(fd.get('cta_href') || '').trim() || 'shop',
+      image_url: String(fd.get('image_url') || '').trim(),
+      updated_at: new Date().toISOString(),
+    };
+  };
+
+  panel.querySelector('#so-preview-btn')?.addEventListener('click', () => {
+    const draft = collectDraft(true);
+    if (!draft.title && !draft.image_url) {
+      showToast('Enter an Offer Headline or upload an Offer Photo to preview.', 'error');
+      return;
+    }
+    openSaleOfferPopup(draft, { isPreview: true });
+  });
+
+  panel.querySelector('#so-disable-btn')?.addEventListener('click', async () => {
+    try {
+      const offPayload = collectDraft(false);
+      await saveSiteSetting('sale_offer', offPayload);
+      await loadAllAdminData();
+      renderDashboard(root, session);
+      showToast('Sale popup turned off on Homepage.');
+    } catch (err) {
+      if (errBox) { errBox.textContent = err.message || 'Could not update.'; errBox.style.display = 'block'; }
+      showToast(err.message || 'Update failed.', 'error');
+    }
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (errBox) { errBox.style.display = 'none'; errBox.textContent = ''; }
+    const payload = collectDraft();
+    if (payload.is_active && !payload.title && !payload.image_url) {
+      const msg = 'Please add an Offer Headline or upload an Offer Photo before enabling the Homepage popup.';
+      if (errBox) { errBox.textContent = msg; errBox.style.display = 'block'; }
+      showToast(msg, 'error');
+      return;
+    }
+
+    const saveBtn = panel.querySelector('#so-save-btn');
+    if (saveBtn) {
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Saving...';
+    }
+    try {
+      await saveSiteSetting('sale_offer', payload);
+      await loadAllAdminData();
+      renderDashboard(root, session);
+      showToast(payload.is_active ? 'Offer saved & LIVE on Homepage popup!' : 'Offer saved (currently hidden).');
+    } catch (err) {
+      const msg = err.message || 'Save failed.';
+      if (errBox) { errBox.textContent = msg; errBox.style.display = 'block'; }
+      showToast(msg, 'error');
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Save Offer Settings';
+      }
     }
   });
 }

@@ -216,6 +216,12 @@ const DICT = {
     admin_tab_story: 'Story & About',
     admin_tab_settings: 'Showroom & Brand',
     admin_tab_enquiries: 'Enquiries',
+    admin_tab_offers: 'Offer & Sale Popup',
+
+    offer_default_badge: 'Special Sale Offer',
+    offer_default_cta: 'Explore Offer',
+    offer_close_btn: 'Close',
+    offer_code_label: 'Offer Highlight / Code',
 
     shop_eyebrow: 'All Types of Steel & Home Furniture',
     shop_title: 'Showroom Catalog',
@@ -493,8 +499,14 @@ const DICT = {
     admin_tab_banners: 'ব্যানার',
     admin_tab_editorial: 'রুম ও মতামত',
     admin_tab_story: 'গল্প ও আমাদের কথা',
-    admin_tab_settings: 'শোরুম ও ব্র্যান্ড',
+        admin_tab_settings: 'শোরুম ও ব্র্যান্ড',
     admin_tab_enquiries: 'ইনকোয়ারি',
+    admin_tab_offers: 'অফার ও সেল পপআপ',
+
+    offer_default_badge: 'বিশেষ সেল অফার',
+    offer_default_cta: 'অফার দেখুন',
+    offer_close_btn: 'বন্ধ করুন',
+    offer_code_label: 'অফার কোড / বিশেষ সুবিধা',
 
     shop_eyebrow: 'সব ধরনের স্টিল ও হোম ফার্নিচার',
     shop_title: 'শোরুম ক্যাটালগ',

@@ -171,3 +171,73 @@ export function showEnquirySuccessModal(enquiry = {}) {
     },
   });
 }
+
+const OFFER_DISMISS_STORAGE_KEY = 'mahabir_offer_dismissed_v1';
+
+/**
+ * Displays the Admin-configured Homepage Sale / Offer popup when enabled.
+ */
+export function openSaleOfferPopup(offer = {}, { isPreview = false } = {}) {
+  if (!offer) return;
+  const hasContent = Boolean(String(offer.title || '').trim() || String(offer.image_url || '').trim());
+  if (!hasContent) return;
+
+  const versionKey = String(offer.updated_at || offer.title || 'active');
+  if (!isPreview) {
+    try {
+      if (sessionStorage.getItem(OFFER_DISMISS_STORAGE_KEY) === versionKey) return;
+    } catch {
+      // ignore sessionStorage restrictions
+    }
+  }
+
+  const safeImg = String(offer.image_url || '').trim()
+    ? sanitizeImageUrl(offer.image_url, '')
+    : '';
+  const safeHref = sanitizeUrl(offer.cta_href || 'shop', 'shop');
+  const markDismissed = () => {
+    if (isPreview) return;
+    try {
+      sessionStorage.setItem(OFFER_DISMISS_STORAGE_KEY, versionKey);
+    } catch {
+      // ignore
+    }
+  };
+
+  openModal({
+    title: String(offer.title || '').trim() || t('offer_default_badge'),
+    eyebrow: String(offer.badge || '').trim() || t('offer_default_badge'),
+    bodyHtml: `
+      <div class="sale-popup" style="display:flex;flex-direction:column;gap:1rem;">
+        ${safeImg ? `
+          <div style="overflow:hidden;border-radius:6px;border:1px solid var(--border-hairline);background:var(--color-ivory-warm);">
+            <img src="${escapeHtml(safeImg)}" alt="${escapeHtml(offer.title || 'Sale Offer')}" style="width:100%;max-height:260px;object-fit:cover;display:block;">
+          </div>
+        ` : ''}
+        ${offer.subtitle ? `<p style="margin:0;color:var(--color-charcoal);line-height:1.65;font-size:0.96rem;">${escapeHtml(offer.subtitle)}</p>` : ''}
+        ${offer.offer_code ? `
+          <div style="padding:0.75rem 1rem;border:1px dashed var(--color-walnut);background:var(--color-ivory-warm);border-radius:6px;display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+            <span style="font-size:0.76rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--color-stone);">${escapeHtml(t('offer_code_label'))}</span>
+            <strong style="font-size:1rem;color:var(--color-walnut);letter-spacing:0.04em;">${escapeHtml(offer.offer_code)}</strong>
+          </div>
+        ` : ''}
+        <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:0.25rem;">
+          <a href="${escapeHtml(safeHref)}" id="sale-popup-cta" class="btn btn--primary" style="flex:2;min-width:170px;text-align:center;">
+            ${escapeHtml(String(offer.cta_label || '').trim() || t('offer_default_cta'))}
+          </a>
+          <button type="button" id="sale-popup-close" class="btn btn--outline" style="flex:1;min-width:110px;">
+            ${escapeHtml(t('offer_close_btn'))}
+          </button>
+        </div>
+      </div>
+    `,
+    onMount: (backdrop, close) => {
+      backdrop.querySelector('[data-modal-close]')?.addEventListener('click', markDismissed);
+      backdrop.querySelector('#sale-popup-cta')?.addEventListener('click', markDismissed);
+      backdrop.querySelector('#sale-popup-close')?.addEventListener('click', () => {
+        markDismissed();
+        close();
+      });
+    },
+  });
+}

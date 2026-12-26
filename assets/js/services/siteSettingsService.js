@@ -102,6 +102,17 @@ export const DEFAULT_SITE_SETTINGS = {
   },
   rooms: structuredClone(ROOMS_DATA),
   testimonials: structuredClone(TESTIMONIALS),
+  sale_offer: {
+    is_active: false,
+    badge: '',
+    title: '',
+    subtitle: '',
+    offer_code: '',
+    cta_label: 'Explore Offer',
+    cta_href: 'shop',
+    image_url: '',
+    updated_at: '',
+  },
 };
 
 function readLocalSettings() {
@@ -144,6 +155,7 @@ function mergeSettings(raw = {}) {
     testimonials: Array.isArray(raw.testimonials)
       ? raw.testimonials
       : structuredClone(DEFAULT_SITE_SETTINGS.testimonials),
+    sale_offer: { ...DEFAULT_SITE_SETTINGS.sale_offer, ...(raw.sale_offer || {}) },
   };
 }
 

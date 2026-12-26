@@ -4,7 +4,7 @@
 
 import { ICONS } from '../components/icons.js';
 import { initFooter } from '../components/footer.js';
-import { escapeHtml, sanitizeImageUrl, sanitizeUrl } from '../components/modal.js';
+import { escapeHtml, openSaleOfferPopup, sanitizeImageUrl, sanitizeUrl } from '../components/modal.js';
 import { initNavbar } from '../components/navbar.js';
 import { renderProductCard, renderSkeletonGrid } from '../components/productCard.js';
 import { initScrollReveal } from '../components/scrollReveal.js';
@@ -44,6 +44,10 @@ async function initHomePage() {
     renderHomeProductGrids(products, bestsellersGrid);
     applyCraftStory(siteSettings.craft_story);
     renderTestimonials(siteSettings.testimonials);
+
+    if (siteSettings.sale_offer?.is_active) {
+      setTimeout(() => openSaleOfferPopup(siteSettings.sale_offer), 550);
+    }
 
     onLangChange(() => {
       applyHero(banners);
